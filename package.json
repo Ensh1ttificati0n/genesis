@@ -1,0 +1,79 @@
+{
+  "name": "genesis",
+  "productName": "GENESIS",
+  "version": "0.1.0",
+  "description": "GENESIS — sandbox espacial em pixel art",
+  "author": "GENESIS",
+  "private": true,
+  "main": "main.js",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Ensh1ttificati0n/genesis.git"
+  },
+  "scripts": {
+    "start": "electron .",
+    "test": "node tests/verify.cjs && node tests/runtime.cjs",
+    "pack": "electron-builder --dir --publish never",
+    "dist": "electron-builder --win nsis --x64 --publish never",
+    "release:win": "electron-builder --win nsis --x64 --publish always"
+  },
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "dependencies": {
+    "electron-updater": "6.8.11"
+  },
+  "devDependencies": {
+    "electron": "45.8.3",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "com.genesis.sandbox",
+    "productName": "GENESIS",
+    "asar": true,
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "index.html",
+      "launcher.html",
+      "main.js",
+      "preload.js",
+      "novidades.txt",
+      "package.json",
+      "assets/icon.png"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "GENESIS-Setup-${version}-${arch}.${ext}",
+      "icon": "assets/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "GENESIS"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "Ensh1ttificati0n",
+        "repo": "genesis",
+        "private": true,
+        "releaseType": "release"
+      }
+    ],
+    "releaseInfo": {
+      "releaseNotesFile": "novidades.txt"
+    }
+  }
+}

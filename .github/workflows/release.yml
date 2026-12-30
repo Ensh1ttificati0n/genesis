@@ -1,0 +1,119 @@
+name: GENESIS · Build e release
+on:
+  push:
+    branches: [main]
+    paths: [package.json]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: genesis-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  detect:
+    runs-on: ubuntu-latest
+    outputs:
+      should_release: ${{ steps.version.outputs.should_release }}
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - name: Detectar bump de versão
+        id: version
+        env:
+          BEFORE: ${{ github.event.before }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const cp = require('node:child_process');
+          const pkg = require('./package.json');
+          const parse = version => {
+            if (!/^\d+\.\d+\.\d+$/.test(version)) throw new Error('Use versão X.Y.Z: ' + version);
+            return version.split('.').map(Number);
+          };
+          const current = parse(pkg.version);
+          let previous = null;
+          if (process.env.EVENT_NAME === 'push' && process.env.BEFORE && !/^0+$/.test(process.env.BEFORE)) {
+            if (cp.spawnSync('git', ['cat-file', '-e', process.env.BEFORE + '^{commit}']).status !== 0) {
+              throw new Error('Commit anterior indisponível; use o workflow manual após revisar a versão.');
+            }
+            try {
+              previous = JSON.parse(cp.execFileSync('git', ['show', process.env.BEFORE + ':package.json'], {encoding:'utf8',stdio:['ignore','pipe','ignore']})).version;
+            } catch (error) {
+              // Primeiro commit que introduz package.json: v0.1.0 também gera release.
+              const exists = cp.spawnSync('git', ['cat-file', '-e', process.env.BEFORE + ':package.json']).status === 0;
+              if (exists) throw error;
+            }
+          }
+          let should = true;
+          if (previous !== null) {
+            const old = parse(previous);
+            const diff = current[0]-old[0] || current[1]-old[1] || current[2]-old[2];
+            if (diff < 0) throw new Error('A versão não pode diminuir.');
+            should = diff > 0;
+          }
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, 'version=' + pkg.version + '\nshould_release=' + should + '\n');
+          console.log('Anterior:',previous ?? '(nenhuma)','Atual:',pkg.version,'Publicar:',should);
+          NODE
+
+  release:
+    needs: detect
+    if: needs.detect.outputs.should_release == 'true'
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Validação do repositório de publicação
+        shell: pwsh
+        run: |
+          $pkg = Get-Content package.json -Raw | ConvertFrom-Json
+          $feed = $pkg.build.publish[0]
+          $target = "$($feed.owner)/$($feed.repo)"
+          if ($target -ne $env:GITHUB_REPOSITORY) {
+            throw "Altere build.publish[0].owner e repo no package.json para $env:GITHUB_REPOSITORY."
+          }
+      - name: Instalar dependências fixadas
+        run: npm ci
+      - name: Verificar versão, memória e sintaxe
+        run: npm test
+      - name: Verificar se a release já existe
+        id: existing
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ needs.detect.outputs.version }}
+        run: |
+          $exists = $true
+          gh release view "v$env:VERSION" --repo "$env:GITHUB_REPOSITORY" *> $null
+          if ($LASTEXITCODE -ne 0) { $exists = $false }
+          if ($exists) {
+            $json = gh release view "v$env:VERSION" --repo "$env:GITHUB_REPOSITORY" --json assets,isDraft | ConvertFrom-Json
+            $complete = -not $json.isDraft -and ($json.assets.name -contains 'latest.yml') -and (($json.assets.name | Where-Object { $_ -like '*.exe' }).Count -gt 0)
+            if ($complete) {
+              "skip=true" >> $env:GITHUB_OUTPUT
+              Write-Host "Release v$env:VERSION já publicada."
+            } else {
+              throw "A release v$env:VERSION existe, mas está incompleta. Revise os assets/rascunho antes de executar novamente; nenhum dado será apagado automaticamente."
+            }
+          } else {
+            "skip=false" >> $env:GITHUB_OUTPUT
+          }
+          exit 0
+      - name: Compilar e publicar instalador NSIS + metadata
+        if: steps.existing.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npm run release:win

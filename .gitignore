@@ -25,3 +25,8 @@ TestResults/
 logs/
 saves/
 *.log
+
+# Electron / Node
+node_modules/
+dist/
+coverage/

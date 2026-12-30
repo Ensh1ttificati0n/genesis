@@ -1,0 +1,8 @@
+GENESIS — Alpha v0.1.0
+
+• Sistema Solar em pixel art com Sol e oito planetas.
+• Câmera orbital livre, seleção dos corpos e zoom profundo.
+• Terra habitável: lance uma faísca de vida em seus oceanos.
+• Aceleração temporal até 1.000.000 de anos por segundo.
+• Evolução visual da água por surgimento gradual de plânctons.
+• Launcher desktop com verificação, download e instalação de atualizações.

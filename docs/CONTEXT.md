@@ -1,45 +1,26 @@
 # Contexto ativo — GENESIS
 
-> Ponto de partida de cada sessão. Resume o estado real; detalhes ficam nos documentos específicos.
+Estado em 2026-12-30. Leia também o bloco inicial de index.html, GPT.md e PLAN.md antes de continuar.
 
-## Objetivo permanente
-Criar um jogo original de exploração e simulação cósmica com intervenção divina e evolução civilizacional aberta, sem uma última tecnologia fixa. Começar por Sol, Terra e Lua, com profundidade local antes da expansão para Sistema Solar, estrelas próximas, galáxias e universo.
+## Realidade atual
+- Alpha 0.1.0: Electron 45.8.3, JS/Canvas autocontido, launcher e build Windows x64. Godot foi substituído por solicitação do responsável.
+- Jogo implementado: Sol + 8 planetas, câmera orbital/zoom, Terra habitável, faísca, tempo até 1.000.000 anos/s, água ficando verde por plânctons.
+- Sem reset de simulação, fenômenos naturais, clima dinâmico, Lua, outras galáxias, civilizações ou salvamentos. Visão geral reseta a câmera, não o estado.
+- Estrutura e lógica testadas; Chromium real sem erros JS; interface launcher com IPC simulado; empacotamento Linux validado; build NSIS local bloqueado por falta de Wine. Deploy e update entre duas releases reais precisam ser verificados em Windows.
+- Repositório privado: Ensh1ttificati0n/genesis, main. Updater privado requer credencial de leitura no ambiente do cliente; não embutir segredos.
 
-## Estado atual
-- Versão: v0.0.0 (planejamento).
-- Implementado: documentação base, roadmap, registro de decisões e fluxo de contribuição.
-- Não implementado: motor de jogo, código de simulação, renderização, assets, testes do jogo, salvamento ou qualquer sistema jogável.
-- Plataforma candidata: desktop, Godot 4 + C#. A escolha é proposta, não decisão definitiva (ADR-0001).
-- Não há benchmark ou requisito de hardware confirmado.
+## Próximo desenvolvimento
+**GEN-TIME-001** — reset no controle temporal e continuidade. Confirmar semântica de reset (reiniciar estado completo ou somente contagem) antes de alterar. Depois GEN-TIME-002 relógio robusto; GEN-NAT-001/002 scheduler e meteoros; GEN-CLIM-001/002 gelo, aquecimento, água e vida.
+- Novas ideias foram registradas, não implementadas. Versão permanece 0.1.0.
+- Preservar gameplay, não acrescentar galáxias, cidades, naves ou civilizações prematuramente.
+- Se o usuário quiser primeiro validar instalador/release, executar GEN-ALPHA-004; não declarar resultado sem evidências.
 
-## Próxima tarefa
-**GEN-001 — Validar stack e ambiente de desenvolvimento.**
-Confirmar com o responsável a plataforma, ferramentas, sistema operacional alvo e escopo de v0.0.1. Investigar compatibilidade e preparar um projeto mínimo compilável com um teste automatizado. Se não houver ambiente adequado, documentar bloqueio e alternativas.
+## Ordem de leitura para retomar
+1. AGENTS.md.
+2. Comentário de memória completo no topo de index.html + GPT.md (devem ser idênticos).
+3. docs/PLAN.md (ideias e prioridades) e este arquivo.
+4. docs/ROADMAP.md, ADRs e código apenas para a tarefa atual.
+Executar npm test depois de alterações; conferir HEAD, versão e diff; registrar bloqueios, não fingir testes.
 
-Concluída quando: a stack estiver registrada em ADR, a configuração reproduzível estiver documentada e o teste/projeto mínimo tiver resultado verificável.
-
-## Restrições essenciais
-- Foco inicial: Sol, Terra e Lua; nenhuma expansão cósmica antes da base.
-- Simulação independente da renderização.
-- Seeds explícitas, tempo simulado controlado, estado versionado.
-- Evolução aberta por propriedades, dependências e efeitos; conteúdo procedural não é só texto.
-- Desenvolvimento incremental; uma tarefa verificável por vez.
-- Não imitar assets, interfaces ou código de outros jogos.
-
-## Em aberto
-- Escolha final do motor e linguagem.
-- Máquina-alvo, escala e orçamento de desempenho.
-- Direção artística; fidelidade física versus jogabilidade.
-- Política de licenciamento e publicação.
-- Repositório remoto: Ensh1ttificati0n/genesis (privado, branch main); acesso de leitura/escrita confirmado.
-
-## Referências
-- `docs/ROADMAP.md`: tarefas e marcos.
-- `docs/DESIGN.md`: visão e regras.
-- `docs/ARCHITECTURE.md`: contratos técnicos propostos.
-- `docs/adr/0001-stack-inicial.md`: decisão pendente.
-- `git log -5 --oneline`: histórico recente, se necessário.
-
-## Verificação mais recente
-- Links do README, limite de linhas do contexto e unicidade dos IDs do roadmap verificados.
-- Nenhum teste do jogo disponível.
+## Histórico
+- A antiga proposta Godot/C# e seu roadmap foram superados pela especificação Electron/HTML, sem perder a visão do universo e da evolução aberta. Veja ADR-0002 e histórico Git.

@@ -1,5 +1,8 @@
 # ADR-0001 — Stack inicial de desenvolvimento
 
+> **SUPERADO:** antes de consolidar Godot, o responsável escolheu Electron + Canvas. Ver [ADR-0002](0002-electron-alpha.md).
+
+
 - Data: 2026-12-30
 - Status: **Proposta — confirmação pendente**
 - Relacionado: GEN-001

@@ -1,5 +1,8 @@
 # Arquitetura técnica (TDD — proposta)
 
+> Princípios técnicos históricos anteriores à Alpha Electron. A stack/estrutura ativa é definida por [ADR-0002](adr/0002-electron-alpha.md) e [PLAN.md](PLAN.md). Aplicar os princípios somente quando compatíveis com o HTML único.
+
+
 ## 1. Princípios
 Simulação autoritativa e independente do frame rate; visualização e UI consomem snapshots e enviam comandos. Dados de planetas e entidades definem seu comportamento. As bibliotecas e a estrutura de projeto serão formalizadas após GEN-001.
 

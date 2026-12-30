@@ -1,0 +1,302 @@
+<!--
+# MEMÓRIA VIVA — GENESIS
+Versão: 0.1.0 (Alpha)
+Estado: Sol + 8 planetas em pixel art; câmera orbital e zoom; Terra habitável; faísca na água; tempo 0 a 1.000.000 anos/s; oceanos esverdeiam por plâncton. Escala orbital visual estilizada; evolução usa anos simulados. Sem reset de simulação, fenômenos naturais, clima dinâmico, Lua, civilizações, cidades, naves, galáxias extras ou salvamentos. Reset de visão geral só afeta câmera.
+Arquitetura: index.html autocontido (HTML/CSS/Canvas/JS); Electron 45.8.3; package.json é fonte da versão e configuração; main.js controla janelas/update, preload.js expõe IPC restrito, launcher.html exibe novidades, novidades.txt descreve a versão; .github/workflows/release.yml publica Windows x64 por bump. Godot foi substituído. GPT.md espelha esta memória.
+Leitura obrigatória: antes de qualquer alteração, ler AGENTS.md, todo este comentário inicial e GPT.md (idênticos), docs/PLAN.md (planejamento completo), docs/CONTEXT.md (estado real) e item pertinente de docs/ROADMAP.md. Conferir HEAD/versão e preservar mecânicas. Registrar novas ideias antes de implementar; trabalhar estritamente no escopo autorizado. Não inventar funcionalidades/testes. Alteração apenas documental não muda a versão. Para uma nova versão, atualizar package.json, package-lock.json, memória, banner e novidades.txt; executar npm test; registrar bloqueios e resultados reais. Upload manual por padrão ou commit GitHub quando solicitado explicitamente.
+Próximos planos (não implementados): GEN-TIME-001/002: reset no painel temporal (confirmar significado: estado completo ou contador), evolução contínua sem ponto final fixo e robustez do relógio. GEN-NAT-001/002: eventos naturais procedurais e meteoros, impactos e consequências. GEN-CLIM-001/002: Terra congela, aquece, degela, água/habitabilidade e vida reagem. Depois fenômenos solares/espaciais, alterações do Sistema Solar, vulcanismo e Lua. Longo prazo: vida complexa, espécies, civilizações autônomas, evolução tecnológica aberta, terraformação, outros sistemas, galáxias e universo; histórico/salvamentos, simulação agregada, benchmarks. Consulte docs/PLAN.md e ROADMAP.md; só implementar quando solicitado.
+Validação: testes de estrutura/lógica, jogo em Chromium, launcher com IPC simulado e empacotamento Linux passaram. Instalação NSIS Windows e auto-update entre releases reais ainda precisam ser verificados (GEN-ALPHA-004). Feed privado exige credencial de leitura em runtime; nunca embutir tokens.
+-->
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none';">
+<title>GENESIS — Alpha 0.1.0</title>
+<style>
+:root{color-scheme:dark;--bg:#080b15;--panel:#0d1421eb;--line:#263649;--ink:#e4edf5;--muted:#92a7ba;--blue:#75d8e8;--green:#9cf0ad;--amber:#f3cc79;font-family:"Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--ink)}button,input{font:inherit}button{cursor:pointer;color:var(--ink);border:1px solid var(--line);background:#172232;min-height:34px;border-radius:5px;padding:7px 12px;transition:background .12s,border-color .12s}button:hover{background:#213549;border-color:#55788c}button:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:3px}button:disabled{cursor:default;opacity:.6}button[aria-pressed="true"]{background:#193744;border-color:var(--blue);color:#bdf4ff}button.primary{background:#b2edbc;color:#10261b;border-color:#b2edbc;font-weight:700}button.primary:hover{background:#d2fbd6}button.secondary{background:#0d1c28}
+canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;touch-action:none;cursor:grab}canvas.dragging{cursor:grabbing}
+#hud{position:absolute;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:20px 22px 18px;gap:18px}
+.interactive,.panel{pointer-events:auto}header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.brand{display:flex;align-items:flex-start;gap:11px;text-shadow:0 1px 2px #000}
+.mark{position:relative;width:38px;height:38px;display:grid;place-items:center;color:var(--blue);border:1px solid #345b70;background:#102231;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}.mark:before{content:"";width:17px;height:17px;border:2px solid currentColor;transform:rotate(45deg)}.mark:after{content:"";position:absolute;width:10px;height:10px;border:1px solid currentColor;transform:rotate(45deg);background:#102231}
+.brand-title{font-family:Consolas,monospace;letter-spacing:.26em;font-size:21px;font-weight:800;line-height:1.1;margin-top:1px}.brand-sub{font-size:12px;color:var(--muted);margin-top:4px;font-family:Consolas,monospace}
+.status{padding:10px 13px;background:#0d1421cf;border:1px solid var(--line);border-radius:5px;text-align:right;min-width:150px;font-size:12px;color:var(--muted)}.status strong{display:block;margin-top:4px;color:var(--ink);font:700 19px Consolas,monospace}
+nav{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;align-items:center;max-width:980px;margin:0 auto;padding:5px;background:#0d1421df;border:1px solid var(--line);border-radius:6px}nav button{padding:6px 9px;min-height:30px;font-size:11px;background:transparent;border-color:transparent;display:flex;align-items:center;gap:6px;white-space:nowrap}nav button:hover{background:#192635}.dot{width:8px;height:8px;border-radius:50%;display:inline-block;box-shadow:0 0 6px currentColor;flex-shrink:0}
+.top{display:flex;flex-direction:column;gap:14px}.bottom{display:grid;grid-template-columns:minmax(210px,290px) minmax(260px,1fr) auto;gap:12px;align-items:end;align-content:end}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:6px;box-shadow:0 5px 22px #0007;padding:13px 14px;backdrop-filter:blur(5px)}
+.eyebrow{font:11px Consolas,monospace;letter-spacing:.12em;color:var(--muted);text-transform:uppercase;margin:0 0 7px}.panel h2{font-size:17px;line-height:1.2;margin:0 0 6px}.panel p{font-size:12px;color:var(--muted);line-height:1.45;margin:0}.life{margin-top:13px;padding-top:11px;border-top:1px solid var(--line)}.life button{width:100%;margin-top:9px}.life-state{font:12px Consolas,monospace;color:var(--green);margin-top:6px}.track{height:7px;background:#263a35;margin-top:7px;border-radius:2px;overflow:hidden}.track b{display:block;height:100%;width:0;background:#8ee5a6;transition:width .12s}.life[hidden],#spark[hidden],#lifeProgress[hidden]{display:none}
+.time-panel{max-width:630px;width:100%;justify-self:center}.time-head{display:flex;justify-content:space-between;align-items:center;gap:16px}.time-head strong{font:700 15px Consolas,monospace;color:var(--blue)}.time-head small{font-size:11px;color:var(--muted)}.range{display:flex;align-items:center;gap:12px;margin-top:9px}.range input{width:100%;accent-color:var(--blue);cursor:pointer}.range span{font-size:11px;color:var(--muted);white-space:nowrap}.time-labels{display:flex;justify-content:space-between;color:#7e95a9;font:10px Consolas,monospace;padding:1px 29px 0}
+.controls{display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:10px;min-width:120px}.controls button{font-size:12px}.controls .pair{display:flex;gap:6px}.controls .pair button{flex:1;font-size:17px;padding:3px 10px}.zoom-value{text-align:center;font:11px Consolas,monospace;color:var(--muted)}
+.hint{font:11px Consolas,monospace;color:#a5b6c6;text-shadow:0 1px 3px black;line-height:1.4;text-align:center;pointer-events:none}.hint kbd{font:inherit;color:#d1e4f2}.tag{color:#8fddb0}
+@media(max-width:900px){#hud{padding:14px 13px 12px}.bottom{grid-template-columns:minmax(190px,240px) 1fr auto;gap:7px}.panel{padding:10px}.controls{min-width:95px}.brand-title{font-size:18px}.status strong{font-size:16px}nav button{font-size:10px;padding:5px 6px}.time-labels{display:none}}
+@media(max-width:650px){#hud{padding:10px}.bottom{grid-template-columns:1fr auto}.time-panel{grid-column:1/-1;grid-row:2}.controls{grid-column:2;grid-row:1}.hint{font-size:10px}.status{min-width:125px}.brand-title{font-size:16px}nav{gap:1px}nav button{font-size:10px;padding:4px 5px}.dot{width:5px;height:5px}.panel p{font-size:11px}.brand-sub{font-size:10px}}
+</style>
+</head>
+<body>
+<canvas id="space" aria-label="Visualização interativa do Sistema Solar em pixel art"></canvas>
+<div id="hud">
+  <div class="top">
+    <header>
+      <div class="brand"><div class="mark" aria-hidden="true"></div><div><div class="brand-title">GENESIS</div><div class="brand-sub">ALPHA 0.1.0 · SISTEMA SOLAR</div></div></div>
+      <div class="status"><span>TEMPO SIMULADO</span><strong id="year">Ano 0</strong></div>
+    </header>
+    <nav id="bodies" class="interactive" aria-label="Selecionar corpo celeste"></nav>
+  </div>
+  <div>
+    <div class="hint"><kbd>Arraste</kbd> para orbitar · <kbd>Roda</kbd> para zoom · <kbd>Clique</kbd> em um planeta para investigar · <kbd>Esc</kbd> para visão geral</div>
+    <div class="bottom">
+      <section class="panel" aria-label="Corpo selecionado">
+        <div class="eyebrow" id="bodyType">Observação orbital</div>
+        <h2 id="bodyName">Sistema Solar</h2>
+        <p id="bodyInfo">Selecione um corpo para aproximar a câmera.</p>
+        <div id="life" class="life" hidden>
+          <div class="eyebrow">EXPERIMENTO BIOLÓGICO</div>
+          <p id="lifeText">Solte a faísca de vida nos oceanos da Terra.</p>
+          <button class="primary" id="spark" hidden>✦ Lançar faísca de vida</button>
+          <div id="lifeProgress" hidden><div id="lifeState" class="life-state" aria-live="polite">Plâncton 0%</div><div class="track"><b id="lifeBar"></b></div></div>
+        </div>
+      </section>
+      <section class="panel time-panel" aria-label="Controle de tempo">
+        <div class="time-head"><div><div class="eyebrow" style="margin-bottom:3px">Velocidade temporal</div><strong id="rate" aria-live="polite">1 ano/s</strong></div><button id="pause" aria-label="Pausar tempo">Pausar</button></div>
+        <div class="range"><span>0</span><input id="speed" type="range" min="0" max="5" step="1" value="1" aria-label="Velocidade da simulação"><span>1M</span></div>
+        <div class="time-labels"><span>Pausa</span><span>1</span><span>100</span><span>10 mil</span><span>100 mil</span><span>1 milhão</span></div>
+      </section>
+      <section class="panel controls" aria-label="Câmera">
+        <div class="pair"><button id="out" aria-label="Afastar câmera">−</button><button id="in" aria-label="Aproximar câmera">+</button></div>
+        <div class="zoom-value" id="zoomLabel">1×</div>
+        <button id="overview" class="secondary">Visão geral</button>
+      </section>
+    </div>
+  </div>
+</div>
+<script>
+'use strict';
+(() => {
+  const canvas = document.getElementById('space'), ctx = canvas.getContext('2d', {alpha:false});
+  const $ = id => document.getElementById(id);
+  const TAU = Math.PI * 2;
+  const rates = [0,1,100,10000,100000,1000000];
+  const planets = [
+    {id:'sun',name:'Sol',type:'Estrela',r:34,orbit:0,color:'#ffd184',palette:['#fff4b0','#fbd06c','#f08a34'],info:'Estrela central do sistema. As órbitas usam escalas visuais estilizadas.'},
+    {id:'mercury',name:'Mercúrio',type:'Rochoso',r:8,orbit:79,color:'#c1b1a0',palette:['#c3b4a6','#968a7d','#5c5459'],info:'Pequeno mundo rochoso sem oceanos.'},
+    {id:'venus',name:'Vênus',type:'Rochoso',r:10,orbit:127,color:'#e7ad6e',palette:['#f1c77c','#c48a4b','#875a49'],info:'Atmosfera densa e superfície quente.'},
+    {id:'earth',name:'Terra',type:'Habitável · água líquida',r:12,orbit:184,color:'#70b8df',palette:['#71c6e0','#407fb7','#154878'],info:'Água líquida e continentes. Aproxime-se para iniciar a vida.'},
+    {id:'mars',name:'Marte',type:'Rochoso',r:9,orbit:241,color:'#d7805f',palette:['#eaa66f','#ba5a41','#743a34'],info:'Mundo árido e avermelhado.'},
+    {id:'jupiter',name:'Júpiter',type:'Gigante gasoso',r:25,orbit:327,color:'#d8af96',palette:['#eed2b6','#b9826a','#925b57'],info:'Gigante gasoso com bandas atmosféricas.'},
+    {id:'saturn',name:'Saturno',type:'Gigante gasoso',r:20,orbit:419,color:'#e2c48e',palette:['#f2d3a0','#c2a375','#8d7259'],info:'Gigante gasoso cercado de anéis.'},
+    {id:'uranus',name:'Urano',type:'Gigante gelado',r:16,orbit:502,color:'#91d9df',palette:['#b9e2dd','#6da8b5','#437980'],info:'Gigante gelado de tons ciano.'},
+    {id:'neptune',name:'Netuno',type:'Gigante gelado',r:15,orbit:585,color:'#6e8ae1',palette:['#9cb9f2','#496dbb','#324e9e'],info:'Mundo gelado azul e distante.'}
+  ];
+  const earth=planets.find(p=>p.id==='earth');
+  const state={years:0,rateIndex:1,lastRateIndex:1,seedYear:null,life:0,selected:null,zoom:1,targetZoom:1,yaw:.32,pitch:.65,target:{x:0,y:0,z:0}};
+  let W=0,H=0,baseScale=1,stars=[],last=performance.now(),sprites=new Map(),earthSpriteLevel=-1,pickables=[],drag=null,raf=0;
+  const format=new Intl.NumberFormat('pt-BR',{maximumFractionDigits:0});
+  const lerp=(a,b,t)=>a+(b-a)*t, clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+  const fract=x=>x-Math.floor(x);
+  function random2(x,y,s){return fract(Math.sin(x*127.1+y*311.7+s*74.7)*43758.5453123)}
+  function noise(x,y,s){
+    const ix=Math.floor(x),iy=Math.floor(y),fx=x-ix,fy=y-iy,ux=fx*fx*(3-2*fx),uy=fy*fy*(3-2*fy);
+    return lerp(lerp(random2(ix,iy,s),random2(ix+1,iy,s),ux),lerp(random2(ix,iy+1,s),random2(ix+1,iy+1,s),ux),uy);
+  }
+  function fbm(x,y,s){return .58*noise(x,y,s)+.27*noise(x*2.17,y*2.17,s+8)+.15*noise(x*5.03,y*5.03,s+16)}
+  function rgb(hex){return [parseInt(hex.slice(1,3),16),parseInt(hex.slice(3,5),16),parseInt(hex.slice(5,7),16)]}
+  const mix=(a,b,t)=>a.map((v,i)=>lerp(v,b[i],clamp(t,0,1)));
+  function sprite(p,life=0) {
+    const n=64,c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d'),d=g.createImageData(n,n),pal=p.palette.map(rgb);
+    const seed=planets.indexOf(p)+11;
+    for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+      const nx=(x+.5-n/2)/(n/2-1),ny=(y+.5-n/2)/(n/2-1),r2=nx*nx+ny*ny;
+      if(r2>1)continue;
+      const nz=Math.sqrt(1-r2),lon=Math.atan2(nx,nz)/Math.PI,lat=Math.asin(ny)/Math.PI;
+      const grain=random2(x,y,seed),v=fbm(lon*5+4,lat*9+6,seed);
+      let col;
+      if(p.id==='sun'){
+        col=mix(pal[2],pal[0],clamp(.56+v*.55+grain*.13,0,1));
+      }else if(p.id==='earth'){
+        const continent=fbm(lon*5.4+10,lat*8.4+4,17)+.09*Math.sin(lon*10+lat*16);
+        const ice=Math.abs(ny)>.88&&v>.36;
+        if(ice) col=mix([166,208,224],[239,246,230],grain*.65);
+        else if(continent>.54) col=mix([72,121,83],[167,168,89],clamp(v*1.25+grain*.16,0,1));
+        else{
+          const water=mix([20,61,126],[55,142,180],clamp(v*1.35,0,1));
+          const algae=mix([23,101,71],[96,191,116],clamp(v*1.32,0,1));
+          col=mix(water,algae,life*(.77+.23*v));
+        }
+      }else if(['jupiter','saturn','uranus','neptune'].includes(p.id)){
+        const band=(Math.sin((lat*20+noise(lon*6,lat*8,seed)*.9)*Math.PI)+1)/2;
+        col=mix(pal[2],pal[0],.25+.57*band+.18*v);
+        if(p.id==='jupiter'&&((nx-.38)**2/.14**2+(ny-.22)**2/.08**2)<1)col=mix(col,[184,85,58],.7);
+      }else{
+        const crater=noise(lon*17+2,lat*21+3,seed+80);
+        col=mix(pal[2],pal[0],clamp(v*.91+.14*grain-.13*(crater<.20),0,1));
+      }
+      let lit=p.id==='sun'?.9+.10*nz:clamp(.49+.56*(nz*.87-nx*.37-ny*.35),.36,1.03);
+      // Quantized color bands and final edge create crisp pixel-art shading.
+      lit=Math.round(lit*12)/12;
+      if(p.id==='earth'&&r2>.88&&ny<.5)col=mix(col,[106,187,217],.31);
+      const i=(y*n+x)*4;
+      for(let k=0;k<3;k++)d.data[i+k]=clamp(Math.round((col[k]*lit)/4)*4,0,255);
+      d.data[i+3]=255;
+    }
+    g.putImageData(d,0,0);return c;
+  }
+  function makeStars(){
+    const count=330;stars=Array.from({length:count},(_,i)=>({x:random2(i,8,12),y:random2(i,13,41),a:.18+random2(i,18,7)*.70,size:random2(i,23,9)>.98?2:1,t:random2(i,31,12)}));
+  }
+  function resize(){
+    W=Math.max(280,Math.floor(window.innerWidth/2));H=Math.max(220,Math.floor(window.innerHeight/2));canvas.width=W;canvas.height=H;
+    ctx.imageSmoothingEnabled=false;baseScale=Math.min(W/1370,H/1410);makeStars();
+  }
+  planets.forEach((p,i)=>{p.angle=i===0?0:(i*.93+.38)%TAU;p.pos={x:Math.cos(p.angle)*p.orbit,y:0,z:Math.sin(p.angle)*p.orbit};sprites.set(p.id,sprite(p));});
+  function project(pos){
+    const x=pos.x-state.target.x,y=pos.y-state.target.y,z=pos.z-state.target.z;
+    const c=Math.cos(state.yaw),s=Math.sin(state.yaw),cp=Math.cos(state.pitch),sp=Math.sin(state.pitch),u=x*c-z*s,v=x*s+z*c;
+    const k=baseScale*state.zoom;
+    return {x:W/2+u*k,y:H*.48+(y*cp-v*sp)*k,depth:y*sp+v*cp};
+  }
+  function displayedRadius(p){return Math.max(p.id==='sun'?4:2.5,p.r*baseScale*state.zoom)}
+  function focus(p){
+    state.selected=p.id;state.targetZoom=clamp(58/(baseScale*p.r),5,64);updateSelection();
+  }
+  function overview(){state.selected=null;state.targetZoom=1;updateSelection()}
+  function zoomBy(factor){
+    state.targetZoom=clamp(state.targetZoom*factor,.68,64);
+    if(state.targetZoom<=1.02&&state.selected){state.selected=null;updateSelection();}
+  }
+  function selectUnder(x,y){
+    const ordered=[...pickables].reverse();let chosen=null,best=Infinity;
+    for(const q of ordered){const d=Math.hypot(x-q.x,y-q.y);if(d<=Math.max(q.r+4,8)&&d<best){best=d;chosen=q.p}}
+    return chosen;
+  }
+  function updateSelection(){
+    const p=planets.find(x=>x.id===state.selected);
+    $('bodyType').textContent=p?p.type:'Observação orbital';$('bodyName').textContent=p?p.name:'Sistema Solar';
+    $('bodyInfo').textContent=p?p.info:'Selecione um corpo para aproximar a câmera.';
+    $('life').hidden=p!==earth;
+    document.querySelectorAll('[data-body]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.body===state.selected)));
+    updateLife();
+  }
+  function updateLife(){
+    const close=state.selected===earth.id&&displayedRadius(earth)>=21;
+    const started=state.seedYear!==null;
+    $('spark').hidden=!close||started;
+    $('lifeProgress').hidden=!started;
+    if(!started){$('lifeText').textContent=close?'A faísca pode iniciar vida microscópica nos oceanos.':'Aproxime-se mais para lançar a faísca de vida.';return;}
+    $('lifeText').textContent=state.life>=1?'Os oceanos foram colonizados por plânctons.':'A vida microscópica se espalha enquanto o tempo avança.';
+    $('lifeState').textContent='Plâncton '+Math.floor(state.life*100)+'%';
+    $('lifeState').dataset.life=String(state.life);
+    $('lifeBar').style.width=(state.life*100)+'%';
+  }
+  function spark(){
+    if(state.selected!==earth.id||displayedRadius(earth)<21||state.seedYear!==null)return;
+    state.seedYear=state.years;state.life=0;updateLife();
+  }
+  function setRate(i){
+    state.rateIndex=clamp(Number(i)|0,0,rates.length-1);if(state.rateIndex)state.lastRateIndex=state.rateIndex;$('speed').value=String(state.rateIndex);
+    const r=rates[state.rateIndex];$('rate').textContent=r===0?'Pausado':format.format(r)+(r===1?' ano/s':' anos/s');$('pause').textContent=r===0?'Continuar':'Pausar';$('pause').setAttribute('aria-label',r===0?'Continuar tempo':'Pausar tempo');
+  }
+  function drawBackground(){
+    ctx.fillStyle='#080b17';ctx.fillRect(0,0,W,H);
+    // Low-resolution starfield stays anchored to the camera.
+    for(const star of stars){
+      const x=(star.x*W+Math.sin(state.yaw)*star.t*11+W)%W,y=(star.y*H+Math.sin(state.pitch)*star.t*7+H)%H;
+      ctx.fillStyle=star.t>.8?'#d0c0a6':'#a6bbd7';ctx.globalAlpha=star.a;ctx.fillRect(Math.floor(x),Math.floor(y),star.size,star.size);
+      if(star.size===2){ctx.globalAlpha=star.a*.45;ctx.fillRect(Math.floor(x)-1,Math.floor(y),4,1);ctx.fillRect(Math.floor(x),Math.floor(y)-1,1,4)}
+    }ctx.globalAlpha=1;
+  }
+  function drawOrbits(){
+    if(state.zoom>5.4)return;
+    ctx.globalAlpha=clamp(1-(state.zoom-1)/4.4,.05,1);
+    ctx.lineWidth=.65;
+    for(const p of planets.slice(1)){
+      ctx.strokeStyle=p===earth?'#335d72':'#25334d';ctx.beginPath();
+      for(let i=0;i<=128;i++){const a=i/128*TAU,q=project({x:Math.cos(a)*p.orbit,y:0,z:Math.sin(a)*p.orbit});if(!i)ctx.moveTo(q.x,q.y);else ctx.lineTo(q.x,q.y)}ctx.stroke();
+    }ctx.globalAlpha=1;
+  }
+  function drawPlanet(item){
+    const {p,x,y,r}=item;
+    if(x+r*2<-10||x-r*2>W+10||y+r*2<-10||y-r*2>H+10)return;
+    if(p.id==='sun'){
+      ctx.globalAlpha=.13;ctx.fillStyle='#ffba53';for(let a=3;a>=1;a--){ctx.globalAlpha=.042*a;ctx.beginPath();ctx.arc(x,y,r*(1+.25*a),0,TAU);ctx.fill()}ctx.globalAlpha=1;
+    }
+    if(p.id==='saturn'){
+      ctx.strokeStyle='#a49376';ctx.lineWidth=Math.max(1,r*.19);ctx.globalAlpha=.75;ctx.beginPath();ctx.ellipse(x,y,r*1.63,r*1.63*Math.max(.13,Math.abs(Math.sin(state.pitch))),0,0,TAU);ctx.stroke();ctx.globalAlpha=1;
+    }
+    const size=Math.max(5,Math.round(r*2)),left=Math.round(x-size/2),top=Math.round(y-size/2);
+    ctx.drawImage(sprites.get(p.id),left,top,size,size);
+    if(p.id==='saturn'){
+      ctx.strokeStyle='#e0c39c';ctx.lineWidth=Math.max(1,r*.13);ctx.beginPath();const start=state.pitch>=0?0:Math.PI;ctx.ellipse(x,y,r*1.63,r*1.63*Math.max(.13,Math.abs(Math.sin(state.pitch))),0,start,start+Math.PI);ctx.stroke();
+    }
+    const selected=p.id===state.selected;
+    if(selected&&r<100){ctx.strokeStyle='#aee9f2';ctx.lineWidth=.8;const pad=4,rad=r+pad;ctx.beginPath();ctx.arc(x,y,rad,0,TAU);ctx.stroke()}
+  }
+  function drawLabels(){
+    const boxes=[];
+    const items=pickables.filter(q=>q.x>=0&&q.x<=W&&q.y>=0&&q.y<=H&&(state.zoom<4.4||q.p.id===state.selected&&q.r<34));
+    items.sort((a,b)=>(b.p.id===state.selected)-(a.p.id===state.selected)||b.r-a.r);
+    const overlaps=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
+    ctx.textAlign='left';ctx.textBaseline='top';ctx.font='8px Consolas, monospace';ctx.lineWidth=2.5;ctx.strokeStyle='#080b17';
+    for(const {p,x,y,r} of items){
+      const w=p.name.length*4.9+2,h=9;
+      const candidates=[{x:x-w/2,y:y+r+5},{x:x-w/2,y:y-r-h-5},{x:x+r+5,y:y-h/2},{x:x-r-w-5,y:y-h/2}].map(q=>({...q,w,h}));
+      const box=candidates.find(q=>q.x>=2&&q.y>=2&&q.x+q.w<W-2&&q.y+q.h<H-2&&!boxes.some(b=>overlaps(q,b))&&!pickables.some(b=>overlaps(q,{x:b.x-b.r-1,y:b.y-b.r-1,w:2*b.r+2,h:2*b.r+2})));
+      if(!box)continue;
+      boxes.push(box);ctx.fillStyle=p.id===state.selected?'#d9faff':'#9fb3c6';ctx.strokeText(p.name,Math.round(box.x),Math.round(box.y));ctx.fillText(p.name,Math.round(box.x),Math.round(box.y));
+    }
+  }
+  function render(){
+    drawBackground();drawOrbits();
+    pickables=planets.map(p=>({...project(p.pos),r:displayedRadius(p),p})).sort((a,b)=>a.depth-b.depth);
+    for(const item of pickables)drawPlanet(item);
+    drawLabels();
+  }
+  function loop(now){
+    const dt=Math.min(.1,Math.max(0,(now-last)/1000));last=now;
+    const rate=rates[state.rateIndex];
+    state.years+=dt*rate;
+    if(rate>0){
+      const visualSpeed=.16+.095*Math.log10(rate);
+      for(const p of planets.slice(1)){p.angle=(p.angle+dt*visualSpeed*Math.sqrt(79/p.orbit))%TAU;p.pos.x=Math.cos(p.angle)*p.orbit;p.pos.z=Math.sin(p.angle)*p.orbit;}
+    }
+    if(state.seedYear!==null){
+      // Fictional visual progression: complete after 5 million simulated years.
+      state.life=clamp((state.years-state.seedYear)/5000000,0,1);
+      const level=Math.floor(state.life*40);
+      if(level!==earthSpriteLevel){sprites.set(earth.id,sprite(earth,level/40));earthSpriteLevel=level;}
+    }
+    const target=planets.find(p=>p.id===state.selected)?.pos??{x:0,y:0,z:0};
+    const smooth=1-Math.exp(-dt*9);
+    state.zoom=lerp(state.zoom,state.targetZoom,smooth);
+    state.target.x=lerp(state.target.x,target.x,smooth);state.target.y=lerp(state.target.y,target.y,smooth);state.target.z=lerp(state.target.z,target.z,smooth);
+    render();
+    $('year').textContent='Ano '+format.format(state.years);$('zoomLabel').textContent=state.zoom.toFixed(state.zoom<10?1:0)+'×';
+    if(state.selected===earth.id)updateLife();
+    raf=requestAnimationFrame(loop);
+  }
+  for(const p of planets){
+    const b=document.createElement('button');b.dataset.body=p.id;b.setAttribute('aria-pressed','false');const dot=document.createElement('span');dot.className='dot';dot.style.backgroundColor=p.color;dot.style.color=p.color;b.append(dot,document.createTextNode(p.name));b.addEventListener('click',()=>focus(p));$('bodies').append(b);
+  }
+  $('speed').addEventListener('input',e=>setRate(e.target.value));$('pause').addEventListener('click',()=>setRate(state.rateIndex?0:state.lastRateIndex));$('spark').addEventListener('click',spark);
+  $('overview').addEventListener('click',overview);$('in').addEventListener('click',()=>zoomBy(1.45));$('out').addEventListener('click',()=>zoomBy(1/1.45));
+  canvas.addEventListener('pointerdown',e=>{if(e.button!==0)return;drag={x:e.clientX,y:e.clientY,ox:e.clientX,oy:e.clientY,moved:false};canvas.setPointerCapture(e.pointerId);canvas.classList.add('dragging')});
+  canvas.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(e.clientX-drag.ox,e.clientY-drag.oy)>4)drag.moved=true;state.yaw=(state.yaw-dx*.006)%TAU;state.pitch=clamp(state.pitch+dy*.006,-Math.PI/2,Math.PI/2);drag.x=e.clientX;drag.y=e.clientY;});
+  canvas.addEventListener('pointerup',e=>{if(drag&&!drag.moved){const p=selectUnder(e.clientX*W/canvas.clientWidth,e.clientY*H/canvas.clientHeight);if(p)focus(p)}drag=null;canvas.classList.remove('dragging')});
+  canvas.addEventListener('pointercancel',()=>{drag=null;canvas.classList.remove('dragging')});
+  canvas.addEventListener('wheel',e=>{e.preventDefault();if(!state.selected&&e.deltaY<0){const hit=selectUnder(e.clientX*W/canvas.clientWidth,e.clientY*H/canvas.clientHeight);if(hit){state.selected=hit.id;updateSelection()}}zoomBy(Math.exp(-clamp(e.deltaY,-240,240)*.0022))},{passive:false});
+  window.addEventListener('keydown',e=>{
+    if(e.key==='Escape'){overview();return}
+    if(e.target instanceof HTMLInputElement||e.target instanceof HTMLButtonElement)return;
+    if(e.key==='+'||e.key==='=')zoomBy(1.4);else if(e.key==='-')zoomBy(1/1.4);
+    else if(e.key==='ArrowLeft')state.yaw-=.16;else if(e.key==='ArrowRight')state.yaw+=.16;
+    else if(e.key==='ArrowUp')state.pitch=clamp(state.pitch+.12,-Math.PI/2,Math.PI/2);else if(e.key==='ArrowDown')state.pitch=clamp(state.pitch-.12,-Math.PI/2,Math.PI/2);
+    else if(e.code==='Space')setRate(state.rateIndex?0:state.lastRateIndex);else return;e.preventDefault();
+  });
+  window.addEventListener('resize',resize);window.addEventListener('pagehide',()=>cancelAnimationFrame(raf),{once:true});
+  resize();setRate(1);updateSelection();raf=requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

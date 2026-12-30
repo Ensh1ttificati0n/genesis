@@ -1,5 +1,8 @@
 # Design do jogo (GDD — vivo)
 
+> Documento de visão anterior à Alpha Electron; preserve como referência histórica. O escopo, ordem de expansão e estilo ativos são definidos em [PLAN.md](PLAN.md).
+
+
 ## 1. Visão
 GENESIS é um sandbox original no qual o jogador acompanha um universo autônomo e pode agir como observador, criador ou modificador. A experiência alterna escalas, da astronomia ao planeta e, posteriormente, à população e ao indivíduo.
 
