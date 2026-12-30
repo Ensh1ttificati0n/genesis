@@ -9,12 +9,12 @@ Criar um jogo original de exploração e simulação cósmica com intervenção 
 - Versão: v0.0.0 (planejamento).
 - Implementado: documentação base, roadmap, registro de decisões e fluxo de contribuição.
 - Não implementado: motor de jogo, código de simulação, renderização, assets, testes do jogo, salvamento ou qualquer sistema jogável.
-- Plataforma candidata: desktop, Godot 4 + C#. A escolha é proposta, não decisão definitiva (ADR-0001).
+- GEN-001 em andamento: recomendação Godot 4.8 .NET + C# / .NET 10 LTS, com Core independente da engine; Unity DOTS é principal alternativa. ADR-0001 compara opções e riscos.
 - Não há benchmark ou requisito de hardware confirmado.
 
 ## Próxima tarefa
 **GEN-001 — Validar stack e ambiente de desenvolvimento.**
-Confirmar com o responsável a plataforma, ferramentas, sistema operacional alvo e escopo de v0.0.1. Investigar compatibilidade e preparar um projeto mínimo compilável com um teste automatizado. Se não houver ambiente adequado, documentar bloqueio e alternativas.
+Confirmar plataforma/hardware-alvo com o responsável e disponibilizar Godot .NET + SDK .NET. Preparar solução mínima Core + Tests + Game, compilar e verificar teste determinístico e cena mínima; documentar setup e plano de benchmark. O ambiente atual possui Godot padrão 4.8, mas não .NET SDK/editor .NET.
 
 Concluída quando: a stack estiver registrada em ADR, a configuração reproduzível estiver documentada e o teste/projeto mínimo tiver resultado verificável.
 
@@ -42,4 +42,4 @@ Concluída quando: a stack estiver registrada em ADR, a configuração reproduz�
 
 ## Verificação mais recente
 - Links do README, limite de linhas do contexto e unicidade dos IDs do roadmap verificados.
-- Nenhum teste do jogo disponível.
+- Pesquisa comparativa com documentação primária concluída; `godot --version` confirmado. Nenhum build/teste C# ou benchmark executado por falta da edição .NET e SDK.

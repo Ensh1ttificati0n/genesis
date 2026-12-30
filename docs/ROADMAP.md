@@ -4,7 +4,7 @@ Status: `TODO` · `DOING` · `BLOCKED` · `DONE`. Prioridade P0 bloqueia a etapa
 
 ## v0.0.0 — Fundamento do projeto
 - [x] **GEN-000** — Documentação, regras de trabalho, roadmap e ADR inicial. DONE (documentação; sem jogo).
-- [ ] **GEN-001** · P0 — Validar stack, plataforma e ambiente. TODO.
+- [ ] **GEN-001** · P0 — Validar stack, plataforma e ambiente. DOING (comparação e proposta registradas).
   - Aceite: ADR decidido; configuração reproduzível; projeto mínimo e teste verificados, ou bloqueio explícito sem marcar DONE.
 - [ ] **GEN-002** · P0 — Configurar integração contínua para a stack escolhida. TODO.
   - Aceite: pipeline executa build e testes em ambiente suportado; instruções locais equivalentes.
