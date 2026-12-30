@@ -1,0 +1,107 @@
+'use strict';
+const {chromium}=require('playwright-core');
+const assert=require('node:assert/strict');
+const fs=require('node:fs'),path=require('node:path');
+const output=path.resolve(process.argv[2]||'dist/orbit');
+const source=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+const probe=`
+  window.readOrbit=id=>{
+    const p=planets.find(p=>p.id===id);
+    const screen=project(p.pos);
+    return {x:screen.x*canvas.clientWidth/W,y:screen.y*canvas.clientHeight/H,
+      track:p.track,pos:p.pos,year:String(state.time),yaw:state.yaw,zoom:state.zoom,editing:!!placement};
+  };
+  window.gallery=()=>{
+    W=1440;H=1080;canvas.width=W;canvas.height=H;
+    ctx.imageSmoothingEnabled=false;
+    drawBackground();
+    planets.forEach((p,i)=>{
+      const x=240+i%3*480,y=162+Math.floor(i/3)*360;
+      drawPlanet({p,x,y,r:p.id==='saturn'?103:119});
+      ctx.font='bold 18px Consolas,monospace';ctx.textAlign='center';ctx.fillStyle='#b7deec';
+      ctx.fillText(p.name.toUpperCase(),x,y+156);
+    });
+    const pixels=canvas.toDataURL();
+    resize();
+    return pixels;
+  };`;
+async function run(){
+  fs.mkdirSync(output,{recursive:true});
+  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'C:/Program Files/BraveSoftware/Brave-Browser/Application/brave.exe',headless:true});
+  try{
+    const page=await browser.newPage({viewport:{width:1440,height:900}});
+    page.setDefaultTimeout(6500);
+    const errors=[];
+    page.on('pageerror',error=>errors.push(error.message));
+    await page.setContent(source.replace('  resize();startSimulation();',probe+'  resize();startSimulation();'));
+    const read=id=>page.evaluate(id=>window.readOrbit(id),id);
+    const click=id=>page.click('#'+id);
+    const pick=async id=>{await page.click('[data-body="'+id+'"]');await page.waitForTimeout(790)};
+    const shot=async file=>{await page.waitForTimeout(100);await page.screenshot({path:path.join(output,file+'.png')})};
+    await click('pause');
+    const gallery=await page.evaluate(()=>window.gallery());
+    fs.writeFileSync(path.join(output,'planetas.png'),Buffer.from(gallery.split(',')[1],'base64'));
+    await shot('sistema');
+    const original=await read('earth');
+    const start=await read('neptune');
+    const mouse=page.mouse;
+    await mouse.move(start.x,start.y);
+    await mouse.down();
+    await mouse.move(978,550,{steps:12});
+    assert((await read('neptune')).editing);
+    await shot('arrasto');
+    await mouse.up();
+    const moved=await read('neptune');
+    assert(Math.hypot(moved.x-978,moved.y-550)<1);
+    assert.equal(moved.track.e,0);
+    assert.equal(moved.yaw,start.yaw);
+    assert.equal(moved.year,start.year);
+    assert.deepEqual((await read('earth')).pos,original.pos);
+    await click('undoOrbit');
+    assert.deepEqual((await read('neptune')).pos,start.pos);
+    await mouse.move(472,380);await mouse.down();await mouse.move(506,426,{steps:6});await mouse.up();
+    assert.notEqual((await read('earth')).yaw,original.yaw);
+    await pick('earth');await shot('terra');
+    await pick('jupiter');await shot('jupiter');
+    await pick('saturn');await shot('saturno');
+    const before=await read('saturn');
+    await click('movePlanet');
+    await mouse.move(908,493);
+    await page.keyboard.press('Escape');
+    assert.deepEqual((await read('saturn')).pos,before.pos);
+    assert(Math.abs((await read('saturn')).zoom-before.zoom)<.1);
+    await click('movePlanet');
+    await page.keyboard.down('Shift');
+    await mouse.move(612,492,{steps:10});
+    await shot('trajetoria');
+    await mouse.click(612,492);
+    await page.keyboard.up('Shift');
+    const ellipse=await read('saturn');
+    assert(ellipse.track.e>.1&&ellipse.track.e<1);
+    assert(Math.hypot(ellipse.x-612,ellipse.y-492)<1);
+    await click('pause');await page.waitForTimeout(330);
+    const later=await read('saturn');
+    assert.notDeepEqual(later.pos,ellipse.pos);
+    assert.equal(later.track.e,ellipse.track.e);
+    await pick('mars');
+    await click('movePlanet');
+    const frozen=await read('mars');
+    await page.waitForTimeout(300);
+    assert.equal((await read('mars')).year,frozen.year);
+    await click('movePlanet');
+    await click('reset');await click('confirmReset');await click('pause');
+    const reset=await read('saturn');
+    assert.equal(reset.track.a,before.track.a);assert.equal(reset.track.e,0);
+    assert(await page.locator('#undoOrbit').isHidden());
+    await page.setViewportSize({width:744,height:501});
+    await pick('earth');await shot('compacto');
+    await click('movePlanet');await mouse.click(500,256);
+    assert((await read('earth')).track.a!==original.track.a);
+    await click('undoOrbit');
+    await pick('earth');await click('surface');
+    assert(await page.locator('#movePlanet').isHidden());
+    assert.deepEqual(errors,[]);
+    console.log('OK: arrasto, câmera, pausa, desfazer, elipse, cancelamento, reinício, modo compacto e superfície.',output);
+  }finally{await browser.close()}
+}
+run().catch(e=>{console.error(e);process.exitCode=1});

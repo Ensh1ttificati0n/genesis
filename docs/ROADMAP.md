@@ -28,10 +28,13 @@ Status: DONE = implementado/verificado no escopo indicado; TODO = planejado; BLO
 - [x] **GEN-SURF-002** — Geografia híbrida global, 1024 × 512 células, longitude circular, relevo, oito terrenos, seis ambientes estáticos e consultas por região e chunk. A esfera, os impactos, a superfície e o minimapa consultam a mesma grade.
   - Integrada de `develop/gen-surf-002` (cd03bec). Ver [decisões](PLANETA_VIVO.md#gen-surf-002--terra-global-em-revisão) e [validação](CONTEXT.md).
 
-## Clima planetário — revisão local
-- [x] **GEN-CLIM-001** — Temperatura dinâmica, congelamento, água líquida e degelo. Implementação e testes locais em `develop/gen-clim-001`. A disponibilidade de água líquida é um indicador ambiental. Habitabilidade biológica e consequências sobre a vida aguardam outro marco.
+## Clima planetário — em revisão
+- [x] **GEN-CLIM-001** — Temperatura dinâmica, congelamento, água líquida e degelo. Commit `1b7885c` em `origin/develop/gen-clim-001`. A disponibilidade de água líquida é um indicador ambiental. Habitabilidade biológica e consequências sobre a vida aguardam outro marco.
 - [ ] **GEN-CLIM-002** — Relação entre clima e plâncton (crescimento, estagnação, perda/dormência), impactos e recuperação.
   - Aceite: alterações visuais e de estado coerentes entre órbita e superfície, intervalos acelerados testados, eventos com consequências.
+
+## Apresentação e movimento orbital — revisão local
+- [x] **GEN-ORBIT-001** — Esferas de 160 × 160 e reposicionamento dos oito planetas. Arrasto, prévia de órbitas, pausa temporária, cancelamento, desfazer e reinício verificados. Sem integração à main.
 
 ## Expansão ambiental do Sistema Solar (TODO)
 - [ ] **GEN-NAT-003** — Atividade solar, radiação/luminosidade, cometas, dinâmica orbital e evolução de outros planetas.

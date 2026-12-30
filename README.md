@@ -1,6 +1,6 @@
-# GENESIS — GEN-CLIM-001 em revisão local
+# GENESIS — GEN-ORBIT-001 em revisão local
 
-A [Alpha 0.1.3](https://github.com/Ensh1ttificati0n/genesis/releases/tag/v0.1.3) inclui a superfície terrestre. O clima está apenas em `develop/gen-clim-001`, que parte de `cd03bec` e mantém a versão interna 0.1.2. Para revisar sem instalar, abra `index.html` desta branch.
+A [Alpha 0.1.3](https://github.com/Ensh1ttificati0n/genesis/releases/tag/v0.1.3) inclui a superfície terrestre. O [clima](https://github.com/Ensh1ttificati0n/genesis/tree/develop/gen-clim-001) está em revisão no GitHub. A branch local `develop/gen-orbit-001` parte desse trabalho, acrescenta os novos planetas e mantém a versão interna 0.1.2 da base. Para revisar sem instalar, abra `index.html` desta branch.
 
 Sandbox espacial instalável para desktop, com visual pixel art. O primeiro alvo é **Windows x64**; o HTML também abre diretamente no navegador para prototipagem.
 
@@ -26,7 +26,7 @@ Selecione **Terra**, aguarde a aproximação e clique em **Ver superfície**. Ar
 
 O mapa começa em 1× com o mundo inteiro. O zoom chega a 24×. O minimapa centraliza a região escolhida e aproxima para pelo menos 2×. A longitude dá a volta no planeta e a latitude para nos polos. Passe o cursor sobre o mapa para ver coordenadas, terreno, ambiente e elevação ou profundidade em unidades relativas. Fora do mapa o painel indica o centro da câmera. A câmera conserva o enquadramento entre visitas na sessão.
 
-- Arraste no espaço para orbitar a câmera; a roda do mouse altera o zoom.
+- Arraste o espaço vazio para girar a câmera. Use a roda do mouse para aproximar ou afastar.
 - Clique em um planeta no mapa ou no seletor superior para investigá-lo. Esc ou **Visão geral** volta ao sistema inteiro.
 - Selecione **Terra**, espere a aproximação e lance a faísca de vida.
 - Aumente a velocidade a 1.000.000 anos/s. Em aproximadamente cinco segundos nessa velocidade, a água muda gradualmente de azul para verde.
@@ -34,6 +34,15 @@ O mapa começa em 1× com o mundo inteiro. O zoom chega a 24×. O minimapa centr
 - O ano e a idade da vida continuam avançando após a colonização dos oceanos. A simulação pausa com a janela oculta.
 - **Reiniciar** abre uma confirmação e suspende o tempo. **Cancelar** ou Esc mantém o estado anterior. **Reiniciar do zero** restaura o ano zero a 1 ano/s, as órbitas, a câmera e a Terra sem vida.
 - A Alpha ainda não tem salvamentos, civilizações ou outras galáxias.
+
+### Mover os planetas
+
+1. Na visão geral, arraste um dos oito planetas. Para posicionar com mais facilidade, selecione o planeta na barra superior, clique em **Mover planeta** e aponte para o destino.
+2. A linha azul indica a trajetória prevista. A distância ao Sol aparece em unidades do jogo. A simulação fica suspensa até você soltar, clicar no destino ou cancelar com **Esc**.
+3. Solte para criar uma órbita circular. Segure **Shift** enquanto solta para criar uma elipse cujo extremo oposto conserva a distância anterior ao Sol.
+4. **Desfazer órbita** recupera a trajetória anterior do último planeta movido, já avançada pelo tempo decorrido. **Visão geral** só altera a câmera. **Reiniciar** volta todos os corpos às posições e trajetórias iniciais após confirmação.
+
+O Sol é fixo. Os planetas se movem no plano orbital. A distância ao Sol tem limites e o período é estilizado. Cruzar órbitas não causa colisões. Mudar a órbita da Terra mantém o clima e a biologia existentes. As alterações duram apenas nesta sessão.
 
 ### Observar o clima local
 

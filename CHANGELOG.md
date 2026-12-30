@@ -1,6 +1,10 @@
 # Changelog
 
-## [Em revisão local] — GEN-CLIM-001
+## [Em revisão local] — GEN-ORBIT-001
+- Sol e oito planetas com esferas em pixel art de 160 × 160, texturas procedurais, iluminação e anéis em camadas.
+- Arrasto direto e posicionamento pela seleção, prévia circular ou elíptica, cancelamento, restauração da órbita anterior e reinício.
+
+## [Em revisão no GitHub] — GEN-CLIM-001
 - Temperatura regional e média da Terra, ciclo de resfriamento e aquecimento e efeito térmico da poeira.
 - Água líquida e gelo marinho visíveis na órbita, no mapa e no minimapa. Inspeção de temperatura e fase local.
 - Sem mudança de versão, publicação ou mudanças na biologia.
