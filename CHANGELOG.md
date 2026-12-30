@@ -1,11 +1,16 @@
 # Changelog
 
-## [Em revisão local — sem release] — GEN-SURF-002
+## [Em revisão local] — GEN-CLIM-001
+- Temperatura regional e média da Terra, ciclo de resfriamento e aquecimento e efeito térmico da poeira.
+- Água líquida e gelo marinho visíveis na órbita, no mapa e no minimapa. Inspeção de temperatura e fase local.
+- Sem mudança de versão, publicação ou mudanças na biologia.
+
+## [0.1.3] — Terra navegável e geografia híbrida
 - Terra global com continentes reconhecíveis, costas e ilhas procedurais, altitude, profundidade, oito terrenos e seis ambientes estáticos.
 - Órbita, superfície, minimapa e marcas de impacto vinculados à grade de 1024 × 512. Zoom de 1× a 24×, passagem pelo antimeridiano e inspeção de células.
 - Consultas por região e chunk. Novos testes de geografia e navegação, capturas automatizadas e comparação de desempenho com GEN-SURF-001.
 
-## [Em revisão — sem release] — GEN-SURF-001
+### Navegação e simulação compartilhada
 - Terra com superfície pixelada original, zoom no cursor, arrasto, setas, minimapa e retorno à órbita. A câmera da superfície conserva a posição entre visitas.
 - Continentes e oceanos reproduzíveis. A água reflete a cobertura global de plâncton. O mapa mostra as marcas dos impactos e a poeira da mesma simulação.
 - Testes de semente, navegação, reinício, relógio, história dos impactos e recuperação nas duas visualizações.

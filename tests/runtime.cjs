@@ -30,7 +30,7 @@ const ids={hud:new Element('hud'),mini:new Canvas('mini'),mapTools:new Element('
 for(const id of ['pause','spark','out','in','overview','reset','cancelReset','confirmReset'])ids[id]=new Button(id);
 ids.resetDialog=Object.assign(new Element('resetDialog'),{open:false,showModal(){this.open=true},close(){this.open=false}});
 ids.journal=Object.assign(new Element('journal'),{open:false,showModal(){this.open=true},close(){this.open=false}});
-for(const id of ['coords','ground','cellInfo','elevation','entries','conditions','eventPhase','eventTitle','eventTime','eventCount'])ids[id]=new Element(id);
+for(const id of ['coords','mapClimate','orbitClimate','localClimate','ground','cellInfo','elevation','entries','conditions','eventPhase','eventTitle','eventTime','eventCount'])ids[id]=new Element(id);
 for(const id of ['trackEvent','showJournal','closeJournal'])ids[id]=new Button(id);
 for(const id of ['bodyType','bodyName','bodyInfo','life','lifeText','lifeProgress','lifeState','lifeBar','rate','year','zoomLabel'])ids[id]=new Element(id);
 const handlers={};let now=0,frame=null;
@@ -40,7 +40,7 @@ const mock={
  window:win,HTMLInputElement:Input,HTMLButtonElement:Button,performance:{now:()=>now},
  requestAnimationFrame:fn=>{frame=fn;return 1},cancelAnimationFrame(){},console
 };
-vm.runInNewContext(source.replace('  resize();startSimulation();','  window.readWorld=()=>state;window.map=()=>({view,atlas,terrain,terrainSeed,planetMap,geo,geoIndex,diskIndex,screenIndex,locate,block,indexAt,terrainType,environmentType,moveMap,field});resize();startSimulation();'),mock);
+vm.runInNewContext(source.replace('  resize();startSimulation();','  window.readWorld=()=>state;window.map=()=>({view,atlas,terrain,terrainSeed,planetMap,geo,geoIndex,diskIndex,screenIndex,locate,block,indexAt,terrainType,environmentType,moveMap,field,thermal,climateAt,temperature,frozen,sprites});resize();startSimulation();'),mock);
 function positions(){return ids.space.draws.map(({x,y,w,h})=>[x,y,w,h]);}
 const initial=positions();
 function jump(ms){now+=ms;frame(now);}
@@ -131,8 +131,8 @@ function seedEarth(){
   reset();speed(0);select('earth');ids.spark.dispatch('click');speed(5);
 }
 function snapshot(){
-  const {time,biomass,sky,seedTime}=win.readWorld();
-  return JSON.stringify({time,biomass,sky,seedTime},(key,value)=>typeof value==='bigint'?String(value):key==='body'?value.id:value);
+  const {time,biomass,sky,seedTime,climate}=win.readWorld();
+  return JSON.stringify({time,biomass,sky,seedTime,climate},(key,value)=>typeof value==='bigint'?String(value):key==='body'?value.id:value);
 }
 seedEarth();jump(1393);
 assert.equal(ids.eventCount.textContent,'0');
@@ -151,6 +151,10 @@ assert.match(ids.conditions.textContent,/Luz 25%/);
 assert.match(ids.lifeText.textContent,/dormência/);
 assert(counts().blue>alive.blue);
 const hitState=snapshot();
+const impactClimate=win.readWorld().climate;
+const unshaded=win.map().climateAt(win.readWorld().time);
+assert.equal((unshaded.shift-impactClimate.shift)/2,15);
+assert(impactClimate.ice>unshaded.ice&&impactClimate.liquid<unshaded.liquid);
 ids.showJournal.dispatch('click');
 assert(ids.journal.open);
 assert.equal(ids.entries.children.length,4);
@@ -168,6 +172,7 @@ assert.match(ids.lifeText.textContent,/metade/);
 jump(720);
 assert.equal(ids.lifeState.textContent,'Plâncton 32%');
 assert.match(ids.conditions.textContent,/dissipada/);
+assert.deepEqual(win.readWorld().climate,win.map().climateAt(win.readWorld().time));
 jump(3390);
 assert.equal(ids.lifeState.textContent,'Plâncton 100%');
 assert.equal(win.readWorld().sky.worlds.earth.marks.length,1);
@@ -369,3 +374,57 @@ assert.equal(win.map().view.hit,undefined);
 assert.equal(win.map().atlas,atlas);
 assert(!ids.spark.hidden);
 console.log('OK: superfície, semente, cores, câmera, minimapa, transições, relógio único, impactos, histórico, recuperação e reinício.');
+
+const {thermal,temperature,frozen:isFrozen,climateAt,sprites}=win.map();
+const initialClimate=win.readWorld().climate;
+const originalSprite=sprites.get('earth').image.data.slice();
+const initialMask=atlas.mask.data.slice();
+const pacific=geoIndex(-150,45);
+assert(planetMap.height[pacific]<0);
+assert(temperature(pacific,0)>0);
+assert.equal(isFrozen(pacific,-thermal.base[pacific]),true);
+assert.equal(isFrozen(pacific,1-thermal.base[pacific]),false);
+const period=6000000n*1000000n;
+assert.deepEqual(climateAt(period*10n**20n+period/4n),climateAt(period/4n));
+function checkCoverage(){
+  const {shift,ice,liquid,mean}=win.readWorld().climate;
+  let ocean=0,covered=0,surface=0,total=0;
+  assert.equal(ice+liquid,1);
+  assert.equal(atlas.shift,shift);
+  for(let y=0;y<h;y++){
+    const weight=Math.sin(Math.PI*(y+.5)/h);
+    for(let x=0;x<w;x++){
+      const i=y*w+x,sea=planetMap.height[i]<0,temp=temperature(i,shift);
+      const expected=sea&&temp<=0;
+      if(sea)ocean+=weight;
+      if(expected)covered+=weight;
+      total+=temp*weight;
+      surface+=weight;
+      assert.equal(atlas.mask.data[i*4+3],expected?255:0);
+    }
+  }
+  assert(Math.abs(ice-covered/ocean)<1e-9);
+  assert(Math.abs(mean-total/surface)<1e-8);
+  return ids.mapClimate.textContent;
+}
+const startReport=checkCoverage();
+speed(5);jump(1500);
+const cold=win.readWorld().climate,coldReport=checkCoverage();
+assert(cold.ice>initialClimate.ice&&cold.mean<initialClimate.mean);
+assert(isFrozen(pacific,cold.shift));
+speed(0);switchView(false);
+assert.equal(ids.orbitClimate.textContent,coldReport);
+assert.notDeepEqual(sprites.get('earth').image.data,originalSprite);
+ids.overview.dispatch('click');speed(5);jump(3000);
+const warm=win.readWorld().climate;
+assert(warm.liquid>initialClimate.liquid&&warm.mean>initialClimate.mean);
+assert(!isFrozen(pacific,warm.shift));
+speed(0);select('earth');switchView(true);
+const warmReport=checkCoverage();
+assert.equal(ids.orbitClimate.textContent,warmReport);
+reset();speed(0);select('earth');switchView(true);
+assert.deepEqual(win.readWorld().climate,initialClimate);
+assert.deepEqual(atlas.mask.data,initialMask);
+assert.deepEqual(sprites.get('earth').image.data,originalSprite);
+assert.equal(ids.mapClimate.textContent,startReport);
+console.log('OK: clima, áreas ponderadas, gelo oceânico, degelo, impacto, órbita e reinício.',{startReport,coldReport,warmReport});

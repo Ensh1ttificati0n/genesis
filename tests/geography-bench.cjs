@@ -15,6 +15,7 @@ const probe=`
     orbit:()=>drawFrame(.016),
     drag:i=>{moveMap(4*Math.sin(i/8),2*Math.cos(i/8));drawFrame(.016)},
     zoom:i=>{if(!(i%10))zoomBy(i%20?1/1.3:1.3);drawFrame(.016)},
+    climate:typeof climateAt==="function"?()=>{simulateUntil(state.time+25000n*unitsPerYear);drawFrame(.016)}:null,
     water:i=>{state.life=(i%100)/100;drawFrame(.016)},
     center:()=>{focus(earth);setRate(0);for(let i=0;i<20;i++)drawFrame(.1)},
     near:()=>{zoomBy(3);for(let i=0;i<20;i++)drawFrame(.1)},
@@ -52,6 +53,7 @@ async function run(){
         const result={startup:+window.startup.toFixed(2),cold:+(window.cold||0).toFixed(2),entry,orbit,static:batch(api.orbit)};
         api.near();
         Object.assign(result,{drag:batch(api.drag),zoom:batch(api.zoom),water:batch(api.water),mini:batch(api.mini)});
+        if(api.climate)result.climate=batch(api.climate,40);
         const samples=[];
         for(let i=0;i<101;i++){
           const timestamp=await new Promise(requestAnimationFrame);

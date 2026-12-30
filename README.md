@@ -1,4 +1,6 @@
-# GENESIS — Alpha 0.1.2
+# GENESIS — GEN-CLIM-001 em revisão local
+
+A [Alpha 0.1.3](https://github.com/Ensh1ttificati0n/genesis/releases/tag/v0.1.3) inclui a superfície terrestre. O clima está apenas em `develop/gen-clim-001`, que parte de `cd03bec` e mantém a versão interna 0.1.2. Para revisar sem instalar, abra `index.html` desta branch.
 
 Sandbox espacial instalável para desktop, com visual pixel art. O primeiro alvo é **Windows x64**; o HTML também abre diretamente no navegador para prototipagem.
 
@@ -6,7 +8,7 @@ Sandbox espacial instalável para desktop, com visual pixel art. O primeiro alvo
 
 ## 1. Testar no computador (Windows)
 
-Para revisar a superfície, use a branch `develop/gen-surf-002`. Instale [Node.js 24 LTS](https://nodejs.org/) e execute os comandos abaixo na pasta que contém o package.json.
+Instale [Node.js 24 LTS](https://nodejs.org/) e execute os comandos abaixo na pasta que contém o package.json.
 
 ```powershell
 npm ci
@@ -20,7 +22,7 @@ Também pode abrir index.html diretamente no navegador para testar apenas o jogo
 
 ## 2. Jogar
 
-**Protótipo em revisão na branch `develop/gen-surf-002`.** A release 0.1.2 ainda tem apenas a órbita. Para testar a superfície, abra `index.html` ou execute `npm start`. Selecione **Terra**, aguarde a aproximação e clique em **Ver superfície**. Arraste ou use as setas, clique no minimapa e use a roda ou **− / +** para ajustar o zoom. **Esc** ou **Voltar à órbita** retorna à Terra. Em uma janela de confirmação ou histórico, Esc fecha primeiro a janela.
+Selecione **Terra**, aguarde a aproximação e clique em **Ver superfície**. Arraste ou use as setas, clique no minimapa e use a roda ou **− / +** para ajustar o zoom. **Esc** ou **Voltar à órbita** retorna à Terra. Em uma janela de confirmação ou histórico, Esc fecha primeiro a janela.
 
 O mapa começa em 1× com o mundo inteiro. O zoom chega a 24×. O minimapa centraliza a região escolhida e aproxima para pelo menos 2×. A longitude dá a volta no planeta e a latitude para nos polos. Passe o cursor sobre o mapa para ver coordenadas, terreno, ambiente e elevação ou profundidade em unidades relativas. Fora do mapa o painel indica o centro da câmera. A câmera conserva o enquadramento entre visitas na sessão.
 
@@ -32,6 +34,12 @@ O mapa começa em 1× com o mundo inteiro. O zoom chega a 24×. O minimapa centr
 - O ano e a idade da vida continuam avançando após a colonização dos oceanos. A simulação pausa com a janela oculta.
 - **Reiniciar** abre uma confirmação e suspende o tempo. **Cancelar** ou Esc mantém o estado anterior. **Reiniciar do zero** restaura o ano zero a 1 ano/s, as órbitas, a câmera e a Terra sem vida.
 - A Alpha ainda não tem salvamentos, civilizações ou outras galáxias.
+
+### Observar o clima local
+
+Abra a superfície e deixe o cursor no Pacífico, perto de 45° N e 150° O. A 1 milhão de anos/s, acompanhe a água congelar perto do ano 1.500.000 e voltar à fase líquida até o ano 4.500.000. A pausa permite comparar uma célula com a média global. Volte à órbita para conferir a mesma cobertura de gelo.
+
+As porcentagens dividem a área oceânica entre água líquida e gelo. A poeira dos impactos terrestres soma um resfriamento temporário ao ciclo natural. O ambiente indicado junto da profundidade ou altitude continua sendo a classificação geográfica original. O plâncton mantém as regras da Alpha.
 
 ### Observar um impacto
 
@@ -74,7 +82,7 @@ Apenas o job de publicação solicita `contents: write`. A etapa de envio usa o 
 
 ### Atualizações pelo launcher
 
-O repositório está público e o instalador pode ser baixado sem login. Os launchers das versões 0.1.1 e 0.1.2 ainda usam `private: true` em `build.publish[0]`. O login do GitHub CLI é independente do launcher. O launcher precisa de acesso de leitura às releases (um token individual de escopo mínimo, fornecido no ambiente do processo como `GH_TOKEN` ou `GITHUB_TOKEN`). Sem token, ele permite **Jogar** normalmente e explica que a verificação privada está indisponível. Não há token embutido, gravado no projeto ou enviado por IPC.
+O repositório está público e o instalador pode ser baixado sem login. Os launchers das versões 0.1.1 a 0.1.3 ainda usam `private: true` em `build.publish[0]`. O login do GitHub CLI é independente do launcher. O launcher precisa de acesso de leitura às releases (um token individual de escopo mínimo, fornecido no ambiente do processo como `GH_TOKEN` ou `GITHUB_TOKEN`). Sem token, ele permite **Jogar** normalmente e explica que a verificação privada está indisponível. Não há token embutido, gravado no projeto ou enviado por IPC.
 
 Para uso pessoal, obtenha um token de leitura de Contents restrito ao seu repositório (por exemplo, fine-grained PAT apropriado) e disponibilize-o **somente no ambiente** da sessão que inicia o aplicativo instalado. Use o gerenciador de credenciais/política de segurança do seu PC. Não coloque tokens em package.json, no código, em commits ou no instalador.
 

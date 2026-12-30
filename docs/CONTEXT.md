@@ -3,14 +3,28 @@
 Estado em 2026-12-30. Leia também o bloco inicial de index.html, GPT.md e PLAN.md antes de continuar.
 
 ## Realidade atual
-- Alpha 0.1.2: Electron 45.8.3, JS/Canvas autocontido, launcher e build Windows x64. Godot foi substituído por solicitação do responsável.
+- Alpha 0.1.3 na main (67c187e): Electron 45.8.3, JS/Canvas autocontido, launcher e build Windows x64. Godot foi substituído por solicitação do responsável.
 - Jogo implementado: Sol + 8 planetas, câmera orbital/zoom, Terra habitável, faísca, tempo até 1.000.000 anos/s, água ficando verde por plânctons.
 - Reiniciar exige confirmação e restaura todo o Sistema Solar no ano zero a 1 ano/s. Cancelar e Esc preservam a simulação. A idade da vida continua depois do plâncton a 100%.
 - Meteoros, chuvas de meteoros e asteroides atingem os oito planetas. Rochosos acumulam crateras, poeira e resfriamento. Gigantes desenvolvem tempestades com aquecimento. O aviso acompanha o alvo e o histórico exibe 12 eventos.
-- A versão publicada não inclui o protótipo de superfície. Continuam ausentes clima global dinâmico, Lua, outras galáxias, civilizações e salvamentos. Visão geral só redefine a câmera.
+- A 0.1.3 inclui a superfície navegável da Terra. O clima dinâmico está apenas na branch local. Continuam ausentes Lua, outras galáxias, civilizações e salvamentos. Visão geral só redefine a câmera.
 - Alpha 0.1.0 publicada e instalada em Windows x64 no GitHub Actions. O launcher empacotado lê app-update.yml e abre o jogo mesmo sem token. O instalador corrigido vem de 317f655. A tag original permanece em 9274dec. O PR #1 sobre Godot foi fechado sem merge.
 - [Teste de atualização 0.1.0 → 0.1.1](https://github.com/Ensh1ttificati0n/genesis/actions/runs/52705701741/job/163117310516) aprovado. O runner Windows conferiu o SHA-256 da versão publicada 0.1.0 antes de instalá-la. O launcher detectou e baixou a 0.1.1 pelo feed privado, instalou e reiniciou. A versão atualizada abriu o jogo, cancelou por Esc e em pausa, voltou ao ano zero com confirmação e disponibilizou a faísca novamente.
-- O repositório Ensh1ttificati0n/genesis está público. A configuração privada das versões 0.1.1 e 0.1.2 exige credencial de leitura para consultar atualizações. O download manual e o jogo funcionam sem credenciais.
+- O repositório Ensh1ttificati0n/genesis está público. A configuração privada das versões 0.1.1 a 0.1.3 exige credencial de leitura para consultar atualizações. O download manual e o jogo funcionam sem credenciais.
+
+## GEN-CLIM-001 — revisão local em `develop/gen-clim-001`
+
+A branch deriva diretamente de `cd03bec` de `develop/gen-surf-002`. O pacote e o launcher locais mantêm a versão 0.1.2 dessa base. O jogo sinaliza DEV LOCAL. A revisão não deve ser instalada sobre a versão oficial. Abrir o HTML diretamente ou usar npm start.
+
+- [Modelo e limites](PLANETA_VIVO.md#gen-clim-001--clima-em-revisão-local). A classificação de terreno continua estática. A temperatura, a área de água líquida e o gelo marinho evoluem inclusive fora da câmera. Efeitos do clima no plâncton ficam para GEN-CLIM-002.
+- `npm test` aprovado. Conferência independente da média, da área oceânica e da máscara de gelo nas 524.288 células em três fases. A área congelada foi 15,1% no ano zero (13,2 °C), 42,8% no ano 1.500.000 (−2,8 °C) e 5,6% no ano 4.500.000 (21,2 °C). No ano 7.342.000, a poeira terrestre reduziu a temperatura em mais 15 °C. Após a dissipação, a temperatura retornou à curva natural. Pausa, reinício, saltos de tempo, estado após 207 milhões de anos em um salto ou 207 etapas e relógio além de 2⁵³ anos verificados.
+- `node tests/geography-visual.cjs` passou em Chromium. No Pacífico, perto de 45° N e 150° O, o cursor parado registrou gelo a −9 °C e água líquida a 15 °C. Mapa e minimapa voltaram à imagem inicial após o ciclo de seis milhões de anos sem impacto terrestre. Inspeção, resumo orbital, janela compacta de 744 × 501, navegação, recuperação e reinício verificados.
+- `node tests/geography-bench.cjs` no Chromium 159 sem interface. Em 1280 × 800 e 1920 × 1080, os lotes com passos de 25.000 anos na superfície demoraram 1,097 e 1,160 ms por passo. Primeira entrada em 51,3 e 51,9 ms, contra 29,4 e 33,6 ms em cd03bec na mesma sessão. São medições locais sujeitas a variação. O campo térmico adiciona 512 KiB e a máscara RGBA 2 MiB, além do Canvas e das estruturas auxiliares.
+- `npm run dist` isolado, publicação desativada. `npm run verify:dist` e `tests/windows.cjs offline` passaram no pacote completo Windows x64. Sem assinatura de código, instalação ou atualização oficial desta branch. A limitação de `npm run pack` permanece.
+
+## Verificação da Alpha 0.1.3
+- [Instalação limpa e publicação](https://github.com/Ensh1ttificati0n/genesis/actions/runs/52749877711/job/163263994393) aprovadas. Tag v0.1.3 em 67c187e. SHA-256 do instalador Windows x64 `c3b1421cc7e5d0b31b37c63f0bccf0c4275844973bf5b4331610524c4e600b28`.
+- [Atualização 0.1.2 → 0.1.3](https://github.com/Ensh1ttificati0n/genesis/actions/runs/52749877711/job/163265264399) aprovada no Windows. Origem conferida por SHA-256, download autenticado pelo launcher, instalação, reinício automático, nova versão, superfície e recuperação da vida validados.
 
 ## Verificação da Alpha 0.1.2
 - A semente 358 reproduz o asteroide terrestre no ano 7.342.000. Com vida iniciada no ano zero, o plâncton cai de 100% para 25%. O crescimento volta à meia velocidade no ano 7.972.000. A poeira se dissipa no ano 8.692.000 e a cobertura chega a 100% novamente no ano 12.082.000.
@@ -18,9 +32,9 @@ Estado em 2026-12-30. Leia também o bloco inicial de index.html, GPT.md e PLAN.
 - [Instalação limpa e publicação da v0.1.2](https://github.com/Ensh1ttificati0n/genesis/actions/runs/52712272548/job/163137371421) aprovadas no Windows x64. O jogo abriu sem credenciais e o workflow confirmou o SHA-256 dos três arquivos publicados.
 - [Atualização 0.1.1 → 0.1.2](https://github.com/Ensh1ttificati0n/genesis/actions/runs/52712272548/job/163138760348) aprovada. Após conferir o SHA-256 e instalar a 0.1.1 oficial, o teste usou o launcher para baixar a 0.1.2 pelo feed privado e instalar a atualização. Após o reinício automático, confirmou a versão e verificou o reinício da simulação, o impacto terrestre, o histórico e a recuperação do plâncton de 25% para 100%.
 
-## GEN-SURF-002 — revisão local em `develop/gen-surf-002`
+## GEN-SURF-002 — integrada da branch `develop/gen-surf-002`
 
-A base verificada é `b43dc77978cd45ed007702fe6fd4900ec3776119` de `develop/gen-surf-001`. A direção híbrida foi aprovada. A implementação aguarda revisão visual e técnica. A versão distribuída continua 0.1.2. Não há autorização de push, merge, mudança de versão ou release.
+A base verificada é `b43dc77978cd45ed007702fe6fd4900ec3776119` de `develop/gen-surf-001`. A Alpha 0.1.3 integra cd03bec da GEN-SURF-002.
 
 ### O que mudou
 
@@ -78,7 +92,7 @@ A forma global é estilizada, com orientação orbital fixa e alongamento perto 
 
 ## Próximo desenvolvimento
 
-Revisar GEN-SURF-002 localmente. A próxima proposta é GEN-CLIM-001, temperatura e disponibilidade de água líquida. Aguardar autorização para desenvolver esse marco e preservar o foco no Sistema Solar.
+Revisar GEN-CLIM-001 localmente. Sem push, merge, publicação ou início de GEN-CLIM-002. Antes de uma futura integração autorizada, conciliar a memória e os metadados da versão com a main.
 
 ## Evidências e limites anteriores
 - Teste local Node 24 com DOM/Canvas simulado: 1.100 intervalos de 8.400.000 segundos no máximo, depois 1 segundo a 1 ano/s. Resultado exato de 9.240.000.000.000.001 anos. Uma execução levou 1,70 s e variou o heap em +983.336 bytes. Essas medidas incluem o desenho simulado, dependem da coleta de lixo e não representam o FPS real.

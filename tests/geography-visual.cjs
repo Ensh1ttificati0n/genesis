@@ -95,8 +95,45 @@ async function run(){
     await click('pause');await shot('recuperacao');
     await click('surface');
     await shot('orbita-recuperada');
+    await page.clock.install({time:new Date('2026-01-01T00:00:00Z')});
+    await page.clock.pauseAt(new Date('2026-01-01T00:00:05Z'));
+    await page.reload();
+    await page.evaluate(()=>{
+      document.querySelector('#pause').click();
+      document.querySelector('[data-body="earth"]').click();
+    });
+    await page.clock.runFor(900);
+    await page.evaluate(()=>document.querySelector('#surface').click());
+    await page.clock.runFor(40);
+    const water=await map.boundingBox();
+    await page.mouse.move(water.x+water.width*30/360,water.y+water.height*45/180);
+    await page.clock.runFor(40);
+    const local=page.locator('#localClimate'),global=page.locator('#mapClimate');
+    const miniFrame=()=>mini.evaluate(c=>c.toDataURL());
+    const original=await frame(),small=await miniFrame();
+    assert.match(await local.innerText(),/Água líquida/);
+    await page.evaluate(()=>{
+      const speed=document.querySelector('#speed');
+      speed.value='5';
+      speed.dispatchEvent(new Event('input'));
+    });
+    await page.clock.fastForward(1500);
+    assert.match(await local.innerText(),/Gelo marinho/);
+    assert.equal(await global.getAttribute('data-shift'),'-32');
+    assert.ok(original!==await frame()&&small!==await miniFrame());
+    await shot('congelamento');
+    await page.clock.fastForward(3000);
+    assert.match(await local.innerText(),/Água líquida/);
+    assert.equal(await global.getAttribute('data-shift'),'16');
+    await shot('degelo');
+    await page.clock.fastForward(1500);
+    assert.ok(original===await frame()&&small===await miniFrame());
+    const summary=await global.innerText();
+    await page.evaluate(()=>{document.querySelector('#pause').click();document.querySelector('#surface').click()});
+    await page.clock.runFor(40);
+    assert.equal(await page.locator('#orbitClimate').innerText(),summary);
     assert.deepEqual(errors,[]);
-    console.log('OK: órbita, mapa, continentes, relevo, minimapa, polos, longitude circular, reset, impacto e recuperação sem erros JS.',output);
+    console.log('OK: órbita, mapa, continentes, relevo, minimapa, polos, longitude circular, reset, impacto, recuperação, congelamento e degelo sem erros JS.',output);
   }finally{await browser.close()}
 }
 run().catch(e=>{console.error(e);process.exitCode=1});

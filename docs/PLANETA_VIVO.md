@@ -53,7 +53,7 @@ O responsável aprovou a direção híbrida. A implementação na branch local `
 | 6 | Planalto | 245 a 419 |
 | 7 | Montanha | 420 a 1000 |
 
-Os ambientes potenciais são tropical (0), temperado (1), árido (2), frio (3), polar (4) e alpino (5). A regra usa latitude absoluta perturbada, elevação e ruído regional. Prioriza polos e grandes elevações. A aridez só é atribuída em terra. Tons claros nas regiões polares e cumeadas representam classificação estática. Não existe vegetação simulada, gelo dinâmico ou mudança do clima.
+Os ambientes potenciais são tropical (0), temperado (1), árido (2), frio (3), polar (4) e alpino (5). A regra usa latitude absoluta perturbada, elevação e ruído regional. Prioriza polos e grandes elevações. A aridez só é atribuída em terra. Tons claros nas regiões polares e cumeadas representam classificação estática. Na GEN-SURF-002 ainda não havia clima dinâmico.
 
 #### Endereços e visualizações
 
@@ -62,7 +62,14 @@ Os ambientes potenciais são tropical (0), temperado (1), árido (2), frio (3), 
 - 32 regiões de 128 × 128, cada uma com 4 × 4 chunks de 32 × 32, totalizando 512 chunks. Cada chunk abrange 4 KiB de dados úteis. A granularidade de 32 permite consultar uma área quatro vezes menor que um chunk de 64 sem criar objetos ou atualizar blocos por quadro. O armazenamento é global e os blocos são calculados sob demanda.
 - Para o disco orbital, X aponta para a direita e Y para baixo. Em coordenadas de raio unitário, z = √max(0, 1 − x² − y²). A longitude é 10° + atan2(x,z) e a latitude é −asin(y), com ângulos convertidos em graus. `diskIndex` amostra a mesma célula para o sprite e para as posições normalizadas das marcas de impacto, inclusive chuvas. A esfera tem orientação fixa. A retenção permanece em três impactos por planeta, sem deformação dos dados.
 - Na primeira entrada, `buildAtlas` produz duas texturas RGBA com o mesmo relevo. A cobertura global do plâncton interpola as cores da água, preservando profundidade e terra. O minimapa e a superfície desenham essas texturas em escalas diferentes. O retângulo da câmera se divide ao cruzar o antimeridiano. `screenIndex` usa o enquadramento arredondado do Canvas para inspecionar a célula sob o cursor.
-- A separação entre o desenho e a simulação preserva o relógio, a faísca, o histórico e as regras de poeira e recuperação. A próxima proposta é GEN-CLIM-001. Ecologia regional, deformação permanente e salvamentos dependem de marcos posteriores.
+- A separação entre o desenho e a simulação preserva o relógio, a faísca, o histórico e as regras de poeira e recuperação. A GEN-CLIM-001 mantém essas regras. Ecologia regional, deformação permanente e salvamentos dependem de marcos posteriores.
+
+### GEN-CLIM-001 — clima em revisão local
+
+- A cada célula corresponde uma temperatura de referência em meios graus Celsius. A base de 28 °C no equador diminui em 43 vezes o quadrado do seno da latitude. Somam-se uma variação regional de até ±4 °C com semente geográfica + 516 e uma correção de −0,024 °C por unidade de altitude ou +0,003 °C por unidade de profundidade. Esses valores são escolhas de jogo.
+- O relógio inteiro fornece a fase de um ciclo de seis milhões de anos. Para o seno da fase `s`, a anomalia natural é `−12s − 4s²` em °C. A poeira terrestre subtrai mais `P/5` até se dissipar. A soma das anomalias é arredondada ao meio grau antes de ser aplicada à grade. O indicador Δ do painel de impacto continua seguindo a regra original de arredondamento para cima em módulo.
+- Uma célula oceânica congela a 0 °C ou menos e volta ao estado líquido acima disso. A altitude e o ambiente potencial permanecem intactos. O gelo marinho cobre visualmente o plâncton. Continentes não ganham gelo marinho. Sem inércia térmica, espessura, salinidade, circulação, mudança do nível do mar ou efeitos biológicos adicionais.
+- A média global inclui solo e oceanos. Os percentuais de fase usam apenas o oceano. Cada célula pesa pelo cosseno da latitude central. Um histograma cumulativo fornece a área congelada sem percorrer o planeta a cada avanço. A máscara do mapa é recalculada quando muda a anomalia e o mapa está visível. A esfera consulta o mesmo limiar. A câmera não interfere no clima.
 
 ## 3. Vida emergente: de baixo para cima
 O estudo fornecido pelo responsável sugere uma cadeia causal a adaptar, não copiar integralmente:
