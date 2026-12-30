@@ -2,7 +2,47 @@
 
 Estado em 2026-12-30. Leia também o bloco inicial de index.html, GPT.md e PLAN.md antes de continuar.
 
-## GEN-GFX-001 — etapa 3A em revisão local
+## GEN-GFX-001 — concluída em `develop/gen-gfx-001`
+
+O proprietário testou e aprovou as quatro entregas da [branch gráfica](https://github.com/Ensh1ttificati0n/genesis/tree/develop/gen-gfx-001). A etapa 3A e a correção dos anéis estão no commit `c881184afa405971a22a900a4073217f3f304fc3`. A 3B conclui a GEN-GFX-001. A main permanece na Alpha 0.1.3, sem integração desta branch ou nova release.
+
+### Renderização
+
+- Os nove corpos compartilham um contexto WebGL2. A orientação de cada esfera combina a câmera com a inclinação do eixo e a rotação própria. As novas texturas usam o campo de ruído 3D gerado por semente, com deslocamento por corpo. O Sol emite luz, com granulação, manchas e coroa animadas. Os planetas usam a direção solar e preservam detalhes no lado noturno. Os grupos de nuvens e as bandas têm movimento relativo. Impactos acompanham a rotação e desaparecem atrás do limbo.
+- Períodos visuais em segundos ativos por volta, na ordem Sol, Mercúrio, Vênus, Terra, Marte, Júpiter, Saturno, Urano e Netuno — 69, 120, −138, 48, 46, 23, 24, −40 e 30. Valores negativos indicam rotação retrógrada. São parâmetros artísticos. Todos os ciclos se repetem em 5.520 segundos. Nenhuma mudança no relógio BigInt, na geração de impactos, no clima ou na vida.
+- Nos anéis, a interseção do raio da câmera com o plano equatorial distingue frente e fundo. O planeta projeta sombra nos anéis e os anéis escurecem o hemisfério iluminado. O foco automático limita o conjunto a 52% da menor dimensão para evitar sobreposição com os controles ao olhar os polos. Zoom manual preservado. Em ângulo rasante, os anéis podem ficar mais finos que um pixel.
+- A primeira composição com uma transferência por corpo custou 12,084 ms de intervalo médio na visão geral. Agora a renderização agrupa os corpos visíveis em uma textura de 672 × 672, respeitando a ordem de profundidade e a transparência. A reserva em Canvas mantém os sprites de 160 × 160 e a luz fixa da implementação anterior.
+
+### Validação
+
+- Node 24.14.1, npm test aprovado na base e no resultado. Passaram os testes visuais de órbitas, espaçamento em três escalas, geografia, aldeia, Terra e sistema. As seis capturas de referência da Terra, incluindo os dois polos, foram idênticas byte a byte às da 3A.
+- tests/system-visual.cjs captura os nove corpos em ângulos de inspeção, testa rotação, volta completa, iluminação, polos, marcas, reinício e reserva Canvas. Comparação no shader dos dois lados dos anéis, incluindo as aberturas em Saturno e Urano. Nos três tamanhos testados, os canais WebGL foram idênticos entre desenho agrupado e isolado. Na composição Canvas de 480 × 480, 116 pixels diferiram com raio lógico 11 devido à amostragem em posições fracionárias. Com raios 32 e 40 nenhum pixel diferiu.
+
+### Revalidação da GEN-GFX-001 após aprovação da 3B
+
+- Node 24.14.1. Passaram `npm test` e as seis suítes visuais de sistema, Terra, espaçamento, órbitas, geografia e aldeia. As 36 combinações orbitais iniciais mantiveram folga mínima de 13,48 u. A auditoria da Terra repetiu 80.210 correspondências exatas em 80.217 amostras e nenhum erro de gelo ou cratera.
+- Windows x64. Build isolado com publicação desativada, `verify:dist` e execução offline aprovados. O teste com GPU no executável coletou 3.600 quadros em dez cenários sem consultas inválidas ou pendentes. Os intervalos médios variaram entre 5,556 e 7,130 ms. Na visão geral, a repetição registrou 7,130 ms por quadro, 1,404 ms de JS e 0,052 ms de GPU WebGL2. A tabela abaixo preserva a medição original da 3B.
+
+### Desempenho da etapa 3B
+
+Windows x64. Build com publicação desativada, verify:dist e teste offline aprovados. Sem assinatura, instalação ou atualização online. No executável local com GPU habilitada, tests/earth-timing.cjs mediu 360 quadros por cenário com arrasto, após 60 de aquecimento. Electron 45.8.3, área útil de 1264 × 761, DPR 1, NVIDIA GeForce RTX 5050 via ANGLE D3D11. Jogo em foco. Não houve consultas pendentes ou inválidas.
+
+| Cena | JS médio | JS P95 | GPU média | GPU P95 | Intervalo médio | Intervalo P95 | Memória |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Sistema Solar | 1,050 | 1,300 | 0,0431 | 0,0578 | 5,556 | 5,700 | 166,70 |
+| Sol | 0,672 | 0,800 | 0,1449 | 0,2207 | 5,649 | 5,700 | 156,38 |
+| Mercúrio | 0,694 | 0,900 | 0,1279 | 0,1646 | 5,556 | 5,700 | 155,32 |
+| Vênus | 0,622 | 0,800 | 0,1118 | 0,1820 | 5,571 | 5,700 | 155,62 |
+| Terra | 0,598 | 0,800 | 0,0450 | 0,1011 | 5,555 | 5,700 | 154,54 |
+| Marte | 0,569 | 0,800 | 0,0793 | 0,1620 | 5,571 | 5,700 | 155,72 |
+| Júpiter | 0,581 | 0,800 | 0,0801 | 0,1588 | 5,556 | 5,700 | 155,80 |
+| Saturno | 0,585 | 0,800 | 0,1157 | 0,2358 | 5,556 | 5,700 | 156,07 |
+| Urano | 0,557 | 0,800 | 0,0788 | 0,1820 | 5,556 | 5,700 | 155,96 |
+| Netuno | 0,511 | 0,700 | 0,0500 | 0,1040 | 5,571 | 5,700 | 156,27 |
+
+Tempos em ms por quadro e memória residente do processo de renderização em MiB. JS inclui a instrumentação e o envio de comandos. GPU soma os drawArrays WebGL2 de todos os corpos visíveis no quadro com EXT_disjoint_timer_query_webgl2. Não inclui a composição Canvas ou a apresentação física. Os tempos podem se sobrepor. Na nova medição de referência em desenvolvimento da 3A, intervalo médio de 5,633 ms na visão geral e 5,556 ms na Terra. Só havia um passe WebGL para a Terra. Os resultados variam com a máquina, a orientação e os corpos visíveis.
+
+## GEN-GFX-001 — etapa 3A aprovada
 
 A etapa 2 foi aprovada e isolada no commit local `011314a91d87ebda8f0939b5850fc369deddc610`. A versão continua 0.1.3. Sem integração ou publicação.
 
@@ -176,7 +216,7 @@ A forma global é estilizada, com orientação orbital fixa e alongamento perto 
 
 ## Próximo desenvolvimento
 
-Aguardar aprovação visual da Terra na etapa 3A da GEN-GFX-001 antes de iniciar a etapa 3B, conforme o [plano](PLAN.md).
+GEN-GFX-001 concluída e aprovada. Aguardar a definição do próximo escopo pelo proprietário. Nenhuma integração à main, tag ou release autorizada.
 
 ## Evidências e limites anteriores
 - Teste local Node 24 com DOM/Canvas simulado: 1.100 intervalos de 8.400.000 segundos no máximo, depois 1 segundo a 1 ano/s. Resultado exato de 9.240.000.000.000.001 anos. Uma execução levou 1,70 s e variou o heap em +983.336 bytes. Essas medidas incluem o desenho simulado, dependem da coleta de lixo e não representam o FPS real.

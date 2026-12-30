@@ -4,13 +4,14 @@
 
 ## GEN-GFX-001 — câmera e apresentação planetária
 
-Base em `origin/develop/gen-civ-001` (ca08fca). O proprietário autorizou mudar o gesto orbital. Arrastar controla a câmera e **Mover planeta** inicia o posicionamento. Entregar uma etapa por vez e aguardar aprovação antes de avançar. Preservar simulação, relógio, sementes e arquivo autocontido. Registrar tempo por quadro e memória antes e depois.
+Concluída e aprovada pelo proprietário em `develop/gen-gfx-001`, a partir de `origin/develop/gen-civ-001` (ca08fca). O jogo permanece autocontido. A Alpha 0.1.3 da main não inclui esta etapa.
 
-1. Controles. Giro horizontal contínuo, limites verticais próximos dos polos, sensibilidade relativa à janela, inércia curta interrompida pelo clique, zoom suave e Esc.
-2. Sobreposição e nitidez. Margem de cinco unidades entre bordas, conferir as órbitas iniciais, desfazer e reinício. Identificar os planetas conflitantes. Comparar capturas e intervalos de quadros com o Electron aberto. Validar faixas orbitais com raios e margem, sinalizar a prévia inválida, esmaecer oclusores, proteger nomes e foco e usar a resolução física da tela.
-3A. Após validar os anéis de Saturno e Urano no espaçamento, converter somente a Terra. Registrar ângulos, polos, giro e custos de CPU e GPU. Aguardar aprovação.
+- **1 · Controles** — Arrastar gira a câmera. **Mover planeta** inicia o posicionamento. Giro contínuo, limites verticais, inércia curta, zoom suave e Esc.
+- **2 · Sobreposição e nitidez** — Margem de cinco unidades entre as faixas orbitais. Prévia com os nomes dos conflitos, foco protegido, rótulos sem sobreposição e resolução física da tela.
+- **3A · Terra** — Anéis de Saturno e Urano considerados no espaçamento. Esfera WebGL2 ligada a `planetMap`, com iluminação solar, nuvens, gelo, plâncton e crateras.
+- **3B · Sistema Solar** — Esferas WebGL2 para os demais planetas e o Sol, texturas procedurais 3D, rotação própria e anéis com sombras. Reserva Canvas para os nove corpos.
 
-3B. Somente após aprovação visual, aplicar aos demais planetas e ao Sol. Direção conjunta das duas partes — esferas WebGL2 com shaders próprios entre fundo e efeitos. Manter o Canvas de reserva, usar planetMap para alinhar Terra, gelo, plâncton e crateras. Nos demais planetas, ruído 3D por semente. Verificar polos, emenda, rotação, nuvens, atmosferas, anéis, iluminação solar, leitura noturna e pixel art.
+[Validação e custos de renderização](CONTEXT.md#desempenho-da-etapa-3b). A integração à main e a publicação dependem de autorização específica.
 
 ## GEN-CIV-001 — primeira aldeia viva
 
@@ -96,7 +97,7 @@ O Sistema Solar deve apresentar acontecimentos autônomos e consequências obser
 
 ### Propostas ainda sem aprovação
 
-Avaliar simulação em Web Worker e arquivos-fonte modulares montados em `index.html`. A sequência original, antes da antecipação da GEN-CIV-001, era GEN-ARCH-001 → GEN-GFX-001 → GEN-CAM-001 → GEN-GFX-002 → GEN-SIM-001 → GEN-CIV. A GEN-GFX-001 substituiu o arrasto direto pela edição explícita da órbita. As texturas de Canvas serão a reserva para WebGL2.
+Avaliar simulação em Web Worker e arquivos-fonte modulares montados em `index.html`. A sequência original, antes da antecipação da GEN-CIV-001, era GEN-ARCH-001 → GEN-GFX-001 → GEN-CAM-001 → GEN-GFX-002 → GEN-SIM-001 → GEN-CIV. A GEN-GFX-001 substituiu o arrasto direto pela edição explícita da órbita. As texturas de Canvas são a reserva para WebGL2.
 
 ### Histórico e outros marcos por tema
 

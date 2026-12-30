@@ -1,15 +1,21 @@
 # Changelog
 
-## [Desenvolvimento local] — GEN-GFX-001 · etapa 3A
+## [Desenvolvimento] — GEN-GFX-001 · etapa 3B
+
+- O Sol e os demais planetas ganharam esferas WebGL2 com rotação independente, texturas procedurais e iluminação conforme a posição solar. A reserva Canvas cobre os nove corpos.
+- Saturno e Urano mostram os anéis dos dois lados do plano equatorial, com sombras recíprocas. A aproximação automática inclui a extensão dos anéis.
+- As marcas de impacto acompanham a rotação e ficam ocultas no hemisfério oposto.
+
+## [Desenvolvimento] — GEN-GFX-001 · etapa 3A
 
 - Os anéis de Saturno e Urano agora contam no espaçamento de órbitas circulares e elípticas.
 - A Terra em WebGL2 mostra a mesma geografia da superfície, com rotação própria, nuvens, atmosfera, iluminação solar, gelo, plâncton e marcas de impactos. O desenho anterior continua disponível como reserva.
 
-## [Desenvolvimento local] — GEN-GFX-001 · etapa 2
+## [Desenvolvimento] — GEN-GFX-001 · etapa 2
 - Prévia de órbitas com bloqueio e indicação dos corpos em conflito. Validação da margem de segurança no reinício e ao desfazer.
 - Corpos à frente do planeta em foco ficam translúcidos. Os nomes usam as dimensões do texto e evitam sobreposições. A resolução acompanha a densidade da tela.
 
-## [Desenvolvimento local] — GEN-GFX-001 · etapa 1
+## [Desenvolvimento] — GEN-GFX-001 · etapa 1
 - Arrastar sobre os planetas gira a câmera. O botão **Mover planeta** inicia o posicionamento orbital. Giro com inércia interrompida por clique, elevação limitada a ±88° e indicador de ângulos.
 
 ## [Desenvolvimento local] — GEN-CIV-001

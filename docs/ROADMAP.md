@@ -2,13 +2,13 @@
 
 Status: DONE = implementado/verificado no escopo indicado; TODO = planejado; BLOCKED = impedimento registrado. Versões futuras são candidatas; não prometer prazos nem incrementar versão só por planejar.
 
-## GEN-GFX-001 — revisão por etapas
+## GEN-GFX-001 — concluída e aprovada em `develop/gen-gfx-001`
 
-- [x] 1. Giro sobre qualquer corpo e reposicionamento exclusivo pelo botão **Mover planeta**. Aprovada pelo proprietário, commit local 0e30df3.
-- [x] 2. Faixas orbitais, bloqueios com nomes, oclusão, rótulos e resolução física. Aprovada pelo proprietário, commit local 011314a.
+- [x] 1. Giro sobre qualquer corpo e reposicionamento exclusivo pelo botão **Mover planeta**. Aprovada pelo proprietário, commit 0e30df3.
+- [x] 2. Faixas orbitais, bloqueios com nomes, oclusão, rótulos e resolução física. Aprovada pelo proprietário, commit 011314a.
 - [x] Incluir os anéis de Saturno e Urano e testar os limites das faixas.
-- [ ] 3A. Terra em WebGL2 com alternativa Canvas implementada localmente. Aguardando aprovação visual.
-- [ ] 3B. Apenas após aprovação da 3A, estender a renderização aos demais planetas e ao Sol.
+- [x] 3A. Terra em WebGL2 com alternativa Canvas. Aprovada pelo proprietário, commit c881184 com a correção dos anéis.
+- [x] 3B. Renderização estendida aos demais planetas e ao Sol. Aprovada pelo proprietário. [Testes, limitações e medições](CONTEXT.md#desempenho-da-etapa-3b).
 
 ## GEN-CIV-001 — primeira aldeia viva
 

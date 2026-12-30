@@ -24,7 +24,7 @@ Também pode abrir index.html diretamente no navegador para testar apenas o jogo
 
 ## 2. Jogar
 
-Na branch de desenvolvimento, selecione **Terra** e aproxime com a roda do mouse. Arraste sobre o globo para ver o lado noturno e os polos. Pause para observar uma região sem a rotação própria ou o movimento das nuvens. A esfera usa WebGL2. Se ele estiver indisponível, o jogo usa o desenho anterior em Canvas.
+Na branch de desenvolvimento, selecione um planeta ou o Sol e aproxime com a roda do mouse. Arraste sobre o globo para ver outra face. Pause para observar uma região sem a rotação própria ou o movimento das nuvens. Em Saturno e Urano, passe de um polo ao outro para acompanhar os anéis e suas sombras. Os nove corpos usam WebGL2. Se ele estiver indisponível, o jogo usa o desenho anterior em Canvas.
 
 Selecione **Terra**, aguarde a aproximação e clique em **Ver superfície**. Arraste ou use as setas, clique no minimapa e use a roda ou **− / +** para ajustar o zoom. **Esc** ou **Voltar à órbita** retorna à Terra. Em uma janela de confirmação ou histórico, Esc fecha primeiro a janela.
 

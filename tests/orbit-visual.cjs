@@ -115,6 +115,7 @@ async function run(){
     await pick('jupiter');await shot('jupiter');
     await pick('saturn');await shot('saturno');
     const before=await read('saturn');
+    assert(before.zoom*20*2.1/1410<=.261);
     await click('movePlanet');
     await mouse.move(908,493);
     await page.keyboard.press('Escape');

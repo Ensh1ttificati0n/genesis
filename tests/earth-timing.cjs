@@ -5,7 +5,8 @@ async function run(){
   const root=path.resolve(__dirname,'..');
   const env={...process.env};
   delete env.GH_TOKEN;delete env.GITHUB_TOKEN;
-  const app=await _electron.launch({executablePath:require('electron'),args:[root],cwd:root,env});
+  const binary=process.env.GENESIS_EXE;
+  const app=await _electron.launch({executablePath:binary||require('electron'),args:binary?[]:[root],cwd:root,env});
   try{
     const launcher=await app.firstWindow(),opened=app.waitForEvent('window');
     await app.context().addInitScript(()=>{
@@ -32,18 +33,18 @@ async function run(){
           gl.beginQuery(ext.TIME_ELAPSED_EXT,query);
           draw(...args);
           gl.endQuery(ext.TIME_ELAPSED_EXT);
-          stats.pending.push(query);
+          stats.pending.push({query,frame:stats.cpu.length});
         };
         stats.poll=()=>{
           if(gl.getParameter(ext.GPU_DISJOINT_EXT)){
             stats.invalid+=stats.pending.length;
-            for(const q of stats.pending)gl.deleteQuery(q);
+            for(const q of stats.pending)gl.deleteQuery(q.query);
             stats.pending.length=0;
           }
-          while(stats.pending.length&&gl.getQueryParameter(stats.pending[0],gl.QUERY_RESULT_AVAILABLE)){
-            const q=stats.pending.shift();
-            stats.gpu.push(gl.getQueryParameter(q,gl.QUERY_RESULT)/1e6);
-            gl.deleteQuery(q);
+          while(stats.pending.length&&gl.getQueryParameter(stats.pending[0].query,gl.QUERY_RESULT_AVAILABLE)){
+            const {query,frame}=stats.pending.shift();
+            stats.gpu[frame]=(stats.gpu[frame]||0)+gl.getQueryParameter(query,gl.QUERY_RESULT)/1e6;
+            gl.deleteQuery(query);
           }
         };
         return gl;
@@ -54,11 +55,16 @@ async function run(){
     const errors=[];
     page.on('pageerror',e=>errors.push(e.message));
     await page.waitForSelector('#space');
+    await app.evaluate(({BrowserWindow})=>{
+      const w=BrowserWindow.getAllWindows().find(w=>w.webContents.getURL().endsWith('/index.html'));
+      w.show();w.focus();
+    });
     await page.bringToFront();
     const dim=await page.evaluate(()=>({width:innerWidth,height:innerHeight,dpr:devicePixelRatio,buffer:[space.width,space.height]}));
     console.log('Electron',await app.evaluate(()=>process.versions.electron),dim);
-    for(const id of ['sistema','earth']){
-      if(id==='earth')await page.click('[data-body="earth"]');
+    const ids=process.argv.slice(2);
+    for(const id of ids.length?ids:['sistema','earth','mercury','venus','mars','jupiter','saturn','uranus','neptune','sun']){
+      if(id!=='sistema')await page.click('[data-body="'+id+'"]');
       await page.waitForTimeout(1100);
       await page.evaluate(()=>document.querySelector('#space').addEventListener('pointerdown',e=>window.dragId=e.pointerId,{once:true}));
       await page.mouse.move(dim.width/2,dim.height*.48);
@@ -88,7 +94,7 @@ async function run(){
           const pct=p=>+list[Math.ceil(list.length*p)-1].toFixed(5);
           return {n:list.length,mean:+(list.reduce((a,b)=>a+b,0)/list.length).toFixed(5),median:pct(.5),p95:pct(.95)};
         }
-        const result={renderer:samples.renderer,msJS:distribution(samples.cpu),msGPU:distribution(samples.gpu),
+        const result={renderer:samples.renderer,msJS:distribution(samples.cpu),msGPU:distribution(samples.gpu.filter(Number.isFinite)),
           msFrame:distribution(times),disjoint:samples.invalid,pending:samples.pending.length};
         samples.cpu.length=samples.gpu.length=samples.invalid=0;
         return result;
@@ -101,6 +107,8 @@ async function run(){
       });
       assert.equal(sample.msJS.n,360);
       assert(sample.renderer);
+      assert.equal(sample.disjoint+sample.pending,0);
+      if(!process.env.GENESIS_BASELINE)assert.equal(sample.msGPU?.n,360);
       console.log(id,JSON.stringify({...sample,rendererMiB:+(processKiB/1024).toFixed(2)}));
     }
     assert.deepEqual(errors,[]);
