@@ -4,6 +4,12 @@ on:
     branches: [main]
     paths: [package.json]
   workflow_dispatch:
+    inputs:
+      repair:
+        description: Completar release parcial revisada, substituindo arquivos incompletos
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -14,6 +20,7 @@ concurrency:
 
 jobs:
   detect:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     outputs:
       should_release: ${{ steps.version.outputs.should_release }}
@@ -66,12 +73,17 @@ jobs:
 
   release:
     needs: detect
+    timeout-minutes: 15
+    outputs:
+      previous: ${{ steps.publish.outputs.previous }}
     if: needs.detect.outputs.should_release == 'true'
     runs-on: windows-latest
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v7
         with:
           node-version: '24'
@@ -89,31 +101,43 @@ jobs:
         run: npm ci
       - name: Verificar versão, memória e sintaxe
         run: npm test
-      - name: Verificar se a release já existe
-        id: existing
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          VERSION: ${{ needs.detect.outputs.version }}
+      - name: Compilar e conferir instalador e metadados
         run: |
-          $exists = $true
-          gh release view "v$env:VERSION" --repo "$env:GITHUB_REPOSITORY" *> $null
-          if ($LASTEXITCODE -ne 0) { $exists = $false }
-          if ($exists) {
-            $json = gh release view "v$env:VERSION" --repo "$env:GITHUB_REPOSITORY" --json assets,isDraft | ConvertFrom-Json
-            $complete = -not $json.isDraft -and ($json.assets.name -contains 'latest.yml') -and (($json.assets.name | Where-Object { $_ -like '*.exe' }).Count -gt 0)
-            if ($complete) {
-              "skip=true" >> $env:GITHUB_OUTPUT
-              Write-Host "Release v$env:VERSION já publicada."
-            } else {
-              throw "A release v$env:VERSION existe, mas está incompleta. Revise os assets/rascunho antes de executar novamente; nenhum dado será apagado automaticamente."
-            }
-          } else {
-            "skip=false" >> $env:GITHUB_OUTPUT
-          }
-          exit 0
-      - name: Compilar e publicar instalador NSIS + metadata
-        if: steps.existing.outputs.skip != 'true'
+          npm run dist
+          if ($LASTEXITCODE -ne 0) { throw 'Falha na compilação.' }
+          npm run verify:dist
+      - name: Instalar no Windows
+        env:
+          RUNNER_ENVIRONMENT: ${{ runner.environment }}
+          VERSION: ${{ needs.detect.outputs.version }}
+        run: .github/scripts/install.ps1 -Setup "dist/GENESIS-Setup-$env:VERSION-x64.exe" -Version $env:VERSION
+      - name: Abrir launcher e jogo sem credenciais
+        run: node tests/windows.cjs offline "$env:INSTALLED_EXE"
+      - name: Publicar uma única release e validar os três arquivos
+        id: publish
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: npm run release:win
+          REPAIR: ${{ inputs.repair }}
+        run: node .github/scripts/publish.cjs
+
+  update:
+    needs: release
+    runs-on: windows-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Verificar download privado, instalação, reinício e jogo
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUNNER_ENVIRONMENT: ${{ runner.environment }}
+          PREVIOUS: ${{ needs.release.outputs.previous }}
+        run: .github/scripts/update.ps1 -Previous "$env:PREVIOUS"

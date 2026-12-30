@@ -2,6 +2,8 @@
 const { app, BrowserWindow, ipcMain, Menu } = require('electron');
 const { autoUpdater } = require('electron-updater');
 const fs = require('node:fs/promises');
+const { readFileSync } = require('node:fs');
+const yaml = require('js-yaml');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const pkg = require('./package.json');
@@ -9,7 +11,17 @@ const pkg = require('./package.json');
 const launcherPath = path.join(__dirname, 'launcher.html');
 let launcher = null, game = null, checking = false, downloading = false;
 let updateState = { phase: 'idle', message: 'Verificando atualizações…', version: null, progress: 0, notes: null };
-const privateFeed = pkg.build.publish[0].private === true;
+function readFeed() {
+  try {
+    const config = app.isPackaged
+      ? yaml.load(readFileSync(path.join(process.resourcesPath, 'app-update.yml'), 'utf8'))
+      : pkg.build.publish[0];
+    if (config.provider === 'github' && config.owner && config.repo &&
+        pkg.repository.url === 'https://github.com/' + config.owner + '/' + config.repo + '.git') return config;
+  } catch {}
+  return null;
+}
+const feed = readFeed();
 
 function broadcast(patch) {
   updateState = { ...updateState, ...patch };
@@ -59,6 +71,8 @@ function register(name, fn) {
 
 autoUpdater.autoDownload = false;
 autoUpdater.autoInstallOnAppQuit = false;
+autoUpdater.disableWebInstaller = true;
+autoUpdater.disableDifferentialDownload = feed?.private === true;
 autoUpdater.allowPrerelease = false;
 autoUpdater.logger = null;
 autoUpdater.on('checking-for-update', () => broadcast({ phase:'checking', message:'Consultando o GitHub…', progress:0,version:null,notes:null }));
@@ -79,7 +93,11 @@ async function check() {
     broadcast({phase:'dev',message:'Modo desenvolvimento. O updater funciona na versão instalada.',version:null,progress:0});
     return updateState;
   }
-  if (privateFeed && !process.env.GH_TOKEN && !process.env.GITHUB_TOKEN) {
+  if (!feed) {
+    broadcast({phase:'error',message:'Configuração de atualização ausente ou inválida. Reinstale o GENESIS.'});
+    return updateState;
+  }
+  if (feed.private && !process.env.GH_TOKEN && !process.env.GITHUB_TOKEN) {
     broadcast({phase:'private',message:'Repositório privado: forneça GH_TOKEN de leitura no ambiente do seu PC para consultar releases, ou configure um feed público.',version:null,progress:0});
     return updateState;
   }
@@ -102,7 +120,7 @@ function install() {
   if (!app.isPackaged || updateState.phase !== 'downloaded') return false;
   // Open windows must be closed before the updater replaces files.
   if (game && !game.isDestroyed()) return false;
-  autoUpdater.quitAndInstall(false, true);
+  autoUpdater.quitAndInstall(true, true);
   return true;
 }
 if (!app.requestSingleInstanceLock()) {
@@ -118,7 +136,7 @@ if (!app.requestSingleInstanceLock()) {
       version: app.getVersion(),
       changelog: await fs.readFile(path.join(__dirname, 'novidades.txt'), 'utf8').catch(() => 'Novidades indisponíveis.'),
       state: updateState,
-      repository: pkg.build.publish[0].owner + '/' + pkg.build.publish[0].repo
+      repository: feed ? feed.owner + '/' + feed.repo : 'GENESIS'
     }));
     register('play', () => { play(); return true; });
     register('check', check);
