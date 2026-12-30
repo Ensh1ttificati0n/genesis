@@ -27,12 +27,15 @@ function sample(seed){
 function conservation(model){
   const w=model.world,p=w.people;
   for(let type=1;type<=3;type++){
-    let natural=0,stock=0,cargo=0;
+    let natural=0,stock=0,cargo=0,onsite=0;
     for(let j=0;j<w.kind.length;j++)if(w.kind[j]===type)natural+=w.amount[j];
-    for(const v of w.villages)stock+=v.stock[type];
+    for(const v of w.villages){
+      stock+=v.stock[type];
+      if(v.project)onsite+=v.project.materials[type];
+    }
     for(let i=0;i<p.id.length;i++)if(p.item[i]===type)cargo+=p.load[i];
     assert.equal(w.initial[type]+w.growth[type],natural+w.harvest[type]);
-    assert.equal(w.harvest[type],stock+cargo+w.eaten[type]+w.lost[type]);
+    assert.equal(w.harvest[type],onsite+stock+cargo+w.eaten[type]+w.used[type]+w.lost[type]);
   }
 }
 function resources(){
@@ -63,7 +66,92 @@ function resources(){
   conservation(model);
   console.log('OK: reservas exclusivas, entrega física, perdas, esgotamento, rebrota e balanço por recurso.');
 }
+function villages(seed){
+  const {map,model}=sample(seed),w=model.world,p=w.people,v=w.villages[0];
+  const jobs=new Set(),tasks=new Set(),since=new Map(),children=new Set();
+  const activity=new Map();
+  let first=0,partial=false,longest=0;
+  for(let t=1;t<=2500;t++){
+    const before=p.pos.slice();
+    model.tick();
+    const occupied=new Set(),promised=[0,0,0,0];
+    for(let i=0;i<p.id.length;i++){
+      if(!p.health[i])continue;
+      assert(map.height[p.pos[i]]>=0);
+      if(p.age[i]>0)assert([0,1,48].includes(Math.abs(p.pos[i]-before[i])));
+      if(!activity.has(p.id[i]))activity.set(p.id[i],new Set());
+      if(p.task[i])activity.get(p.id[i]).add(p.task[i]);
+      if(t%300===0){
+        if(p.age[i]>=300)assert(activity.get(p.id[i]).size>1,'Sem alternância de tarefas');
+        activity.get(p.id[i]).clear();
+      }
+      const last=since.get(p.id[i]);
+      if(!last||p.task[i]!==last.task||p.goal[i]!==last.goal)since.set(p.id[i],{task:p.task[i],goal:p.goal[i],t});
+      else longest=Math.max(longest,t-last.t+1);
+      if(p.promise[i])promised[p.supply[i]]+=p.promise[i];
+      if([4,6].includes(p.task[i])){
+        assert(!occupied.has(p.goal[i]));
+        occupied.add(p.goal[i]);
+        assert.equal(w.owner[p.goal[i]],p.id[i]);
+      }
+      jobs.add(p.job[i]);tasks.add(p.task[i]);
+      if(p.age[i]===0){
+        if(!first)first=t;
+        children.add(i);
+        assert(p.home[i]);
+        const a=p.id.indexOf(p.parentA[i]),b=p.id.indexOf(p.parentB[i]);
+        assert(a>=0&&b>=0&&a!==b&&p.home[a]&&p.home[b]);
+        for(const trait of [p.speed,p.strength,p.longevity])assert([trait[a],trait[b]].includes(trait[i]));
+        assert.equal(p.lifespan[i],100*p.longevity[i]);
+      }
+    }
+    if(v.project){
+      assert.deepEqual(Array.from(v.project.reserved),promised);
+      if(v.project.progress>0&&v.project.progress<v.project.required)partial=true;
+    }
+    if(t%20===0)conservation(model);
+    if(t===600){
+      assert.deepEqual(v.buildings.slice(0,2).map(b=>b.type),[0,1]);
+      assert(v.houses>=3&&v.births>=1&&partial);
+      assert.equal(v.members,10+v.births);
+      console.log('Semente',seed,'— ano 6, casas',v.houses,'nascimentos',v.births,'primeiro no tick',first);
+    }
+  }
+  assert(longest<120,'Tarefa sem progresso por '+longest+' ticks');
+  assert([1,2,3,4].every(j=>jobs.has(j)));
+  assert([7,8,9].every(j=>tasks.has(j)));
+  assert([...children].some(i=>p.age[i]>=1800&&p.job[i]!==0));
+  assert.equal(new Set(v.buildings.map(b=>b.site)).size,v.buildings.length);
+  for(const b of v.buildings){
+    assert(!w.kind[b.site]&&map.height[b.site]>=0);
+    assert.equal(b.required,b.progress);
+    if(b.type===2)assert(b.beds<=4);
+  }
+  assert.equal(w.used[2],15+12*v.houses);
+  assert.equal(w.used[3],8+4*v.houses);
+  const one=sample(seed).model;
+  one.advance(0n,25000000n);
+  assert.deepEqual(one.world,w);
+  conservation(model);
+}
+function extinction(){
+  const {model}=sample(41),w=model.world,p=w.people;
+  while(!w.regrow.size&&w.ticks<300)model.tick();
+  assert(w.regrow.size);
+  for(let i=0;i<p.id.length;i++)p.lifespan[i]=p.age[i]+1;
+  model.tick();
+  assert.equal(w.live,0);
+  assert(!w.owner.some(Boolean));
+  model.advance(0n,100000000000000000000n);
+  assert.equal(w.regrow.size,0);
+  conservation(model);
+  assert(model.found(w.villages[0].origin));
+  assert(p.id[0]>10);
+}
 function run(){
+  extinction();
+  for(const seed of [17,41,73])villages(seed);
+  console.log('OK: construção gradual, famílias, herança, crescimento, profissões, reservas, rotas e determinismo em 25 anos.');
   resources();
   const {model,map}=sample(17),p=model.world.people;
   const tasks=new Set(),positions=p.pos.slice();

@@ -9,9 +9,9 @@ O proprietário autorizou antecipar a civilização na ordem proposta. Base de `
 - [x] 0. Consolidar a Alpha 0.1.3, sem mudar o jogo.
 - [x] 1. Criar dez adultos em terra, simular necessidades e deslocamento por ticks inteiros, animar e inspecionar indivíduos. Com população, 0,1 a 1 ano/s. Tempo real fica para depois.
 - [x] 2. Gerar recursos por semente, reservar alvos e transportar a produção até o armazém.
-- [ ] 3. Construir a aldeia, distribuir trabalho, herdar características e criar filhos.
+- [x] 3. Construir a aldeia, distribuir trabalho, herdar características e criar filhos.
 
-Sem Worker, WebGL, modularização ou efeitos de clima e impactos sobre as pessoas. A evolução do plâncton até os habitantes permanece adiada.
+[Parâmetros da aldeia](PLANETA_VIVO.md#primeira-aldeia-viva--parâmetros-da-gen-civ-001). A próxima ação é a revisão do proprietário. Sem Worker, WebGL, modularização ou efeitos de clima e impactos sobre as pessoas. A evolução do plâncton até os habitantes permanece adiada.
 
 ## 1. Visão corrigida: planeta vivo primeiro, universo depois
 GENESIS é um sandbox espacial desktop original em pixel art. O jogo combina duas escalas contínuas do mesmo estado:
@@ -82,11 +82,11 @@ O Sistema Solar deve apresentar acontecimentos autônomos e consequências obser
 - Priorizar o visual dos planetas, uma câmera contínua entre a órbita e a superfície e uma civilização com agentes individuais.
 - A Terra será um mundo em miniatura. Cada célula da grade 1024 × 512 representa um tile, sem escala em quilômetros.
 - O jogador criará os primeiros habitantes por poder divino. A evolução a partir do plâncton fica para uma etapa posterior.
-- Com população, a velocidade máxima dependerá do que a simulação sustentar em benchmark. A regra substituirá as seis velocidades fixas e incluirá 0,1 ano/s e tempo real. O limite ainda não foi medido. A Alpha continua com os controles atuais.
+- Com população, a velocidade máxima dependerá do que a simulação sustentar em benchmark. A regra substituirá as seis velocidades fixas e incluirá 0,1 ano/s e tempo real. A GEN-CIV-001 introduziu 0,1 ano/s, com teto de 1 ano/s enquanto houver pessoas. O benchmark do modelo consta no CONTEXT. Tempo real continua pendente.
 
 ### Propostas ainda sem aprovação
 
-Avaliar WebGL2, simulação em Web Worker e arquivos-fonte modulares montados em `index.html`. A sequência proposta é GEN-ARCH-001 → GEN-GFX-001 → GEN-CAM-001 → GEN-GFX-002 → GEN-SIM-001 → GEN-CIV. A proposta para as etapas gráficas e de câmera prevê reaproveitar as texturas e o arrasto de órbitas da GEN-ORBIT-001.
+Avaliar WebGL2, simulação em Web Worker e arquivos-fonte modulares montados em `index.html`. A sequência original, antes da antecipação da GEN-CIV-001, era GEN-ARCH-001 → GEN-GFX-001 → GEN-CAM-001 → GEN-GFX-002 → GEN-SIM-001 → GEN-CIV. A proposta para as etapas gráficas e de câmera prevê reaproveitar as texturas e o arrasto de órbitas da GEN-ORBIT-001.
 
 ### Histórico e outros marcos por tema
 

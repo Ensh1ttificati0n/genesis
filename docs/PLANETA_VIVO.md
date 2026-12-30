@@ -4,9 +4,17 @@
 
 ## Direção planejada e aprovada na GEN-ARCH-000
 
-O foco será o visual dos planetas, a câmera contínua entre as escalas e a civilização com agentes individuais. A Terra será um mundo em miniatura. Cada célula da grade 1024 × 512 será um tile, sem correspondência em quilômetros. O jogador criará os primeiros habitantes por poder divino. A evolução a partir do plâncton virá depois.
+A GEN-CIV-001 antecipou os agentes individuais, a Terra em miniatura e a criação dos habitantes por poder divino. Cada célula da grade 1024 × 512 é um tile sem escala em quilômetros. A evolução a partir do plâncton, a câmera contínua e o tempo real continuam para depois. As propostas de arquitetura e sequência estão separadas no [plano](PLAN.md#propostas-ainda-sem-aprovação).
 
-Em mundos com população, a velocidade terá um teto sustentável medido por benchmark. Estão planejados 0,1 ano/s e tempo real em substituição à regra das seis velocidades fixas. Os controles atuais permanecem na Alpha. As propostas de arquitetura e sequência estão separadas no [plano](PLAN.md#propostas-ainda-sem-aprovação).
+## Primeira aldeia viva — parâmetros da GEN-CIV-001
+
+- O relógio usa milionésimos de ano em BigInt. Cada fronteira de 10.000 unidades dispara um tick, totalizando 100 por ano. Com pessoas vivas, há pausa, 0,1 e 1 ano/s. Cada quadro processa até oito ticks e guarda o atraso. O modelo usa estado inteiro e gerador congruente com semente da Terra. A câmera só lê a simulação.
+- Cada clique em terra no modo de criação gera dez adultos de 18 a 30 anos. Há 500 vagas compartilhadas, reutilizáveis com IDs crescentes. A velocidade de 8 a 13 pontos por tick paga 20 por passo. Força de 3 a 6 afeta carga, tempo de coleta e trabalho. A longevidade inicial varia de 62 a 86 anos. Aos 60 de fome o agente procura uma refeição, aos 100 perde saúde. Abaixo de 30 de energia tenta dormir. Um adulto termina o transporte antes de reavaliar suas necessidades.
+- A busca em largura alcança 18 passos ortogonais a partir da fundação, com longitude circular e mar bloqueado. Os trajetos seguem a árvore da busca. Canteiros ocupam terrenos livres de recursos num raio de 12 passos, espaçados dentro da aldeia. Pessoas podem compartilhar o mesmo tile.
+- A primeira fundação gera depósitos por semente, ambiente e altura. Cada arbusto fornece 8 alimentos, árvore 10 madeiras e rocha 14 pedras. O recurso é reservado pelo ID. Alimento e árvore esgotados voltam após 220 e 600 ticks. A pedra é finita. A morte libera reservas e perde a carga em trânsito.
+- A fogueira e o armazém recebem materiais diretamente. As casas recebem do armazém. Custos em madeira, pedra e pontos de trabalho são 5/3/70, 10/5/135 e 12/4/160, respectivamente. A profissão muda com a demanda. Depois de três casas, a aldeia amplia a moradia quando resta até uma vaga. Cada casa abriga quatro pessoas.
+- A cada ano, pode nascer uma criança por aldeia. Dois moradores de 18 a 47 anos, com casa, saúde ≥ 80, fome ≤ 42 e intervalo de quatro anos desde o último filho precisam de vaga e pelo menos cinco alimentos em estoque. O nascimento consome dois. Excluem-se pais com filhos e irmãos. Cada característica vem de um dos pais. Os filhos passam a trabalhar aos 18 anos.
+- Contabilidade por recurso em duas etapas para evitar dupla contagem. Depósitos iniciais + rebrota = depósitos restantes + extração. Estoque inicial zero + extração = materiais nos canteiros + estoque + carga + alimentação + materiais incorporados + perdas. Retiradas e entregas internas transferem bens entre contas.
 
 ## 1. Dois pilares, uma única simulação
 - **Prioridade atual: Sistema Solar, especialmente a Terra.** O jogo espacial já existente será a porta de entrada para uma simulação de superfície em pixel art 2D, vista de cima, navegável e modificável. A referência de WorldBox é o gênero sandbox divino e a vida emergente — não copiar seus assets, mapas, interface, conteúdo, fórmulas específicas ou jogo.

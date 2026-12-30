@@ -1,5 +1,10 @@
 # Changelog
 
+## [Desenvolvimento local] — GEN-CIV-001
+- Criação de dez adultos na Terra com ou sem faísca. Fichas individuais, movimento em terra, necessidades, morte, trabalho, herança e crescimento.
+- Alimento, madeira e pedra com reservas e transporte. Construção autônoma de fogueira, armazém e casas.
+- Zoom até 64×, 100 ticks por ano e opção de 0,1 ano/s. Limite de 1 ano/s com habitantes. Reiniciar remove as aldeias e restaura os recursos.
+
 ## [Desenvolvimento] — GEN-ARCH-000
 - Integração local da base Alpha 0.1.3 em `develop/gen-orbit-001`. Metadados e documentação conciliados, sem nova release nem alteração da simulação.
 

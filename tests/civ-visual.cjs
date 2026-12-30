@@ -10,7 +10,43 @@ const probe=`
     skip:n=>{simulateUntil(state.time+BigInt(n)*10000n);drawFrame(0)},
     time:()=>String(state.time),
     select:()=>{const hit=view.people.at(-1);return [view.left+hit.x,view.top+hit.y]},
-    digest:()=>JSON.stringify(state.civ.world,(k,v)=>v instanceof Map?[...v]:v)
+    compare:()=>{
+      const v=state.civ.world.villages[0];
+      function simulate(pan){
+        state.civ=createSociety(planetMap,mapWidth,mapHeight,terrainSeed);
+        state.civ.found(v.origin);
+        state.time=0n;
+        if(pan){
+          for(let i=0;i<100;i++){
+            simulateUntil(state.time+100000n);
+            if(i%10===0){
+              moveMap(83,-40);drawFrame(0);
+            }
+          }
+        }else simulateUntil(10000000n);
+        return state.civ.world;
+      }
+      const a=simulate(false),b=simulate(true);
+      function equal(x,y){
+        if(x===y)return true;
+        if(!x||!y||typeof x!=='object'||x.constructor!==y.constructor)return false;
+        if(x instanceof Map)return equal([...x],[...y]);
+        if(ArrayBuffer.isView(x))return x.length===y.length&&x.every((n,i)=>n===y[i]);
+        return Object.keys(x).length===Object.keys(y).length&&Object.keys(x).every(k=>equal(x[k],y[k]));
+      }
+      return equal(a,b);
+    },
+    slow:()=>{
+      setRate(2,true);
+      const before=state.civ.world.ticks;
+      last=clockNow()-1000000;
+      advanceTime();
+      const first=state.civ.world.ticks-before,lag=state.backlog;
+      for(let i=0;i<14;i++){last=clockNow()-1;advanceTime()}
+      setRate(0,true);
+      return first===8&&lag>=920000n&&state.civ.world.ticks-before>=100&&state.backlog===0n;
+    },
+    started:()=>state.seedTime!==null
   };`;
 async function run(){
   fs.mkdirSync(output,{recursive:true});
@@ -41,10 +77,47 @@ async function run(){
     assert.match(await page.locator('#vitals').innerText(),/Força/);
     await shot('pessoa');
     await click('closeCitizen');
+    await page.evaluate(()=>review.skip(128-world().ticks));
+    await shot('obras');
+    await page.evaluate(()=>review.skip(500));
+    const stats=await page.evaluate(()=>{
+      const v=world().villages[0];
+      return {ticks:world().ticks,houses:v.houses,births:v.births,live:v.members,store:v.buildings[1]?.type};
+    });
+    console.log('Terra',stats);
+    assert(stats.houses>=3&&stats.births>=1&&stats.store===1);
+    await shot('aldeia');
+    await page.locator('#space').hover();
+    await page.mouse.wheel(0,-1600);
+    await page.waitForFunction(()=>review.view().zoom===64);
+    await page.mouse.move(1,1);
+    await shot('familia');
+    const child=await page.evaluate(()=>{
+      const v=review.view(),hit=v.people.find(h=>h.id>10);
+      return [v.left+hit.x,v.top+hit.y];
+    });
+    await page.mouse.click(...child);
+    assert.match(await page.locator('#vitals').innerText(),/Pais #/);
+    await shot('filho');
+    await click('closeCitizen');
+    await page.setViewportSize({width:744,height:501});
+    await click('settlement');
+    await page.evaluate(()=>review.skip(90));
+    await page.mouse.move(1,1);
+    await shot('compacto');
+    await page.setViewportSize({width:1440,height:900});
+    assert(await page.evaluate(()=>review.compare()));
+    assert(await page.evaluate(()=>review.slow()));
     await click('reset');await click('confirmReset');
     assert.equal(await page.evaluate(()=>!!world()),false);
     assert.equal(await page.locator('#speed').getAttribute('max'),'6');
+    await click('pause');await page.click('[data-body="earth"]');await click('surface');
+    await click('spark');
+    assert(await page.evaluate(()=>review.started()));
+    await click('people');await place(-56,-12);
+    await page.waitForFunction(()=>world()?.live===10);
     assert.deepEqual(errors,[]);
+    console.log('OK: faísca ativa, construção e nascimento na Terra, zoom 64×, câmeras, atraso sem perda de ticks.');
     console.log('OK: criação em terra sem faísca, rejeição no oceano, 0,1 ano/s, limite, inspeção e reset.',output);
   }finally{await browser.close()}
 }

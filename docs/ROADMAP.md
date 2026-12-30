@@ -9,7 +9,7 @@ O proprietário autorizou antecipar a civilização na ordem proposta. Base de `
 - [x] 0. Consolidar a Alpha 0.1.3, sem mudar o jogo.
 - [x] 1. Criar dez adultos em terra, simular necessidades e deslocamento por ticks inteiros, animar e inspecionar indivíduos. Com população, 0,1 a 1 ano/s. Tempo real fica para depois.
 - [x] 2. Gerar recursos por semente, reservar alvos e transportar a produção até o armazém.
-- [ ] 3. Construir a aldeia, distribuir trabalho, herdar características e criar filhos.
+- [x] 3. Construir a aldeia, distribuir trabalho, herdar características e criar filhos.
 
 Sem Worker, WebGL, modularização ou efeitos de clima e impactos sobre as pessoas. A evolução do plâncton até os habitantes permanece adiada.
 
@@ -51,15 +51,16 @@ Sem Worker, WebGL, modularização ou efeitos de clima e impactos sobre as pesso
 
 - [x] **GEN-ARCH-000** — Merge local da base 0.1.3 de `origin/main` na branch de órbitas. Mantidos clima, movimentação e texturas. Não há nova release.
 
-### Planejado e aprovado, ainda sem implementação
+### Direções aprovadas e situação local
 - [ ] Priorizar o visual dos planetas, a câmera contínua e a civilização com agentes individuais.
-- [ ] Usar a Terra em miniatura, com um tile por célula da grade 1024 × 512, sem escala em km.
-- [ ] Criar os primeiros habitantes por poder divino. Adiar a evolução a partir do plâncton.
-- [ ] Substituir a regra das seis velocidades quando houver população. Medir o limite sustentável em benchmark e incluir 0,1 ano/s e tempo real.
+- [x] Usar a Terra em miniatura, com um tile por célula da grade 1024 × 512, sem escala em km.
+- [x] Criar os primeiros habitantes por poder divino. Adiar a evolução a partir do plâncton.
+- [x] Com habitantes, aplicar pausa, 0,1 e 1 ano/s. Medir o custo dos ticks.
+- [ ] Avaliar o tempo real e o limite sustentável incluindo renderização.
 
 ### Propostas ainda não aprovadas
 - WebGL2, simulação em Web Worker e fontes modulares montadas em `index.html`.
-- Ordem sugerida de GEN-ARCH-001 → GEN-GFX-001 → GEN-CAM-001 → GEN-GFX-002 → GEN-SIM-001 → GEN-CIV.
+- Ordem sugerida antes da antecipação da GEN-CIV-001, de GEN-ARCH-001 → GEN-GFX-001 → GEN-CAM-001 → GEN-GFX-002 → GEN-SIM-001 → GEN-CIV.
 - Reutilização das texturas e do arrasto de órbitas da GEN-ORBIT-001 nas etapas gráficas e de câmera.
 
 ## Expansão ambiental do Sistema Solar (TODO)

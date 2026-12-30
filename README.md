@@ -26,16 +26,24 @@ Também pode abrir index.html diretamente no navegador para testar apenas o jogo
 
 Selecione **Terra**, aguarde a aproximação e clique em **Ver superfície**. Arraste ou use as setas, clique no minimapa e use a roda ou **− / +** para ajustar o zoom. **Esc** ou **Voltar à órbita** retorna à Terra. Em uma janela de confirmação ou histórico, Esc fecha primeiro a janela.
 
-O mapa começa em 1× com o mundo inteiro. O zoom chega a 24×. O minimapa centraliza a região escolhida e aproxima para pelo menos 2×. A longitude dá a volta no planeta e a latitude para nos polos. Passe o cursor sobre o mapa para ver coordenadas, terreno, ambiente e elevação ou profundidade em unidades relativas. Fora do mapa o painel indica o centro da câmera. A câmera conserva o enquadramento entre visitas na sessão.
+O mapa começa em 1× com o mundo inteiro. O zoom chega a 64×. O minimapa centraliza a região escolhida e aproxima para pelo menos 2×. A longitude dá a volta no planeta e a latitude para nos polos. Passe o cursor sobre o mapa para ver coordenadas, terreno, ambiente e elevação ou profundidade em unidades relativas. Fora do mapa o painel indica o centro da câmera. A câmera conserva o enquadramento entre visitas na sessão.
 
 - Arraste o espaço vazio para girar a câmera. Use a roda do mouse para aproximar ou afastar.
 - Clique em um planeta no mapa ou no seletor superior para investigá-lo. Esc ou **Visão geral** volta ao sistema inteiro.
 - Selecione **Terra**, espere a aproximação e lance a faísca de vida.
-- Aumente a velocidade a 1.000.000 anos/s. Em aproximadamente cinco segundos nessa velocidade, a água muda gradualmente de azul para verde.
+- Sem habitantes, aumente a velocidade a 1.000.000 anos/s. Em aproximadamente cinco segundos nessa velocidade, a água muda gradualmente de azul para verde.
 - O relógio e a escala orbital visual são separados: as órbitas são estilizadas para permanecerem legíveis, não uma simulação física em escala real.
 - O ano e a idade da vida continuam avançando após a colonização dos oceanos. A simulação pausa com a janela oculta.
 - **Reiniciar** abre uma confirmação e suspende o tempo. **Cancelar** ou Esc mantém o estado anterior. **Reiniciar do zero** restaura o ano zero a 1 ano/s, as órbitas, a câmera e a Terra sem vida.
-- A Alpha ainda não tem salvamentos, civilizações ou outras galáxias.
+- A Alpha ainda não tem salvamentos ou outras galáxias.
+
+### Primeira aldeia viva · desenvolvimento local
+
+Em `develop/gen-civ-001`, clique em **Criar pessoas** na superfície. Escolha terra firme, por exemplo o interior do Brasil. A faísca é opcional. Dez adultos aparecem e o jogo seleciona 0,1 ano/s. Acelere para 1 ano/s para acompanhar alguns anos em segundos. Abra a ficha de um morador clicando nele. **Aldeia** centraliza a câmera e alterna entre povoados.
+
+O telhado azul identifica o armazém. Os moradores levam recursos até ele, erguem casas de telhado laranja e formam famílias. O estoque mostrado é o da aldeia selecionada. Os totais de habitantes e nascimentos são globais. Ilhas pequenas podem não sustentar o grupo. O reinício confirmado apaga todas as aldeias. Consulte os [parâmetros](docs/PLANETA_VIVO.md#primeira-aldeia-viva--parâmetros-da-gen-civ-001).
+
+`npm test` inclui o modelo da aldeia. Para medir os ticks, use `node tests/civ-bench.cjs`. Para gerar capturas com CHROMIUM_PATH configurado, execute `node tests/civ-visual.cjs`.
 
 ### Mover os planetas
 
