@@ -7,7 +7,7 @@ GENESIS é um sandbox espacial desktop em pixel art, original, no qual o univers
 
 A evolução deve ser aberta, sem uma última tecnologia pré-programada. Conhecimento e capacidades se combinam sob requisitos, materiais, necessidades, custos e efeitos reais no jogo; evitar apenas nomes e bônus procedurais. Não prometer infinitude de CPU/memória: gerar regiões e conhecimento sob demanda, manter orçamentos, verificação e histórico suficiente para continuar consistentemente por períodos arbitrariamente longos dentro dos limites práticos.
 
-## 2. Baseline atual — Alpha 0.1.0
+## 2. Base histórica — Alpha 0.1.0
 Implementado no protótipo, sem expandir o escopo:
 - Electron desktop; launcher, atualização por GitHub Releases e configuração de build Windows x64.
 - HTML único autocontido (JavaScript, CSS, Canvas), sprites planetários 64×64 originais, projeção orbital em 3D com apresentação pixelada.
@@ -18,16 +18,13 @@ Implementado no protótipo, sem expandir o escopo:
 - Testes estruturais e de lógica, execução em Chromium, instalação NSIS Windows x64 e abertura do jogo pelo launcher validados. Evidências de atualização em CONTEXT.md.
 - Sem Lua, climática dinâmica, propriedades físicas completas, meteoros, eventos naturais, civilizações, cidades, naves, galáxias extras, salvamentos ou reset de simulação. O botão Visão geral reseta apenas a câmera.
 
-## 3. Próximo passo — tempo contínuo e reset
-Solicitação do responsável: conservar a aceleração temporal interessante da Alpha, permitir reset ali no controle temporal e continuar evoluindo indefinidamente. A evolução deve provocar mudanças no Sistema Solar e não se limitar à barra de plânctons.
+## 3. Alpha 0.1.1 — tempo contínuo e reinício completo
 
-### Proposta de comportamento (confirmar na próxima implementação)
-- Manter pausa e todas as velocidades existentes, inclusive 1.000.000 anos/s; não alterar a mecânica da faísca sem autorização.
-- Adicionar reset acessível no mesmo painel temporal. Determinar se o usuário quer reiniciar toda a simulação ou zerar apenas a contagem exibida; não confundir os dois.
-- Opção proposta: **Reiniciar simulação** reinicia o estado inicial (ano 0, órbitas, água/vida e eventos), com confirmação se houver progresso a perder; mesma seed recomeça o mesmo universo. Um reset de contador meramente visual, se desejado, usa uma origem de exibição que não apaga idade real nem eventos e clima.
-- A simulação continua sem limite artificial de eras. Prevenir overflow, incrementos perdidos e perda de precisão quando o relógio fica enorme (avaliar inteiro/épocas e offsets). O limite de velocidade permanece o da Alpha até autorização para mudá-lo.
-- Separar avanço lógico de animação: não executar um loop por ano a 1M anos/s. Passos/intervalos ou scheduler de eventos, com regras explícitas e sem omitir fenômenos cruzados entre dois frames. Definir como a simulação trata pausas, quedas de FPS e reativação após inatividade.
-- Aceite: reset verificável; pause/continue; faísca e cores existentes intactas; avanço em diferentes velocidades; cenários longos e comparações repetíveis sem travamento. Registrar métricas de tempo, memória e eventuais limites.
+- Decisão aprovada: **Reiniciar** no painel de tempo pede confirmação sempre. O diálogo congela a simulação. Cancelar ou Esc preserva o estado e a velocidade anterior, inclusive se já estava em pausa.
+- Confirmar repõe o ano zero, a velocidade inicial de 1 ano/s, as órbitas originais, a câmera, a seleção e a Terra sem vida. A faísca volta a ficar disponível ao se aproximar da Terra. **Visão geral** continua limitada à câmera.
+- Conservar as seis posições do controle de velocidade. O relógio e a idade desde a faísca continuam após a colonização dos oceanos. O marco de 100% encerra só a progressão visual do plâncton.
+- Medir intervalos ativos com precisão de microssegundos e acumular milionésimos de ano em inteiros de precisão arbitrária. Avançar por intervalo mesmo com FPS baixo, sem iteração por ano. Separar a animação da câmera do tempo lógico. Suspender o avanço quando o documento estiver oculto, sem acumular tempo ao voltar.
+- Validar reinícios sucessivos, cancelamento, pausa, velocidades, simulações longas, cores da Terra e a instalação sobre a versão publicada 0.1.0. Fenômenos ambientais continuam no escopo futuro.
 
 ## 4. Fenômenos naturais e evolução planetária (planejados)
 O Sistema Solar deve apresentar acontecimentos autônomos e consequências observáveis conforme o tempo passa. Primeiro aprofundar Terra e os 8 planetas já existentes; acrescentar recursos gradualmente e somente mediante autorização.

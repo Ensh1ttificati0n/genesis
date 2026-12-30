@@ -10,10 +10,10 @@ Status: DONE = implementado/verificado no escopo indicado; TODO = planejado; BLO
   - [x] Publicar instalador, mapa de blocos e latest.yml. Instalar em Windows x64, abrir o jogo sem token e testar atualização pelo feed privado com origem de teste 0.0.0 e destino publicado v0.1.0. [Teste no Windows](https://github.com/Ensh1ttificati0n/genesis/actions/runs/52703889688/job/163110830200).
   - [ ] Validar o ciclo da v0.1.0 para a próxima versão estável com ambos os instaladores publicados.
 
-## v0.1.1 — Tempo contínuo e reset (próximo escopo proposto)
-- [ ] **GEN-TIME-001** — Confirmar semântica de reset com o responsável; adicionar controle no painel de tempo, preservar as velocidades e mecânicas.
+## v0.1.1 — Tempo contínuo e reset
+- [x] **GEN-TIME-001** — Reinício completo com confirmação no painel de tempo e preservação de estado ao cancelar.
   - Aceite: reset conforme decisão, pause/continue e faísca intactos; testes de antes/depois e confirmação se houver perda de estado.
-- [ ] **GEN-TIME-002** — Robustez do relógio em simulações longas e tempo acelerado: precisão, intervalos, limites de processamento e regressão.
+- [x] **GEN-TIME-002** — Robustez do relógio em simulações longas e tempo acelerado: precisão, intervalos, limites de processamento e regressão.
   - Aceite: sem final artificial, sem loop por ano, testes de grandes períodos e resultados documentados.
 
 ## v0.1.2 — Fenômenos iniciais (proposta)

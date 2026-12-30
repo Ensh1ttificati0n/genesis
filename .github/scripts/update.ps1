@@ -8,7 +8,13 @@ if ($Previous) {
   $setup = "GENESIS-Setup-$from-x64.exe"
   gh release download $Previous --pattern $setup
   if ($LASTEXITCODE -ne 0) { throw 'Falha ao baixar instalador anterior.' }
+  $release = gh release view $Previous --json assets,isDraft,isPrerelease | ConvertFrom-Json
+  $asset = $release.assets | Where-Object name -eq $setup
+  $digest = 'sha256:' + (Get-FileHash -LiteralPath $setup -Algorithm SHA256).Hash
+  if ($release.isDraft -or $release.isPrerelease -or $asset.digest -ne $digest) { throw 'Instalador anterior não confere com a release estável.' }
+  Write-Host "Origem confirmada: $Previous $digest"
 } else {
+  if ($version -ne '0.1.0') { throw 'O teste exige uma versão anterior publicada.' }
   $from = '0.0.0'
   $setup = "dist/GENESIS-Setup-$from-x64.exe"
   Write-Host 'Primeira release. Gerando build de teste 0.0.0 sem publicação.'

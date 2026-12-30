@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.1.1] — Reinício e tempo contínuo
+- Reiniciar exige confirmação e restaura o ano zero, a velocidade de 1 ano/s, a câmera, as órbitas e a Terra sem vida. Cancelar ou Esc preserva o progresso.
+- O tempo avança por intervalos com precisão de milionésimos de ano. O relógio pausa com a confirmação aberta ou a janela oculta.
+- A Terra mostra a idade da vida após a colonização dos oceanos. As dicas de navegação ficam sob o seletor de planetas para liberar a visão da Terra.
+- O teste de atualização confere o SHA-256 do instalador anterior e testa o reinício da simulação após atualizar.
+
 ## [0.1.0] — Alpha
 - Protótipo Electron/Canvas original com Sol e 8 planetas, câmera orbital, Terra habitável, faísca, aceleração temporal e oceanos ficando verdes por plâncton.
 - Launcher, configuração de instalador Windows, atualização por GitHub Releases, workflow e memória viva espelhada.

@@ -26,16 +26,23 @@ class Canvas extends Element {
   setPointerCapture(){}
 }
 const ids={space:new Canvas('space'),bodies:new Element('bodies'),speed:new Input('speed')};
-for(const id of ['pause','spark','out','in','overview'])ids[id]=new Button(id);
+for(const id of ['pause','spark','out','in','overview','reset','cancelReset','confirmReset'])ids[id]=new Button(id);
+ids.resetDialog=Object.assign(new Element('resetDialog'),{open:false,showModal(){this.open=true},close(){this.open=false}});
 for(const id of ['bodyType','bodyName','bodyInfo','life','lifeText','lifeProgress','lifeState','lifeBar','rate','year','zoomLabel'])ids[id]=new Element(id);
 const handlers={};let now=0,frame=null;
 const win={innerWidth:1280,innerHeight:800,addEventListener(name,fn){handlers[name]=fn}};
 const mock={
- document:{getElementById:id=>ids[id],createElement:tag=>tag==='canvas'?new Canvas():tag==='button'?new Button():new Element(),createTextNode:t=>t,querySelectorAll:()=>ids.bodies.children},
+ document:{hidden:false,addEventListener(name,fn){handlers[name]=fn},getElementById:id=>ids[id],createElement:tag=>tag==='canvas'?new Canvas():tag==='button'?new Button():new Element(),createTextNode:t=>t,querySelectorAll:()=>ids.bodies.children},
  window:win,HTMLInputElement:Input,HTMLButtonElement:Button,performance:{now:()=>now},
  requestAnimationFrame:fn=>{frame=fn;return 1},cancelAnimationFrame(){},console
 };
 vm.runInNewContext(source,mock);
+function positions(){return ids.space.draws.map(({x,y,w,h})=>[x,y,w,h]);}
+const initial=positions();
+function jump(ms){now+=ms;frame(now);}
+function reset(){ids.reset.dispatch('click');assert(ids.resetDialog.open);ids.confirmReset.dispatch('click');assert(!ids.resetDialog.open);}
+function speed(index){ids.speed.value=String(index);ids.speed.dispatch('input');}
+function year(){return BigInt(ids.year.textContent.replace(/\D/g,''));}
 function advance(ms){for(let elapsed=0;elapsed<ms;elapsed+=20){now+=20;const f=frame;frame=null;assert(f);f(now);}}
 function select(id){ids.bodies.children.find(b=>b.dataset.body===id).dispatch('click');advance(1400);}
 function counts(){const draw=[...ids.space.draws].sort((a,b)=>b.w-a.w)[0];assert(draw?.img.image,'Sprite não renderizado.');const d=draw.img.image.data;let green=0,blue=0;for(let i=0;i<d.length;i+=4){if(!d[i+3])continue;if(d[i+1]>d[i+2]*1.08&&d[i+1]>65)green++;if(d[i+2]>d[i+1]*1.1&&d[i+2]>65)blue++;}return {green,blue};}
@@ -52,3 +59,66 @@ handlers.keydown({key:'Escape',target:ids.bodies.children[0]});advance(1500);ass
 assert.equal(ids.zoomLabel.textContent,'1.0×');
 ids.in.dispatch('click');advance(1000);assert(Number.parseFloat(ids.zoomLabel.textContent)>1);
 console.log('OK: lógica runtime (DOM/Canvas simulado), pausa, seleção, zoom, faísca e alteração de pixels de água:',{before,after});
+handlers.keydown({key:'ArrowRight',target:ids.space,preventDefault(){}});
+ids.reset.dispatch('click');
+jump(60000);
+ids.cancelReset.dispatch('click');
+assert.equal(ids.rate.textContent,'Pausado');
+assert.equal(year(),5100000n);
+reset();
+assert.deepEqual(positions(),initial);
+assert.equal(year(),0n);
+assert.equal(ids.bodyName.textContent,'Sistema Solar');
+assert.equal(ids.zoomLabel.textContent,'1.0×');
+assert.equal(ids.speed.value,'1');
+assert.equal(ids.lifeBar.style.width,'0%');
+ids.pause.dispatch('click');select('earth');
+assert.deepEqual(counts(),before);
+assert.equal(ids.spark.hidden,false);
+ids.spark.dispatch('click');
+speed(5);jump(2300);
+assert.equal(ids.lifeState.textContent,'Plâncton 46%');
+const frozen=positions();
+ids.reset.dispatch('click');
+handlers.keydown({key:'Escape',target:ids.cancelReset});
+jump(20000);
+assert.equal(year(),2300000n);
+assert.deepEqual(positions(),frozen);
+ids.resetDialog.dispatch('cancel');
+assert.equal(ids.resetDialog.open,false);
+assert.equal(ids.bodyName.textContent,'Terra');
+jump(2700);
+assert.equal(ids.lifeState.textContent,'Plâncton 100%');
+jump(8000);
+assert.equal(year(),13000000n);
+assert.match(ids.lifeText.textContent,/13\.000\.000 anos/);
+mock.document.hidden=true;handlers.visibilitychange();jump(60000);
+mock.document.hidden=false;handlers.visibilitychange();jump(1000);
+assert.equal(year(),14000000n);
+reset();
+for(const [i,r] of [0,1,100,10000,100000,1000000].entries()){
+  speed(i);
+  const start=year();
+  jump(1000);
+  assert.equal(year()-start,BigInt(r));
+}
+reset();speed(5);
+advance(3000);const smooth=year();
+reset();speed(5);jump(3000);
+assert.equal(year(),smooth);
+reset();speed(5);
+const start=performance.now();
+const heap=process.memoryUsage().heapUsed;
+for(let i=0;i<1100;i++)jump(8400000000);
+assert.equal(year(),9240000000000000n);
+speed(1);jump(1000);
+assert.equal(year(),9240000000000001n);
+console.log('OK: 1100 intervalos, ano',year(),(performance.now()-start).toFixed(1),'ms, variação do heap',process.memoryUsage().heapUsed-heap,'bytes');
+speed(0);select('earth');ids.spark.dispatch('click');speed(5);jump(2500);
+assert.equal(ids.lifeState.textContent,'Plâncton 50%');
+reset();reset();
+assert.deepEqual(positions(),initial);
+assert.equal(year(),0n);
+ids.pause.dispatch('click');ids.pause.dispatch('click');jump(1000);
+assert.equal(year(),1n);
+console.log('OK: reset, cancelamento, órbitas, água, nova faísca, continuidade e velocidades.');

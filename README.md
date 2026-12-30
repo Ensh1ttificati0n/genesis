@@ -1,6 +1,8 @@
-# GENESIS — Alpha 0.1.0
+# GENESIS — Alpha 0.1.1
 
 Sandbox espacial instalável para desktop, com visual pixel art. O primeiro alvo é **Windows x64**; o HTML também abre diretamente no navegador para prototipagem.
+
+[Instalador Windows x64 da versão mais recente](https://github.com/Ensh1ttificati0n/genesis/releases/latest) · [Histórico de mudanças](CHANGELOG.md)
 
 ## 1. Testar no computador (Windows)
 
@@ -23,6 +25,8 @@ Também pode abrir index.html diretamente no navegador para testar apenas o jogo
 - Selecione **Terra**, espere a aproximação e lance a faísca de vida.
 - Aumente a velocidade a 1.000.000 anos/s. Em aproximadamente cinco segundos nessa velocidade, a água muda gradualmente de azul para verde.
 - O relógio e a escala orbital visual são separados: as órbitas são estilizadas para permanecerem legíveis, não uma simulação física em escala real.
+- O ano e a idade da vida continuam avançando após a colonização dos oceanos. A simulação pausa com a janela oculta.
+- **Reiniciar** abre uma confirmação e suspende o tempo. **Cancelar** ou Esc mantém o estado anterior. **Reiniciar do zero** restaura o ano zero a 1 ano/s, as órbitas, a câmera e a Terra sem vida.
 - A Alpha ainda não tem salvamentos, civilizações ou outras galáxias.
 
 ## 3. Gerar o instalador
@@ -34,7 +38,7 @@ npm run dist
 npm run verify:dist
 ```
 
-O resultado esperado é `dist/GENESIS-Setup-0.1.0-x64.exe` (instalador NSIS); o builder também gera metadata/arquivos auxiliares de update quando aplicável. A execução é local, sem publicação. Não envie node_modules ou dist para o GitHub.
+O resultado esperado é `dist/GENESIS-Setup-0.1.1-x64.exe` (instalador NSIS); o builder também gera metadata/arquivos auxiliares de update quando aplicável. A execução é local, sem publicação. Não envie node_modules ou dist para o GitHub.
 
 O instalador inicial não tem assinatura de código; o Windows pode mostrar um aviso de editor desconhecido. Para distribuir amplamente, planeje assinatura de código e valide o instalador em uma máquina limpa. Não desative a proteção do Windows.
 
@@ -67,7 +71,7 @@ Se decidir tornar o próprio repositório público, altere `build.publish[0].pri
 Leia primeiro o bloco de memória no início do index.html e GPT.md. Atualize ambos mantendo-os idênticos, modifique somente o que foi solicitado, atualize novidades.txt e a versão visível no HTML. Para incrementar pacote e lockfile de forma consistente:
 
 ```powershell
-npm version 0.1.1 --no-git-tag-version
+npm version 0.1.2 --no-git-tag-version
 npm test
 ```
 
@@ -93,16 +97,16 @@ Faça upload apenas dos arquivos alterados, incluindo package-lock.json quando a
 
 **Migração do planejamento anterior:** esta Alpha Electron e a memória em index.html/GPT.md substituem a proposta arquitetural anterior de Godot. Os documentos antigos em docs/ podem permanecer como histórico, mas não regem esta versão. Use o novo AGENTS.md como ponto de entrada.
 
-## Verificações desta entrega
+## Histórico de verificação da Alpha 0.1.0
 
 - Dependências instaladas com Node 24 e Electron 45.8.3 confirmado.
 - npm test passou: estrutura, memória, versões e lógica com DOM/Canvas simulado, incluindo alteração de pixels dos oceanos.
 - Jogo exercitado em Chromium headless real: navegação, pausa, zoom, faísca e aceleração temporal sem erros JavaScript.
 - [Instalação Windows x64 e publicação](https://github.com/Ensh1ttificati0n/genesis/actions/runs/52701984576/job/163103628978) validadas no GitHub Actions. O NSIS instalou a v0.1.0 e o launcher abriu o jogo sem credenciais. A ação verificou os três arquivos publicados.
-- A tag original `v0.1.0` foi preservada. Para reproduzir o instalador corrigido, use [317f655](https://github.com/Ensh1ttificati0n/genesis/tree/317f655beeee411752bd8660aa650db34269818b). O código-fonte automático da tag é anterior à correção. Para jogar, baixe o [instalador Windows x64](https://github.com/Ensh1ttificati0n/genesis/releases/download/v0.1.0/GENESIS-Setup-0.1.0-x64.exe).
+- A tag original `v0.1.0` foi preservada. Para reproduzir o instalador corrigido, use [317f655](https://github.com/Ensh1ttificati0n/genesis/tree/317f655beeee411752bd8660aa650db34269818b). O código-fonte automático da tag é anterior à correção. A versão anterior está no [instalador 0.1.0](https://github.com/Ensh1ttificati0n/genesis/releases/download/v0.1.0/GENESIS-Setup-0.1.0-x64.exe).
 - [Teste no Windows](https://github.com/Ensh1ttificati0n/genesis/actions/runs/52703889688/job/163110830200) aprovado. O launcher da versão de teste não publicada `0.0.0` detectou e baixou a release privada `v0.1.0`, instalou, reiniciou, confirmou a versão atual e abriu o jogo. A primeira migração entre duas releases publicadas fica para a próxima versão estável.
 - SHA-256 do instalador publicado da v0.1.0 — `9feab2177a164ee3f3dcbfca47347fcff26b21d7fb4e93c32c9b88a3e04a30c9`.
 
 ## Planejamento e retomada do desenvolvimento
 
-Antes de continuar uma nova sessão, leia [AGENTS.md](AGENTS.md), o comentário de memória no topo de index.html e [GPT.md](GPT.md), depois [docs/PLAN.md](docs/PLAN.md) e [docs/CONTEXT.md](docs/CONTEXT.md). Consulte [docs/ROADMAP.md](docs/ROADMAP.md) para escolher a tarefa. O novo planejamento registra reset temporal, fenômenos naturais, impactos de meteoros e clima planetário. Estes são planos, não recursos jogáveis da Alpha atual. A implementação não deve começar sem confirmação do escopo.
+Antes de continuar uma nova sessão, leia [AGENTS.md](AGENTS.md), o comentário de memória no topo de index.html e [GPT.md](GPT.md), depois [docs/PLAN.md](docs/PLAN.md) e [docs/CONTEXT.md](docs/CONTEXT.md). Consulte [docs/ROADMAP.md](docs/ROADMAP.md) para escolher a tarefa. O reinício completo chegou na Alpha 0.1.1. Fenômenos naturais, impactos de meteoros e clima planetário seguem em planejamento. A implementação não deve começar sem confirmação do escopo.
