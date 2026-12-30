@@ -1,5 +1,10 @@
 # Changelog
 
+## [Desenvolvimento local] — GEN-GFX-001 · etapa 3A
+
+- Os anéis de Saturno e Urano agora contam no espaçamento de órbitas circulares e elípticas.
+- A Terra em WebGL2 mostra a mesma geografia da superfície, com rotação própria, nuvens, atmosfera, iluminação solar, gelo, plâncton e marcas de impactos. O desenho anterior continua disponível como reserva.
+
 ## [Desenvolvimento local] — GEN-GFX-001 · etapa 2
 - Prévia de órbitas com bloqueio e indicação dos corpos em conflito. Validação da margem de segurança no reinício e ao desfazer.
 - Corpos à frente do planeta em foco ficam translúcidos. Os nomes usam as dimensões do texto e evitam sobreposições. A resolução acompanha a densidade da tela.

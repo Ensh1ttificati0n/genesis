@@ -24,6 +24,8 @@ Também pode abrir index.html diretamente no navegador para testar apenas o jogo
 
 ## 2. Jogar
 
+Na branch de desenvolvimento, selecione **Terra** e aproxime com a roda do mouse. Arraste sobre o globo para ver o lado noturno e os polos. Pause para observar uma região sem a rotação própria ou o movimento das nuvens. A esfera usa WebGL2. Se ele estiver indisponível, o jogo usa o desenho anterior em Canvas.
+
 Selecione **Terra**, aguarde a aproximação e clique em **Ver superfície**. Arraste ou use as setas, clique no minimapa e use a roda ou **− / +** para ajustar o zoom. **Esc** ou **Voltar à órbita** retorna à Terra. Em uma janela de confirmação ou histórico, Esc fecha primeiro a janela.
 
 O mapa começa em 1× com o mundo inteiro. O zoom chega a 64×. O minimapa centraliza a região escolhida e aproxima para pelo menos 2×. A longitude dá a volta no planeta e a latitude para nos polos. Passe o cursor sobre o mapa para ver coordenadas, terreno, ambiente e elevação ou profundidade em unidades relativas. Fora do mapa o painel indica o centro da câmera. A câmera conserva o enquadramento entre visitas na sessão.
@@ -52,7 +54,7 @@ O telhado azul identifica o armazém. Os moradores levam recursos até ele, ergu
 3. Solte para criar uma órbita circular. Segure **Shift** enquanto solta para criar uma elipse cujo extremo oposto conserva a distância anterior ao Sol.
 4. **Desfazer órbita** recupera a trajetória anterior do último planeta movido, já avançada pelo tempo decorrido. **Visão geral** só altera a câmera. **Reiniciar** volta todos os corpos às posições e trajetórias iniciais após confirmação.
 
-O Sol é fixo. Os planetas se movem no plano orbital. A distância ao Sol tem limites e o período é estilizado. A faixa entre periélio e afélio inclui o raio de cada corpo. A margem mínima entre as bordas de duas faixas é de 5 unidades. Um corpo que encobre o planeta selecionado na projeção fica translúcido. Mudar a órbita da Terra mantém o clima e a biologia existentes. As alterações duram apenas nesta sessão.
+O Sol é fixo. Os planetas se movem no plano orbital. A distância ao Sol tem limites e o período é estilizado. A faixa entre periélio e afélio inclui o raio de cada corpo até a borda externa dos anéis de Saturno e Urano. A margem mínima entre as bordas de duas faixas é de 5 unidades. Um corpo que encobre o planeta selecionado na projeção fica translúcido. Mudar a órbita da Terra mantém o clima e a biologia existentes. As alterações duram apenas nesta sessão.
 
 ### Observar o clima local
 

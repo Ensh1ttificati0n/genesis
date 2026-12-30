@@ -2,9 +2,29 @@
 
 Estado em 2026-12-30. Leia também o bloco inicial de index.html, GPT.md e PLAN.md antes de continuar.
 
-## GEN-GFX-001 — etapa 2 em revisão local
+## GEN-GFX-001 — etapa 3A em revisão local
 
-A etapa 1 aprovada está no commit local `0e30df3c049c4dd34c067eeb5b83aee798bcbaa6`. A etapa 2 está na mesma branch, sem integração ou publicação. Aguardar nova aprovação antes da etapa 3.
+A etapa 2 foi aprovada e isolada no commit local `011314a91d87ebda8f0939b5850fc369deddc610`. A versão continua 0.1.3. Sem integração ou publicação.
+
+- Antes da 3A, a faixa orbital passou a incluir a extensão dos anéis em ambos os extremos. Saturno ocupa 42 u de raio e Urano 27,52 u. A menor folga inicial entre 36 pares é 13,48 u, entre esses dois planetas. Margem exigida de 5 u. Testes dos limites 399 e 427,48 u para Saturno e 493,52 e 537,48 u para Urano, exatamente na fronteira e a ±0,001 u em trajetórias circulares e elípticas. O teste visual de elipse usa 405 em lugar de 385 u para respeitar a nova faixa.
+- Somente a Terra tem esfera WebGL2. O shader usa as células de planetMap (1024 × 512), relevo, biomas, gelo, poeira, plâncton e marcas. A posição do Sol orienta a iluminação. Uma volta visual leva 48 s ativos, com deriva relativa de nuvens em 230 s. Pausar congela ambos. Movimento visual independente do relógio geológico. Os outros corpos e a reserva da Terra em caso de falha WebGL2 usam o desenho anterior.
+- tests/earth-visual.cjs verificou giro sem diferença entre 0° e 360°, luz, nuvens, pausa, reinício, gelo, degelo, plâncton, crateras e reserva sem WebGL2. Em 80.217 amostras, 80.210 células idênticas à referência JS e sete com desvio de uma célula por precisão numérica. Nenhuma divergência de gelo ou cratera nas células consultadas. Os polos exatos são vistas de teste. A câmera do jogador mantém o limite de ±88°. As capturas variam o meridiano central com luz fixa para comparação.
+- tests/earth-timing.cjs com Electron 45.8.3 em foco, arrasto ativo, 1264 × 761, DPR 1, GeForce RTX 5050 via ANGLE D3D11. Após 60 quadros de aquecimento, 360 por cenário. Médias e P95 em ms por quadro, sem consultas GPU pendentes ou inválidas.
+
+| Cena | Loop JS | GPU da Terra | Intervalo rAF | Memória residente do renderizador |
+| --- | --- | --- | --- | --- |
+| Sistema | 0,873 / 1,2 | 0,00414 / 0,00643 | 5,602 / 5,7 | 169,61 MiB |
+| Terra em foco | 0,474 / 0,6 | 0,02179 / 0,02413 | 5,556 / 5,7 | 159,23 MiB |
+
+O tempo de processamento mede a duração do callback JS incluindo envio do desenho. A consulta EXT_disjoint_timer_query_webgl2 envolve o drawArrays da Terra. A composição Canvas e a apresentação física estão fora desse tempo de GPU. As medições podem se sobrepor. A etapa 2 não tinha um passe WebGL comparável. Testes visuais de espaçamento, órbitas, geografia e aldeia passaram também com a 3A.
+
+Comparação com o mesmo instrumento de tempo por quadro em uma cópia do commit 011314a, usando as dependências locais. Sistema e Terra respectivamente, JS médio de 0,667 e 0,341 ms, intervalos de 5,556 e 5,556 ms, memória residente de 164,82 e 161,81 MiB. As primeiras tentativas de medir a cópia foram descartadas por falha de abertura e interrupção da coleta. A execução válida confirmou o foco a cada quadro.
+
+Node 24.14.1, npm test aprovado. No Windows x64, build local com publicação desativada, verify:dist e tests/windows.cjs offline aprovados. Também foi medido o executável descompactado com GPU ativa em 360 quadros por cena. Sistema e Terra respectivamente, JS médio de 0,948 e 0,567 ms, GPU da Terra de 0,00446 e 0,02992 ms, intervalos de 5,571 e 5,556 ms e memória de 169,16 e 159,07 MiB. Sem assinatura, instalação ou atualização online.
+
+## GEN-GFX-001 — etapa 2 aprovada
+
+A etapa 1 aprovada está no commit local `0e30df3c049c4dd34c067eeb5b83aee798bcbaa6`. Os resultados a seguir são anteriores à inclusão dos anéis no espaçamento.
 
 - A faixa ocupada vai de a(1−e)−r até a(1+e)+r. A margem mínima entre as bordas é 5 u, com tolerância numérica de 1e−8. Verificação dos 36 pares incluindo o Sol, com 30 u de folga mínima inicial entre Mercúrio e Vênus. A prévia inválida lista todos os conflitos, permanece aberta e conserva a órbita e o histórico. Desfazer revalida a trajetória anterior e o reinício verifica todas as órbitas originais.
 - Na reprodução a 327 u, antes a Terra ocupava a faixa de Júpiter. Agora o aviso cita Júpiter e a Terra mantém 184 u. No alinhamento frontal, Júpiter chega a 7% de opacidade, preservando a Terra e sua seleção. Quando não há espaço livre para um rótulo, ele é omitido. O buffer do Canvas segue a dimensão CSS multiplicada por devicePixelRatio, com interpolação desativada para sprites e mapa.
@@ -156,7 +176,7 @@ A forma global é estilizada, com orientação orbital fixa e alongamento perto 
 
 ## Próximo desenvolvimento
 
-Aguardar teste e aprovação da etapa 2 da GEN-GFX-001 antes de iniciar as esferas da etapa 3, conforme o [plano](PLAN.md).
+Aguardar aprovação visual da Terra na etapa 3A da GEN-GFX-001 antes de iniciar a etapa 3B, conforme o [plano](PLAN.md).
 
 ## Evidências e limites anteriores
 - Teste local Node 24 com DOM/Canvas simulado: 1.100 intervalos de 8.400.000 segundos no máximo, depois 1 segundo a 1 ano/s. Resultado exato de 9.240.000.000.000.001 anos. Uma execução levou 1,70 s e variou o heap em +983.336 bytes. Essas medidas incluem o desenho simulado, dependem da coleta de lixo e não representam o FPS real.

@@ -434,20 +434,31 @@ console.log('OK: clima, áreas ponderadas, gelo oceânico, degelo, impacto, órb
 reset();speed(0);
 const {planets,positionAt,project}=win.map();
 const {destination,orbitConflicts}=win.map();
+const footprint=p=>p.id==='saturn'?42:p.id==='uranus'?27.52:p.r;
 function verifySpacing(){
   let min=Infinity;
   for(const [i,p] of planets.entries()){
     const {a,e}=p.track;
     assert(a*(1+e)<=650+1e-8);
     for(const q of planets.slice(0,i)){
-      const gap=Math.max(a*(1-e)-q.track.a*(1+q.track.e),q.track.a*(1-q.track.e)-a*(1+e))-p.r-q.r;
+      const gap=Math.max(a*(1-e)-q.track.a*(1+q.track.e),q.track.a*(1-q.track.e)-a*(1+e))-footprint(p)-footprint(q);
       assert(gap>=5-1e-8,p.name+' / '+q.name+' gap '+gap);
       min=Math.min(min,gap);
     }
   }
   return min;
 }
-assert.equal(verifySpacing(),30);
+assert(Math.abs(verifySpacing()-13.48)<1e-8);
+for(const [index,radius,sign,neighbor] of [[6,399,-1,5],[6,427.48,1,7],[7,493.52,-1,6],[7,537.48,1,8]]){
+  const p=planets[index];
+  for(const ellipse of [false,true]){
+    const blocked=r=>orbitConflicts(p,destination(p,r,0,ellipse));
+    assert.equal(blocked(radius).length,0);
+    assert.equal(blocked(radius-sign*.001).length,0);
+    assert(blocked(radius+sign*.001).includes(planets[neighbor]));
+  }
+}
+console.log('OK: limites internos e externos dos anéis, órbitas circulares e elípticas, ±0,001 u.');
 const originals=planets.map(p=>positionAt(p.track));
 const pointer=(name,clientX,clientY,shiftKey=false)=>ids.space.dispatch(name,{button:0,pointerId:17,clientX,clientY,shiftKey});
 select('sun');
@@ -616,9 +627,9 @@ for(let i=0;i<3;i++){
   tryDistance(327,true);
   assert(!ids.placement.hidden);
   reset();speed(0);
-  assert.equal(verifySpacing(),30);
+  assert(Math.abs(verifySpacing()-13.48)<1e-8);
 }
-console.log('OK: 36 pares iniciais, folga mínima 30 u, margem de 5 u, bloqueios nomeados, desfazer e reinícios seguros.');
+console.log('OK: 36 pares iniciais, folga mínima 13,48 u, margem de 5 u, bloqueios nomeados, desfazer e reinícios seguros.');
 assert.deepEqual(positions(),initial);
 assert(ids.undoOrbit.hidden&&ids.placement.hidden);
 assert(planets.every(p=>p.track.a===p.orbit&&p.track.e===0));

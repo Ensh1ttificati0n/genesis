@@ -122,13 +122,13 @@ async function run(){
     assert(Math.abs((await read('saturn')).zoom-before.zoom)<.1);
     await click('movePlanet');
     await page.keyboard.down('Shift');
-    const sx=720+385*900/1410;
+    const sx=720+405*900/1410;
     await mouse.move(sx,432,{steps:10});
     await shot('trajetoria');
     await mouse.click(sx,432);
     await page.keyboard.up('Shift');
     const ellipse=await read('saturn');
-    assert(Math.abs(ellipse.track.e-34/804)<.003);
+    assert(Math.abs(ellipse.track.e-14/824)<.003);
     assert(Math.hypot(ellipse.x-sx,ellipse.y-432)<1);
     await pick('mercury');
     await click('movePlanet');
