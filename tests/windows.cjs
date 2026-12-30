@@ -27,7 +27,7 @@ async function test() {
     }
     if (mode === 'upgrade') {
       await phase('available');
-      assert.ok((await page.locator('#updateVersion').innerText()).includes('v' + pkg.version));
+      assert.equal(await page.locator('#updateVersion').textContent(), 'Disponível: v' + pkg.version);
       await page.locator('#update').click();
       await phase('downloaded', 180000);
       const closed = app.waitForEvent('close', { timeout: 30000 });
