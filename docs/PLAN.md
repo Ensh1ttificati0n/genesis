@@ -26,7 +26,15 @@ Implementado no protótipo, sem expandir o escopo:
 - Medir intervalos ativos com precisão de microssegundos e acumular milionésimos de ano em inteiros de precisão arbitrária. Avançar por intervalo mesmo com FPS baixo, sem iteração por ano. Separar a animação da câmera do tempo lógico. Suspender o avanço quando o documento estiver oculto, sem acumular tempo ao voltar.
 - Validar reinícios sucessivos, cancelamento, pausa, velocidades, simulações longas, cores da Terra e a instalação sobre a versão publicada 0.1.0. Fenômenos ambientais continuam no escopo futuro.
 
-## 4. Fenômenos naturais e evolução planetária (planejados)
+## 4. Alpha 0.1.2 — fenômenos naturais
+
+- GEN-NAT-001/002. Meteoros, chuvas de meteoros e asteroides atingem os oito planetas, inclusive longe da câmera. O gerador usa a semente 358 e sorteia a ordem dos oito alvos a cada 16 milhões de anos. Cada intervalo de 2 milhões recebe uma colisão e um aviso prévio. As frequências e grandezas são estilizadas para o jogo.
+- Solos rochosos acumulam crateras. Poeira reduz a luz e resfria a superfície. Gigantes desenvolvem vórtices e aquecimento transitório. A intensidade E vai de 12 a 85 e determina a duração de 300.000 + 14.000 × E anos. A perturbação se dissipa linearmente antes do próximo evento. O painel mostra luz disponível e variação térmica em relação ao normal do corpo. Para uma perturbação residual P, a luz é 100 − P por cento e a variação é −P/5 °C nos rochosos e +P/4 °C nos gigantes, com magnitudes arredondadas para cima. Os três impactos mais recentes por corpo deixam marcas visíveis em mundos rochosos. O total por planeta permanece.
+- A Terra perde E% da população de plâncton existente. Com luz disponível abaixo de 60% há dormência. De 60% até a dissipação da poeira, o crescimento é de 50% da taxa normal. O tempo de dormência é calculado pelo cruzamento desse limiar e os intervalos são integrados em inteiros. A idade desde a faísca continua. Não há extinção total nesta etapa.
+- Registro dos 12 impactos mais recentes com data, alvo, intensidade e consequências. O registro suspende o tempo. Reiniciar limpa tudo e reproduz a sequência. Pausar não gera eventos.
+- Saltos de muitas eras podem agregar ciclos inteiros. Para recompor os contadores, o histórico, as marcas e a vida, bastam os quatro ciclos completos anteriores e o atual. Há só um impacto terrestre por ciclo. Entre três impactos sucessivos, ao menos um intervalo supera os 6,5 milhões de anos necessários para recuperação completa. Assim o efeito da população de partida desaparece antes da janela do histórico.
+
+### Expansões ambientais posteriores
 O Sistema Solar deve apresentar acontecimentos autônomos e consequências observáveis conforme o tempo passa. Primeiro aprofundar Terra e os 8 planetas já existentes; acrescentar recursos gradualmente e somente mediante autorização.
 
 | Grupo | Ideias propostas | Consequências simuladas esperadas |

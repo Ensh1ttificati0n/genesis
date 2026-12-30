@@ -1,4 +1,4 @@
-# GENESIS — Alpha 0.1.1
+# GENESIS — Alpha 0.1.2
 
 Sandbox espacial instalável para desktop, com visual pixel art. O primeiro alvo é **Windows x64**; o HTML também abre diretamente no navegador para prototipagem.
 
@@ -29,6 +29,15 @@ Também pode abrir index.html diretamente no navegador para testar apenas o jogo
 - **Reiniciar** abre uma confirmação e suspende o tempo. **Cancelar** ou Esc mantém o estado anterior. **Reiniciar do zero** restaura o ano zero a 1 ano/s, as órbitas, a câmera e a Terra sem vida.
 - A Alpha ainda não tem salvamentos, civilizações ou outras galáxias.
 
+### Observar um impacto
+
+1. Selecione **Terra** perto do ano zero e lance a faísca. Arraste a velocidade para 1 milhão de anos/s.
+2. Acompanhe o aviso à direita. Clique nele para observar o alvo. Abra **Histórico de impactos** para suspender o tempo e inspecionar até 12 registros. Escolha um registro para ir ao planeta no presente. Esc fecha o histórico.
+3. No ano **7.342.000** o primeiro asteroide terrestre faz a cobertura de plâncton cair de 100% para 25% se os oceanos já estiverem colonizados. O plâncton fica dormente com menos de 60% de luz. Cresce à metade da taxa normal até a poeira se dissipar e depois recupera o ritmo anterior.
+4. Em planetas rochosos, procure as crateras que permanecem depois do resfriamento. Nos gigantes, observe o vórtice e a elevação temporária da temperatura. O painel indica a variação em relação ao estado normal de cada planeta.
+
+Os intervalos e efeitos são estilizados para o jogo. Todos os planetas evoluem fora da câmera. Reiniciar repete a mesma sequência e limpa os contadores, as marcas e o histórico.
+
 ## 3. Gerar o instalador
 
 No Windows, após npm ci:
@@ -38,7 +47,7 @@ npm run dist
 npm run verify:dist
 ```
 
-O resultado esperado é `dist/GENESIS-Setup-0.1.1-x64.exe` (instalador NSIS); o builder também gera metadata/arquivos auxiliares de update quando aplicável. A execução é local, sem publicação. Não envie node_modules ou dist para o GitHub.
+O resultado esperado é `dist/GENESIS-Setup-0.1.2-x64.exe` (instalador NSIS); o builder também gera metadata/arquivos auxiliares de update quando aplicável. A execução é local, sem publicação. Não envie node_modules ou dist para o GitHub.
 
 O instalador inicial não tem assinatura de código; o Windows pode mostrar um aviso de editor desconhecido. Para distribuir amplamente, planeje assinatura de código e valide o instalador em uma máquina limpa. Não desative a proteção do Windows.
 
@@ -71,7 +80,7 @@ Se decidir tornar o próprio repositório público, altere `build.publish[0].pri
 Leia primeiro o bloco de memória no início do index.html e GPT.md. Atualize ambos mantendo-os idênticos, modifique somente o que foi solicitado, atualize novidades.txt e a versão visível no HTML. Para incrementar pacote e lockfile de forma consistente:
 
 ```powershell
-npm version 0.1.2 --no-git-tag-version
+npm version 0.1.3 --no-git-tag-version
 npm test
 ```
 
@@ -115,4 +124,4 @@ Faça upload apenas dos arquivos alterados, incluindo package-lock.json quando a
 
 ## Planejamento e retomada do desenvolvimento
 
-Antes de continuar uma nova sessão, leia [AGENTS.md](AGENTS.md), o comentário de memória no topo de index.html e [GPT.md](GPT.md), depois [docs/PLAN.md](docs/PLAN.md) e [docs/CONTEXT.md](docs/CONTEXT.md). Consulte [docs/ROADMAP.md](docs/ROADMAP.md) para escolher a tarefa. O reinício completo chegou na Alpha 0.1.1. Fenômenos naturais, impactos de meteoros e clima planetário seguem em planejamento. A implementação não deve começar sem confirmação do escopo.
+Antes de continuar uma nova sessão, leia [AGENTS.md](AGENTS.md), o comentário de memória no topo de index.html e [GPT.md](GPT.md), depois [docs/PLAN.md](docs/PLAN.md) e [docs/CONTEXT.md](docs/CONTEXT.md). Consulte [docs/ROADMAP.md](docs/ROADMAP.md) para escolher a tarefa. O reinício completo chegou na Alpha 0.1.1. A Alpha 0.1.2 introduziu os impactos. Clima global, congelamento e degelo seguem no planejamento. A implementação não deve começar sem confirmação do escopo.

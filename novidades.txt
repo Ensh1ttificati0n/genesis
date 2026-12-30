@@ -1,6 +1,6 @@
-GENESIS — Alpha v0.1.1
+GENESIS — Alpha v0.1.2
 
-• Reinicie o Sistema Solar pelo painel de tempo.
-• Confirme para voltar ao ano zero, com a Terra sem vida. Cancele ou pressione Esc para continuar de onde parou.
-• Acompanhe a idade da vida após a colonização dos oceanos.
-• O relógio mantém a precisão em simulações longas e pausa quando a janela está oculta.
+• Meteoros, chuvas de meteoros e asteroides atingem os oito planetas.
+• Observe crateras e poeira nos mundos rochosos e tempestades nos gigantes.
+• Na Terra, os impactos reduzem o plâncton. A falta de luz pode suspender o crescimento até a recuperação dos oceanos.
+• Clique no aviso para observar o alvo ou consulte os últimos 12 impactos. Reiniciar reproduz a sequência.

@@ -16,11 +16,11 @@ Status: DONE = implementado/verificado no escopo indicado; TODO = planejado; BLO
 - [x] **GEN-TIME-002** — Robustez do relógio em simulações longas e tempo acelerado: precisão, intervalos, limites de processamento e regressão.
   - Aceite: sem final artificial, sem loop por ano, testes de grandes períodos e resultados documentados.
 
-## v0.1.2 — Fenômenos iniciais (proposta)
-- [ ] **GEN-NAT-001** — Modelo de eventos e scheduler por seed/tempo, registro simples.
+## v0.1.2 — Fenômenos naturais e impactos
+- [x] **GEN-NAT-001** — Modelo de eventos e scheduler por seed/tempo, registro simples.
   - Aceite: ocorrência reproduzível, nenhuma ocorrência enquanto pausado, eventos cruzados não perdidos.
-- [ ] **GEN-NAT-002** — Primeiro evento natural: meteoros/impactos com efeitos visuais e ambientais verificáveis.
-  - Aceite: impacto altera estado, duração/recuperação definidas, não quebra órbitas ou plâncton.
+- [x] **GEN-NAT-002** — Meteoros, chuvas de meteoros e asteroides com crateras, poeira, tempestades e perda de plâncton.
+  - Aceite: impacto altera estado, duração/recuperação definidas, órbitas preservadas e recuperação do plâncton verificada.
 
 ## v0.1.3 — Clima planetário (proposta)
 - [ ] **GEN-CLIM-001** — Temperatura, água líquida, gelo e habitabilidade; Terra pode congelar, aquecer e degelar.

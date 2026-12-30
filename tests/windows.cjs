@@ -68,6 +68,21 @@ async function test() {
     await game.locator('[data-body="earth"]').click();
     await game.locator('#spark').waitFor();
     console.log('OK: confirmação, Esc, cancelamento em pausa, ano zero e nova faísca.');
+    await game.locator('#spark').click();
+    await game.locator('#speed').press('End');
+    await game.waitForFunction(()=>document.querySelector('#lifeState').dataset.life==='1');
+    await game.waitForFunction(()=>document.querySelector('#conditions').textContent.includes('Luz'));
+    await game.locator('#pause').click();
+    assert.ok(Number(await game.locator('#lifeState').getAttribute('data-life'))<0.5);
+    await game.locator('#showJournal').click();
+    const impact=game.locator('.entry').filter({hasText:'Asteroide · Terra'}).first();
+    assert.match(await impact.textContent(),/100% para 25%/);
+    await impact.click();
+    assert.equal(await game.locator('#bodyName').textContent(),'Terra');
+    await game.locator('#pause').click();
+    await game.waitForFunction(()=>document.querySelector('#lifeState').dataset.life==='1');
+    assert.match(await game.locator('#conditions').textContent(),/dissipada/);
+    console.log('OK: impacto de asteroide, plâncton 100% → 25% → 100%, histórico e recuperação.');
     await game.close();
     console.log('OK: jogo, Canvas, nove corpos e retorno ao launcher.');
   } finally {

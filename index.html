@@ -1,11 +1,11 @@
 <!--
 # MEMÓRIA VIVA — GENESIS
-Versão: 0.1.1 (Alpha)
-Estado: Sol + 8 planetas em pixel art; câmera orbital e zoom; Terra habitável; faísca na água; tempo 0 a 1.000.000 anos/s; oceanos esverdeiam por plâncton. Escala orbital visual estilizada; evolução usa anos simulados. Reiniciar pede confirmação e repõe toda a simulação no ano zero a 1 ano/s. Cancelar ou Esc preserva o estado. Relógio contínuo em milionésimos de ano com BigInt, sem avanço com diálogo aberto ou janela oculta. Sem fenômenos naturais, clima dinâmico, Lua, civilizações, cidades, naves, galáxias extras ou salvamentos. Reset de visão geral só afeta câmera.
+Versão: 0.1.2 (Alpha)
+Estado: Sol + 8 planetas em pixel art; câmera orbital e zoom; Terra habitável; faísca na água; tempo 0 a 1.000.000 anos/s; oceanos esverdeiam por plâncton. Escala orbital visual estilizada; evolução usa anos simulados. Reiniciar pede confirmação e repõe toda a simulação no ano zero a 1 ano/s. Cancelar ou Esc preserva o estado. Relógio contínuo em milionésimos de ano com BigInt, sem avanço com diálogo aberto ou janela oculta. Meteoros, chuvas de meteoros e asteroides por semente 358, histórico de 12 eventos, crateras, poeira e tempestades. Impactos terrestres reduzem o plâncton e afetam o crescimento até a recuperação. Sem clima global dinâmico, Lua, civilizações, cidades, naves, galáxias extras ou salvamentos. Reset de visão geral só afeta câmera.
 Arquitetura: index.html autocontido (HTML/CSS/Canvas/JS); Electron 45.8.3; package.json é fonte da versão e configuração; main.js controla janelas/update, preload.js expõe IPC restrito, launcher.html exibe novidades, novidades.txt descreve a versão; .github/workflows/release.yml publica Windows x64 por bump. Godot foi substituído. GPT.md espelha esta memória.
 Leitura obrigatória: antes de qualquer alteração, ler AGENTS.md, todo este comentário inicial e GPT.md (idênticos), docs/PLAN.md (planejamento completo), docs/CONTEXT.md (estado real) e item pertinente de docs/ROADMAP.md. Conferir HEAD/versão e preservar mecânicas. Registrar novas ideias antes de implementar; trabalhar estritamente no escopo autorizado. Não inventar funcionalidades/testes. Alteração apenas documental não muda a versão. Para uma nova versão, atualizar package.json, package-lock.json, memória, banner e novidades.txt; executar npm test; registrar bloqueios e resultados reais. Upload manual por padrão ou commit GitHub quando solicitado explicitamente.
-Próximos planos (não implementados): GEN-NAT-001/002: eventos naturais procedurais e meteoros, impactos e consequências. GEN-CLIM-001/002: Terra congela, aquece, degela, água/habitabilidade e vida reagem. Depois fenômenos solares/espaciais, alterações do Sistema Solar, vulcanismo e Lua. Longo prazo: vida complexa, espécies, civilizações autônomas, evolução tecnológica aberta, terraformação, outros sistemas, galáxias e universo; histórico/salvamentos, simulação agregada, benchmarks. Consulte docs/PLAN.md e ROADMAP.md; só implementar quando solicitado.
-Validação: GEN-TIME-001/002 e GEN-ALPHA-004 concluídos. Testes de reset completo, cancelamento, faísca, tempo longo, instalação Windows e atualização entre releases oficiais v0.1.0 → v0.1.1 passaram. Actions 52705701741, evidências em docs/CONTEXT.md. Feed privado exige credencial de leitura no ambiente do launcher. Nunca embutir tokens.
+Próximos planos (não implementados): GEN-CLIM-001/002: Terra congela, aquece, degela, água/habitabilidade e vida reagem. Depois fenômenos solares/espaciais, alterações do Sistema Solar, vulcanismo e Lua. Longo prazo: vida complexa, espécies, civilizações autônomas, evolução tecnológica aberta, terraformação, outros sistemas, galáxias e universo; histórico/salvamentos, simulação agregada, benchmarks. Consulte docs/PLAN.md e ROADMAP.md; só implementar quando solicitado.
+Validação: Testes locais de GEN-NAT-001/002 passaram com perda, dormência e recuperação do plâncton. Atualização privada 0.1.1 → 0.1.2 em verificação. Consulte docs/CONTEXT.md para os resultados. Feed privado exige credencial de leitura no ambiente do launcher. Nunca embutir tokens.
 -->
 <!doctype html>
 <html lang="pt-BR">
@@ -13,7 +13,7 @@ Validação: GEN-TIME-001/002 e GEN-ALPHA-004 concluídos. Testes de reset compl
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none';">
-<title>GENESIS — Alpha 0.1.1</title>
+<title>GENESIS — Alpha 0.1.2</title>
 <style>
 :root{color-scheme:dark;--bg:#080b15;--panel:#0d1421eb;--line:#263649;--ink:#e4edf5;--muted:#92a7ba;--blue:#75d8e8;--green:#9cf0ad;--amber:#f3cc79;font-family:"Segoe UI",system-ui,sans-serif}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--ink)}button,input{font:inherit}button{cursor:pointer;color:var(--ink);border:1px solid var(--line);background:#172232;min-height:34px;border-radius:5px;padding:7px 12px;transition:background .12s,border-color .12s}button:hover{background:#213549;border-color:#55788c}button:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:3px}button:disabled{cursor:default;opacity:.6}button[aria-pressed="true"]{background:#193744;border-color:var(--blue);color:#bdf4ff}button.primary{background:#b2edbc;color:#10261b;border-color:#b2edbc;font-weight:700}button.primary:hover{background:#d2fbd6}button.secondary{background:#0d1c28}
@@ -49,6 +49,46 @@ nav{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;align-items:cente
 .status{max-width:60%;overflow-wrap:anywhere}
 @media(max-width:955px){.time-head{gap:7px;flex-wrap:wrap}.time-actions button{padding:7px 9px;font-size:12px}.time-actions{margin-left:auto}}
 @media(max-width:780px){.time-head{align-items:stretch;flex-direction:column}.time-actions{margin:0}.time-actions button{flex:1}}
+#observatory{position:absolute;right:22px;top:170px;width:232px;padding:0;overflow:hidden;pointer-events:auto}
+#observatory button{display:block;text-align:left;width:100%;background:transparent;border:0;border-radius:0;padding:12px 14px}
+#observatory button:hover,.entry:hover{background:#18283a}
+#observatory button:focus-visible{outline-offset:-3px}
+#observatory .eyebrow{display:flex;align-items:center;color:var(--amber);gap:7px;font-size:10px}
+#observatory .eyebrow:before{content:'';width:6px;height:6px;background:currentColor;box-shadow:0 0 8px #f9a95280;transform:rotate(45deg)}
+#observatory strong,#observatory small{display:block;overflow-wrap:anywhere}
+#eventTitle{font-size:14px;line-height:1.35}
+#eventTime{color:#b7c6d4;margin-top:5px;font:11px Consolas,monospace}
+#observatory #showJournal{display:flex;align-items:center;justify-content:space-between;gap:5px;padding-block:9px;border-top:1px solid var(--line);color:var(--blue);font-size:12px}
+#eventCount{font:11px Consolas,monospace;color:var(--muted);overflow-wrap:anywhere}
+#conditions{color:var(--amber);font:12px/1.45 Consolas,monospace;margin:8px 0 0;overflow-wrap:anywhere}
+#journal{width:min(535px,94vw);max-height:82vh;padding:0;color:var(--ink);background:#0d1624;border:1px solid #35495d;border-radius:9px;box-shadow:0 20px 70px #0009}
+#journal::backdrop{background:#030711bd;backdrop-filter:blur(3px)}
+#journal header{position:sticky;top:0;padding:18px 20px;align-items:center;background:#101c2b;border-bottom:1px solid #324256}
+#journal h2{font-size:19px;margin:0}
+#journal .eyebrow{color:var(--blue);margin-bottom:4px}
+#journal button{font-size:13px}
+#entries{padding:0 18px 10px}
+.entry{display:block;border:0;border-bottom:1px solid var(--line);width:100%;text-align:left;padding:13px 6px;background:none;border-radius:0}
+.entry span,.entry strong,.entry small{display:block;overflow-wrap:anywhere}
+.entry span{color:var(--amber);font:11px Consolas,monospace}
+.entry strong{font-size:15px;margin:4px 0}
+.entry small{font-size:12px;line-height:1.5;color:#b4c6d6}
+.entry:focus-visible{outline-offset:-2px}
+@media(max-width:990px),(max-height:630px){
+  #observatory{right:13px;top:168px;width:196px}
+  #observatory button{padding:8px 10px}
+  #observatory #showJournal{padding-block:6px}
+  #eventTitle{font-size:12px}
+  #eventTime{font-size:10px}
+  #conditions{font-size:11px}
+}
+@media(max-height:610px){
+  #hud{padding:12px 13px 10px}
+  .top{gap:8px}.hint{display:none}
+  #observatory{top:135px}
+  .life{margin-top:7px;padding-top:7px}
+}
+@media(max-width:650px){#observatory{top:165px;width:168px}#observatory .eyebrow{letter-spacing:0}#eventCount{display:none}}
 </style>
 </head>
 <body>
@@ -56,18 +96,26 @@ nav{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;align-items:cente
 <div id="hud">
   <div class="top">
     <header>
-      <div class="brand"><div class="mark" aria-hidden="true"></div><div><div class="brand-title">GENESIS</div><div class="brand-sub">ALPHA 0.1.1 · SISTEMA SOLAR</div></div></div>
+      <div class="brand"><div class="mark" aria-hidden="true"></div><div><div class="brand-title">GENESIS</div><div class="brand-sub">ALPHA 0.1.2 · SISTEMA SOLAR</div></div></div>
       <div class="status"><span>TEMPO SIMULADO</span><strong id="year">Ano 0</strong></div>
     </header>
     <nav id="bodies" class="interactive" aria-label="Selecionar corpo celeste"></nav>
     <div class="hint"><kbd>Arraste</kbd> para orbitar · <kbd>Roda</kbd> para zoom · <kbd>Clique</kbd> em um planeta para investigar · <kbd>Esc</kbd> para visão geral</div>
   </div>
   <div>
+    <aside id="observatory" class="panel" aria-label="Fenômenos naturais">
+      <button id="trackEvent" title="Observar o planeta">
+        <span class="eyebrow" id="eventPhase"></span>
+        <strong id="eventTitle"></strong><small id="eventTime"></small>
+      </button>
+      <button id="showJournal" aria-haspopup="dialog" aria-controls="journal">Histórico de impactos <span id="eventCount"></span></button>
+    </aside>
     <div class="bottom">
       <section class="panel" aria-label="Corpo selecionado">
         <div class="eyebrow" id="bodyType">Observação orbital</div>
         <h2 id="bodyName">Sistema Solar</h2>
         <p id="bodyInfo">Selecione um corpo para aproximar a câmera.</p>
+        <p id="conditions" hidden></p>
         <div id="life" class="life" hidden>
           <div class="eyebrow">EXPERIMENTO BIOLÓGICO</div>
           <p id="lifeText">Solte a faísca de vida nos oceanos da Terra.</p>
@@ -96,6 +144,13 @@ nav{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;align-items:cente
     </div>
   </div>
 </div>
+<dialog id="journal" aria-labelledby="journalTitle">
+  <header>
+    <div><div class="eyebrow">Simulação pausada</div><h2 id="journalTitle">Histórico de impactos</h2></div>
+    <button id="closeJournal" autofocus>Voltar</button>
+  </header>
+  <div id="entries"></div>
+</dialog>
 <dialog id="resetDialog" aria-labelledby="resetTitle" aria-describedby="resetWarning">
   <div class="eyebrow">Simulação pausada</div>
   <h2 id="resetTitle">Reiniciar a simulação?</h2>
@@ -127,8 +182,97 @@ nav{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;align-items:cente
   const unitsPerYear=1000000n, colonizationTime=5000000n*unitsPerYear;
   const resetDialog=$('resetDialog');
   const clockNow=()=>Math.round(performance.now()*1000);
+  const slotLength=2000000n*unitsPerYear;
+  const approachTime=1000000n*unitsPerYear;
+  const cycleLength=8n*slotLength;
+  const skySeed=358;
+  function impactAt(index){
+    const cycle=index/8n;
+    let seed=skySeed;
+    for(const c of cycle.toString())seed=Math.imul(seed^c.charCodeAt(0),16777619);
+    function roll(n){
+      seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;
+      return (seed>>>0)%n;
+    }
+    const order=planets.slice(1);
+    for(let i=order.length-1;i>0;i--){
+      const j=roll(i+1);
+      [order[i],order[j]]=[order[j],order[i]];
+    }
+    const offset=Number(index%8n);
+    const body=order[offset];
+    seed^=Math.imul(offset+1,0x9e3779b9);
+    const type=roll(10);
+    const kind=type<4?'Meteoro':type<6?'Chuva de meteoros':'Asteroide';
+    const energy=type<4?12+roll(16):type<6?30+roll(16):50+roll(36);
+    const at=index*slotLength+BigInt(1100+roll(351))*1000n*unitsPerYear;
+    const duration=BigInt(300000+energy*14000)*unitsPerYear;
+    const dormancy=energy>40?duration*BigInt(energy-40)/BigInt(energy):0n;
+    const x=(roll(101)-50)/100,y=(roll(79)-39)/100;
+    return {id:index+1n,body,kind,energy,at,duration,dormancy,end:at+duration,x,y,side:roll(2)?1:-1};
+  }
+  const journal=$('journal');
+  const giant=p=>p.type.startsWith('Gigante');
+  function environment(cycle=0n){
+    return {next:impactAt(cycle*8n),recent:[],worlds:Object.fromEntries(
+      planets.slice(1).map(p=>[p.id,{count:cycle,marks:[]}])
+    )};
+  }
+  function disturbance(event,time=state.time){
+    return !event||time>=event.end?0:event.energy*Number(event.end-time)/Number(event.duration);
+  }
+  function growthAfter(event,time){
+    const age=time-event.at;
+    const sleep=event.dormancy;
+    if(age<=sleep)return 0n;
+    if(age<event.duration)return (age-sleep)/2n;
+    return (event.duration-sleep)/2n+age-event.duration;
+  }
+  function growUntil(end){
+    if(state.seedTime!==null&&state.biomass<colonizationTime){
+      const lastHit=state.sky.worlds.earth.marks[0];
+      const growth=lastHit?growthAfter(lastHit,end)-growthAfter(lastHit,state.time):end-state.time;
+      state.biomass+=growth;
+      if(state.biomass>colonizationTime)state.biomass=colonizationTime;
+    }
+    state.time=end;
+  }
+  function strike(event){
+    const world=state.sky.worlds[event.body.id];
+    world.count++;
+    world.marks.unshift(event);
+    if(world.marks.length>3)world.marks.pop();
+    if(event.body===earth&&state.seedTime!==null){
+      const before=state.biomass;
+      state.biomass=before*BigInt(100-event.energy)/100n;
+      event.population=[before,state.biomass].map(value=>Number(100n*value/colonizationTime));
+    }
+    state.sky.recent.unshift(event);
+    if(state.sky.recent.length>12)state.sky.recent.pop();
+    state.sky.next=impactAt(event.id);
+  }
+  function simulateUntil(end){
+    const base=end/cycleLength-4n;
+    if(base>state.time/cycleLength){
+      state.sky=environment(base);
+      state.time=base*cycleLength;
+      if(state.seedTime!==null)state.biomass=colonizationTime;
+    }
+    while(state.sky.next.at<=end){
+      const hit=state.sky.next;
+      growUntil(hit.at);
+      strike(hit);
+    }
+    growUntil(end);
+    state.life=Number(state.biomass)/Number(colonizationTime);
+    const level=Math.floor(state.life*40);
+    if(level!==earthSpriteLevel){
+      sprites.set(earth.id,level?sprite(earth,level/40):pristineEarth);
+      earthSpriteLevel=level;
+    }
+  }
   function initialState(){
-    return {time:0n,rateIndex:1,lastRateIndex:1,seedTime:null,life:0,selected:null,zoom:1,targetZoom:1,yaw:.32,pitch:.65,target:{x:0,y:0,z:0}};
+    return {time:0n,rateIndex:1,lastRateIndex:1,seedTime:null,biomass:0n,life:0,sky:environment(),selected:null,zoom:1,targetZoom:1,yaw:.32,pitch:.65,target:{x:0,y:0,z:0}};
   }
   let state;
   let W=0,H=0,baseScale=1,stars=[],last=clockNow(),sprites=new Map(),earthSpriteLevel=0,pickables=[],drag=null,raf=0;
@@ -223,6 +367,7 @@ nav{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;align-items:cente
     $('bodyInfo').textContent=p?p.info:'Selecione um corpo para aproximar a câmera.';
     $('life').hidden=p!==earth;
     document.querySelectorAll('[data-body]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.body===state.selected)));
+    updateSky();
     updateLife();
   }
   function updateLife(){
@@ -231,7 +376,14 @@ nav{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;align-items:cente
     $('spark').hidden=!close||started;
     $('lifeProgress').hidden=!started;
     if(!started)$('lifeText').textContent=close?'A faísca pode iniciar vida microscópica nos oceanos.':'Aproxime-se mais para lançar a faísca de vida.';
-    else $('lifeText').textContent=state.life>=1?'Oceanos colonizados. Vida há '+format.format((state.time-state.seedTime)/unitsPerYear)+' anos.':'A vida microscópica se espalha enquanto o tempo avança.';
+    else {
+      const hit=state.sky.worlds.earth.marks[0];
+      const dormant=hit&&state.time<hit.at+hit.dormancy;
+      $('lifeText').textContent=dormant?'Plâncton em dormência. A poeira bloqueia a luz.':
+        disturbance(hit)>0?'Pouca luz. O plâncton cresce à metade da velocidade.':
+        state.life>=1?'Oceanos colonizados. Vida há '+format.format((state.time-state.seedTime)/unitsPerYear)+' anos.':
+        'A vida microscópica se espalha enquanto o tempo avança.';
+    }
     $('lifeState').textContent='Plâncton '+Math.floor(state.life*100)+'%';
     $('lifeState').dataset.life=String(state.life);
     $('lifeBar').style.width=(state.life*100)+'%';
@@ -245,6 +397,70 @@ nav{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;align-items:cente
     if(Number(i)!==state.rateIndex)advanceTime();
     state.rateIndex=clamp(Number(i)|0,0,rates.length-1);if(state.rateIndex)state.lastRateIndex=state.rateIndex;$('speed').value=String(state.rateIndex);
     const r=rates[state.rateIndex];$('rate').textContent=r===0?'Pausado':format.format(r)+(r===1?' ano/s':' anos/s');$('pause').textContent=r===0?'Continuar':'Pausar';$('pause').setAttribute('aria-label',r===0?'Continuar tempo':'Pausar tempo');
+  }
+  function yearsText(t){
+    const n=(t+unitsPerYear-1n)/unitsPerYear;
+    return format.format(n)+(n===1n?' ano':' anos');
+  }
+  function featuredEvent(){
+    const lastHit=state.sky.recent[0];
+    if(lastHit&&state.time-lastHit.at<600000n*unitsPerYear)return lastHit;
+    return state.sky.next;
+  }
+  function eventName(hit){return hit.kind+' · '+hit.body.name}
+  function updateSky(){
+    const event=featuredEvent(),remaining=event.at-state.time;
+    const past=remaining<=0n;
+    $('eventPhase').textContent=past?'Impacto registrado':remaining<=approachTime?'Em aproximação':'Próximo impacto';
+    $('eventTitle').textContent=eventName(event);
+    $('eventTime').textContent=past?'Intensidade '+event.energy+'/100 · Observar ›':'Em '+yearsText(remaining)+' ›';
+    $('eventCount').textContent=format.format(state.sky.next.id-1n);
+    const world=state.sky.worlds[state.selected];
+    const hit=world?.marks[0];
+    const panel=$('conditions');
+    panel.hidden=!hit;
+    const living=state.selected===earth.id&&state.seedTime!==null;
+    if(living)$('bodyInfo').textContent='Oceanos com vida microscópica.';
+    if(!hit){panel.textContent='';return}
+    const power=disturbance(hit);
+    const gas=giant(hit.body);
+    const count=format.format(world.count)+(world.count===1n?' impacto':' impactos');
+    const summary=gas?'Tempestade · Δ +'+Math.ceil(power/4)+' °C':
+      'Luz '+(100-Math.ceil(power))+'% · Δ −'+Math.ceil(power/5)+' °C';
+    panel.textContent=count+' · '+(power>0?summary:gas?'Atmosfera estável':'Poeira dissipada');
+    if(power>0)$('bodyInfo').textContent=(gas?'Vórtice em dissipação. ':'Poeira em suspensão. ')+'Recuperação em '+yearsText(hit.end-state.time)+'.';
+    else if(!living)$('bodyInfo').textContent=hit.body.info;
+  }
+  function closeJournal(){
+    journal.close();
+    last=clockNow();
+  }
+  function showJournal(){
+    drawFrame(Math.min(.1,advanceTime()));
+    const list=$('entries');
+    list.replaceChildren();
+    if(!state.sky.recent.length){
+      const empty=document.createElement('p');
+      empty.textContent='Nenhum impacto até agora. Acelere o tempo para acompanhar a próxima colisão.';
+      list.append(empty);
+    }
+    for(const hit of state.sky.recent){
+      const entry=document.createElement('button');
+      entry.className='entry';
+      const date=document.createElement('span'),name=document.createElement('strong'),effect=document.createElement('small');
+      date.textContent='Ano '+format.format(hit.at/unitsPerYear)+' · Intensidade '+hit.energy+'/100';
+      name.textContent=eventName(hit)+'  ›';
+      const damage=giant(hit.body)?'Tempestade e aquecimento de até '+Math.ceil(hit.energy/4)+' °C.':
+        (hit.kind==='Chuva de meteoros'?'Crateras':'Cratera')+' e redução de '+hit.energy+'% na luz.';
+      const life=hit.population?' Plâncton de '+hit.population[0]+'% para '+hit.population[1]+'%.':'';
+      const status=state.time>=hit.end?(giant(hit.body)?'Tempestade dissipada.':'Poeira dissipada.'):'Recuperação em '+yearsText(hit.end-state.time)+'.';
+      effect.textContent=damage+life+' '+status;
+      entry.append(date,name,effect);
+      entry.addEventListener('click',()=>{closeJournal();focus(hit.body)});
+      list.append(entry);
+    }
+    journal.showModal();
+    journal.scrollTop=0;
   }
   function drawBackground(){
     ctx.fillStyle='#080b17';ctx.fillRect(0,0,W,H);
@@ -264,6 +480,103 @@ nav{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;align-items:cente
       for(let i=0;i<=128;i++){const a=i/128*TAU,q=project({x:Math.cos(a)*p.orbit,y:0,z:Math.sin(a)*p.orbit});if(!i)ctx.moveTo(q.x,q.y);else ctx.lineTo(q.x,q.y)}ctx.stroke();
     }ctx.globalAlpha=1;
   }
+  function disk(x,y,rx,ry,color,opacity){
+    ctx.fillStyle=color;ctx.globalAlpha=opacity;
+    ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,TAU);ctx.fill();
+  }
+  function points(hit){
+    return hit.kind==='Chuva de meteoros'?[[hit.x,hit.y],[-hit.x*.6,hit.y+.19],[hit.x*.4,hit.y-.22]]:[[hit.x,hit.y]];
+  }
+  function drawAftermath({p,x,y,r}){
+    const world=state.sky.worlds[p.id];
+    const lastHit=world?.marks[0];
+    if(!lastHit)return;
+    const power=disturbance(lastHit)/100;
+    if(!giant(p)){
+      for(const mark of world.marks){
+        for(const [dx,dy] of points(mark)){
+          const cx=x+dx*r,cy=y+dy*r,rad=r*(.045+mark.energy*.00165);
+          for(let i=0;i<12;i++){
+            const a=i*2.4,d=rad*(1.1+.48*random2(i,dx,dy));
+            disk(cx+Math.cos(a)*d,cy+Math.sin(a)*d,rad*.18,rad*.12,'#63362a',.56);
+          }
+          disk(cx,cy,rad*1.16,rad,'#efc087',.78);
+          disk(cx-rad*.1,cy-rad*.08,rad,rad*.86,'#221924',.93);
+          disk(cx+rad*.15,cy+rad*.2,rad*.7,rad*.46,'#764933',.88);
+        }
+      }
+      if(power){
+        disk(x,y,r*.972,r*.972,'#432d21',power*.64);
+        for(let i=0;i<96;i++){
+          const a=i*2.4+power*4,d=.8*r*Math.sqrt(i/96);
+          const px=x+Math.cos(a)*d,py=y+Math.sin(a)*d;
+          const radius=r*(.05+.13*random2(i,5,8));
+          disk(px,py,radius,radius*.51,i%2?'#e8c18a':'#96542a',power*.44);
+        }
+      }
+    }else if(power){
+      const cx=x+lastHit.x*r,cy=y+lastHit.y*r;
+      for(let i=0;i<38;i++){
+        const t=i/38,a=power*32+t*14;
+        const size=r*(.08+.04*power)*(1-t*.55);
+        disk(cx+Math.cos(a)*t*r*.32,cy+Math.sin(a)*t*r*.18,size,size*.7,i%4?'#613844':'#ffe2bc',Math.min(1,power*3));
+      }
+    }
+    ctx.globalAlpha=1;
+  }
+  function drawImpacts(){
+    const hit=state.sky.recent[0],next=state.sky.next;
+    const showing=hit&&state.time-hit.at<550000n*unitsPerYear;
+    const event=showing?hit:next;
+    if(!showing&&event.at-state.time>approachTime)return;
+    const {x,y,r}=pickables.find(item=>item.p===event.body);
+    const progress=Number(state.time-event.at)/Number(approachTime);
+    const scale=Math.max(3,r*(.055+event.energy*.001));
+    let n=0;
+    for(const [dx,dy] of points(event)){
+      const cx=x+dx*r,cy=y+dy*r;
+      if(progress<0){
+        const distance=-progress*Math.max(130,r*3);
+        const vx=(1.23+n*.19)*event.side,vy=.68+n*.05;
+        const px=cx+distance*vx,py=cy-distance*vy;
+        const radius=scale*(n?.63:1);
+        for(let i=22;i>=1;i--){
+          const t=i/23,w=radius*(1-t)*1.15;
+          const shift=t*radius*8;
+          disk(px+vx*shift,py-vy*shift,w,w,t>.55?'#ed5632':t>.22?'#ff9c41':'#ffec9a',1-t);
+        }
+        disk(px,py,radius*1.25,radius*1.25,'#ffc253',.86);
+        if(event.kind==='Asteroide'){
+          disk(px,py,radius,radius,'#4b3032',1);
+          for(let i=0;i<14;i++){
+            const a=i*2.4,d=radius*Math.sqrt(i/14)*.83;
+            disk(px+Math.cos(a)*d,py+Math.sin(a)*d,radius*.35,radius*.29,
+              ['#8c5141','#663b36','#a26246','#3e2a30'][i%4],1);
+          }
+          disk(px-radius*.35,py-radius*.32,radius*.3,radius*.23,'#ffc77c',.83);
+        }else disk(px,py,radius,radius,'#fffadb',1);
+      }else{
+        const t=progress/.55,spread=Math.sqrt(t)*scale*6;
+        disk(cx,cy,spread*.96,spread*.96,'#ff6f21',.45*(1-t));
+        for(let j=0;j<30;j++){
+          const a=j*2.4,d=scale*(1-t)*(.6+random2(j,n,4)*1.4);
+          const size=scale*(1-t)*(.28+random2(j,n,7)*.6);
+          disk(cx+Math.cos(a)*d,cy+Math.sin(a)*d,size,size,j%2?'#ff7c21':'#ffca4d',1-t);
+        }
+        disk(cx,cy,scale*(1-t)*1.45,scale*(1-t)*1.45,'#fff5be',1-t);
+        ctx.strokeStyle='#ffb765';ctx.lineWidth=1.5;ctx.globalAlpha=1-t;
+        ctx.beginPath();ctx.arc(cx,cy,spread,0,TAU);ctx.stroke();
+        for(let i=0;i<22;i++){
+          const a=i*2.4,d=spread*(.75+random2(i,n,event.energy));
+          const size=Math.ceil((1-t)*scale*.45);
+          ctx.fillStyle=i%2?'#ff7139':'#ffe897';
+          ctx.fillRect(Math.round(cx+Math.cos(a)*d),Math.round(cy+Math.sin(a)*d),size,size);
+        }
+      }
+      n++;
+    }
+    ctx.globalAlpha=1;
+  }
   function drawPlanet(item){
     const {p,x,y,r}=item;
     if(x+r*2<-10||x-r*2>W+10||y+r*2<-10||y-r*2>H+10)return;
@@ -275,6 +588,7 @@ nav{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;align-items:cente
     }
     const size=Math.max(5,Math.round(r*2)),left=Math.round(x-size/2),top=Math.round(y-size/2);
     ctx.drawImage(sprites.get(p.id),left,top,size,size);
+    drawAftermath(item);
     if(p.id==='saturn'){
       ctx.strokeStyle='#e0c39c';ctx.lineWidth=Math.max(1,r*.13);ctx.beginPath();const start=state.pitch>=0?0:Math.PI;ctx.ellipse(x,y,r*1.63,r*1.63*Math.max(.13,Math.abs(Math.sin(state.pitch))),0,start,start+Math.PI);ctx.stroke();
     }
@@ -299,25 +613,27 @@ nav{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;align-items:cente
     drawBackground();drawOrbits();
     pickables=planets.map(p=>({...project(p.pos),r:displayedRadius(p),p})).sort((a,b)=>a.depth-b.depth);
     for(const item of pickables)drawPlanet(item);
+    drawImpacts();
     drawLabels();
   }
   function advanceTime(){
     const now=clockNow(), elapsed=Math.max(0,now-last);
     last=now;
-    if(resetDialog.open||document.hidden||!elapsed)return 0;
+    if(resetDialog.open||journal.open||document.hidden||!elapsed)return 0;
     const dt=elapsed/1000000;
     const rate=rates[state.rateIndex];
-    state.time+=BigInt(elapsed)*BigInt(rate);
     if(rate>0){
+      simulateUntil(state.time+BigInt(elapsed)*BigInt(rate));
       const visualSpeed=.16+.095*Math.log10(rate);
-      for(const p of planets.slice(1)){p.angle=(p.angle+dt*visualSpeed*Math.sqrt(79/p.orbit))%TAU;p.pos.x=Math.cos(p.angle)*p.orbit;p.pos.z=Math.sin(p.angle)*p.orbit;}
-    }
-    if(state.seedTime!==null&&state.life<1){
-      // Fictional visual progression: complete after 5 million simulated years.
-      const age=state.time-state.seedTime;
-      state.life=age>=colonizationTime?1:Number(age)/Number(colonizationTime);
-      const level=Math.floor(state.life*40);
-      if(level!==earthSpriteLevel){sprites.set(earth.id,sprite(earth,level/40));earthSpriteLevel=level;}
+      for(const p of planets.slice(1)){
+        const {x,z}=p.pos;
+        p.angle=(p.angle+dt*visualSpeed*Math.sqrt(79/p.orbit))%TAU;
+        p.pos.x=Math.cos(p.angle)*p.orbit;p.pos.z=Math.sin(p.angle)*p.orbit;
+        if(p.id===state.selected){
+          state.target.x+=p.pos.x-x;
+          state.target.z+=p.pos.z-z;
+        }
+      }
     }
     return dt;
   }
@@ -328,10 +644,11 @@ nav{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;align-items:cente
     state.target.x=lerp(state.target.x,target.x,smooth);state.target.y=lerp(state.target.y,target.y,smooth);state.target.z=lerp(state.target.z,target.z,smooth);
     render();
     $('year').textContent='Ano '+format.format(state.time/unitsPerYear);$('zoomLabel').textContent=state.zoom.toFixed(state.zoom<10?1:0)+'×';
+    updateSky();
     if(state.selected===earth.id)updateLife();
   }
   function loop(){
-    if(!resetDialog.open&&!document.hidden)drawFrame(Math.min(.1,advanceTime()));
+    if(!resetDialog.open&&!journal.open&&!document.hidden)drawFrame(Math.min(.1,advanceTime()));
     raf=requestAnimationFrame(loop);
   }
   function startSimulation(){
@@ -350,6 +667,10 @@ nav{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;align-items:cente
     resetDialog.close();
     last=clockNow();
   }
+  $('trackEvent').addEventListener('click',()=>focus(featuredEvent().body));
+  $('showJournal').addEventListener('click',showJournal);
+  $('closeJournal').addEventListener('click',closeJournal);
+  journal.addEventListener('cancel',event=>{event.preventDefault();closeJournal()});
   $('reset').addEventListener('click',()=>{
     drawFrame(Math.min(.1,advanceTime()));
     resetDialog.showModal();
@@ -372,7 +693,7 @@ nav{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;align-items:cente
   canvas.addEventListener('pointercancel',()=>{drag=null;canvas.classList.remove('dragging')});
   canvas.addEventListener('wheel',e=>{e.preventDefault();if(!state.selected&&e.deltaY<0){const hit=selectUnder(e.clientX*W/canvas.clientWidth,e.clientY*H/canvas.clientHeight);if(hit){state.selected=hit.id;updateSelection()}}zoomBy(Math.exp(-clamp(e.deltaY,-240,240)*.0022))},{passive:false});
   window.addEventListener('keydown',e=>{
-    if(resetDialog.open)return;
+    if(resetDialog.open||journal.open)return;
     if(e.key==='Escape'){overview();return}
     if(e.target instanceof HTMLInputElement||e.target instanceof HTMLButtonElement)return;
     if(e.key==='+'||e.key==='=')zoomBy(1.4);else if(e.key==='-')zoomBy(1/1.4);

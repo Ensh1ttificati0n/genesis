@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.1.2] — Fenômenos naturais
+- Meteoros, chuvas de meteoros e asteroides atingem todos os planetas em uma sequência reproduzível. O aviso acompanha o alvo e o histórico permite inspecionar os últimos 12 impactos.
+- Crateras, poeira e resfriamento nos rochosos. Vórtices e aquecimento temporário nos gigantes. A câmera acompanha o movimento orbital do planeta selecionado.
+- A perda de plâncton depende da intensidade do impacto. A luz disponível determina dormência e recuperação. O relógio continua durante a recuperação.
+- Testes de intervalos longos, efeitos dos impactos, pausa e reinício. A validação do aplicativo instalado inclui o primeiro impacto terrestre e a recuperação completa.
+
 ## [0.1.1] — Reinício e tempo contínuo
 - Reiniciar exige confirmação e restaura o ano zero, a velocidade de 1 ano/s, a câmera, as órbitas e a Terra sem vida. Cancelar ou Esc preserva o progresso.
 - O tempo avança por intervalos com precisão de milionésimos de ano. O relógio pausa com a confirmação aberta ou a janela oculta.
