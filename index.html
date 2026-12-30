@@ -1,11 +1,11 @@
 <!--
 # MEMÓRIA VIVA — GENESIS
 Versão: 0.1.2 (Alpha)
-Estado: Sol + 8 planetas em pixel art; câmera orbital e zoom; Terra habitável; faísca na água; tempo 0 a 1.000.000 anos/s; oceanos esverdeiam por plâncton. Escala orbital visual estilizada; evolução usa anos simulados. Reiniciar pede confirmação e repõe toda a simulação no ano zero a 1 ano/s. Cancelar ou Esc preserva o estado. Relógio contínuo em milionésimos de ano com BigInt, sem avanço com diálogo aberto ou janela oculta. Meteoros, chuvas de meteoros e asteroides por semente 358, histórico de 12 eventos, crateras, poeira e tempestades. Impactos terrestres reduzem o plâncton e afetam o crescimento até a recuperação. Sem superfície terrestre navegável, clima global dinâmico, Lua, civilizações, cidades, naves, galáxias extras ou salvamentos. Reset de visão geral só afeta câmera.
+Estado: Sol + 8 planetas em pixel art; câmera orbital e zoom; Terra habitável; faísca na água; tempo 0 a 1.000.000 anos/s; oceanos esverdeiam por plâncton. Escala orbital visual estilizada; evolução usa anos simulados. Reiniciar pede confirmação e repõe toda a simulação no ano zero a 1 ano/s. Cancelar ou Esc preserva o estado. Relógio contínuo em milionésimos de ano com BigInt, sem avanço com diálogo aberto ou janela oculta. Meteoros, chuvas de meteoros e asteroides por semente 358, histórico de 12 eventos, crateras, poeira e tempestades. Impactos terrestres reduzem o plâncton e afetam o crescimento até a recuperação. GEN-SURF-001 em revisão na branch develop/gen-surf-001, sem release. A Terra tem superfície navegável de 320×192 células com semente 17, minimapa, zoom e arrasto. Compartilha relógio, faísca, plâncton e impactos com a órbita. Sem biomas, clima global dinâmico, Lua, civilizações, cidades, naves, galáxias extras ou salvamentos. Reset de visão geral só afeta câmera.
 Arquitetura: index.html autocontido (HTML/CSS/Canvas/JS); Electron 45.8.3; package.json é fonte da versão e configuração; main.js controla janelas/update, preload.js expõe IPC restrito, launcher.html exibe novidades, novidades.txt descreve a versão; .github/workflows/release.yml publica Windows x64 por bump. Godot foi substituído. GPT.md espelha esta memória.
 Leitura obrigatória: antes de qualquer alteração, ler AGENTS.md, todo este comentário inicial e GPT.md (idênticos), docs/PLAN.md (planejamento completo), docs/CONTEXT.md (estado real) e item pertinente de docs/ROADMAP.md. Conferir HEAD/versão e preservar mecânicas. Registrar novas ideias antes de implementar; trabalhar estritamente no escopo autorizado. Não inventar funcionalidades/testes. Alteração apenas documental não muda a versão. Para uma nova versão, atualizar package.json, package-lock.json, memória, banner e novidades.txt; executar npm test; registrar bloqueios e resultados reais. Upload manual por padrão ou commit GitHub quando solicitado explicitamente.
-Direção corrigida (planejamento): duas escalas do mesmo mundo — Sistema Solar orbital e superfície terrestre pixel art 2D navegável, simulada e manipulável. Prioridade Terra viva, ecologia → biologia/genética → cognição → agentes → civilizações autônomas → tecnologia aberta (pré-história a futuro, prosperidade e colapso). Inspiração conceitual WorldBox; identidade e mecânicas originais. Universo procedural inspirado na escala de No Man's Sky é futuro, após validar Terra e Sistema Solar. Próxima proposta GEN-SURF-001/002: entrada/saída da superfície, terreno/água/biomas com seed e estado compartilhado; depois GEN-CLIM-001/002, gelo, água, clima, impactos e plâncton; Lua e fenômenos solares/geologia, ecossistema, sociedades, salvamentos e colonização em etapas. Ver docs/PLAN.md, ROADMAP.md e docs/PLANETA_VIVO.md; não implementar sem autorização.
-Validação: Testes locais de GEN-NAT-001/002 passaram com perda, dormência e recuperação do plâncton. Atualização privada oficial 0.1.1 → 0.1.2 aprovada no Windows, incluindo reinício e recuperação após impacto (Actions 52712272548). Consulte docs/CONTEXT.md para os resultados. O repositório está público. A configuração privada do launcher ainda exige credencial de leitura para consultar atualizações. Nunca embutir tokens.
+Direção corrigida (planejamento): duas escalas do mesmo mundo — Sistema Solar orbital e superfície terrestre pixel art 2D navegável, simulada e manipulável. Prioridade Terra viva, ecologia → biologia/genética → cognição → agentes → civilizações autônomas → tecnologia aberta (pré-história a futuro, prosperidade e colapso). Inspiração conceitual WorldBox; identidade e mecânicas originais. Universo procedural inspirado na escala de No Man's Sky é futuro, após validar Terra e Sistema Solar. GEN-SURF-002 permanece em planejamento. O responsável prefere geografia híbrida com continentes reconhecíveis e detalhes regionais procedurais. A 0.1.3 é candidata, sem autorização de publicação. Depois, GEN-CLIM-001/002, gelo, água, clima, impactos e plâncton; Lua e fenômenos solares/geologia, ecossistema, sociedades, salvamentos e colonização em etapas. Ver docs/PLAN.md, ROADMAP.md e docs/PLANETA_VIVO.md; não implementar sem autorização.
+Validação: npm test cobre GEN-SURF-001, semente, navegação, impactos e recuperação. Versão distribuída ainda sem superfície. Atualização privada oficial 0.1.1 → 0.1.2 aprovada no Windows, incluindo reinício e recuperação após impacto (Actions 52712272548). Consulte docs/CONTEXT.md para os resultados. O repositório está público. A configuração privada do launcher ainda exige credencial de leitura para consultar atualizações. Nunca embutir tokens.
 -->
 <!doctype html>
 <html lang="pt-BR">
@@ -89,6 +89,23 @@ nav{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;align-items:cente
   .life{margin-top:7px;padding-top:7px}
 }
 @media(max-width:650px){#observatory{top:165px;width:168px}#observatory .eyebrow{letter-spacing:0}#eventCount{display:none}}
+#surface{background:#153643;color:#b9f6ff;border-color:#4d8b9a;font-weight:600}
+#surface:hover{background:#205368}
+#hud[data-map="on"] .brand{background:var(--panel);padding:10px;border-radius:6px}
+#hud[data-map="on"] #bodies,#hud[data-map="on"] .hint,#hud[data-map="on"] #overview{display:none}
+#mapTools{position:absolute;left:50%;top:21px;transform:translateX(-50%);text-align:center;padding:9px 16px}
+#mapTools strong{font:700 14px Consolas,monospace;color:var(--blue);letter-spacing:.06em}
+#mapTools p{margin-top:4px;color:#ccdfeb}
+#mini{left:22px;top:90px;width:166px;height:102px;cursor:crosshair;border:3px solid #101d2b;border-radius:4px;box-shadow:0 3px 12px #0006}
+#hud[data-map="on"] #observatory{top:95px}
+@media(max-width:990px),(max-height:630px){
+  #mapTools{top:14px;padding:8px;max-width:38%}
+  #hud[data-map="on"] .brand-sub{font-size:10px}
+  #hud[data-map="on"] .mark{display:none}
+  #mapTools p{font-size:11px}
+  #mini{left:13px;top:84px;width:126px;height:78px}
+  #hud[data-map="on"] #observatory{top:84px}
+}
 </style>
 </head>
 <body>
@@ -99,6 +116,11 @@ nav{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;align-items:cente
       <div class="brand"><div class="mark" aria-hidden="true"></div><div><div class="brand-title">GENESIS</div><div class="brand-sub">ALPHA 0.1.2 · SISTEMA SOLAR</div></div></div>
       <div class="status"><span>TEMPO SIMULADO</span><strong id="year">Ano 0</strong></div>
     </header>
+    <div id="mapTools" class="panel" hidden>
+      <strong>TERRA · SUPERFÍCIE</strong>
+      <p>Arraste para mover · Roda para zoom · Esc para órbita</p>
+    </div>
+    <canvas id="mini" class="interactive" width="320" height="192" hidden aria-label="Mapa da Terra. Clique para deslocar a câmera."></canvas>
     <nav id="bodies" class="interactive" aria-label="Selecionar corpo celeste"></nav>
     <div class="hint"><kbd>Arraste</kbd> para orbitar · <kbd>Roda</kbd> para zoom · <kbd>Clique</kbd> em um planeta para investigar · <kbd>Esc</kbd> para visão geral</div>
   </div>
@@ -137,6 +159,7 @@ nav{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;align-items:cente
         <div class="time-labels"><span>Pausa</span><span>1</span><span>100</span><span>10 mil</span><span>100 mil</span><span>1 milhão</span></div>
       </section>
       <section class="panel controls" aria-label="Câmera">
+        <button id="surface" hidden>Ver superfície</button>
         <div class="pair"><button id="out" aria-label="Afastar câmera">−</button><button id="in" aria-label="Aproximar câmera">+</button></div>
         <div class="zoom-value" id="zoomLabel">1×</div>
         <button id="overview" class="secondary">Visão geral</button>
@@ -265,6 +288,8 @@ nav{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;align-items:cente
     }
     growUntil(end);
     state.life=Number(state.biomass)/Number(colonizationTime);
+  }
+  function updateEarthSprite(){
     const level=Math.floor(state.life*40);
     if(level!==earthSpriteLevel){
       sprites.set(earth.id,level?sprite(earth,level/40):pristineEarth);
@@ -287,6 +312,134 @@ nav{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;align-items:cente
   function fbm(x,y,s){return .58*noise(x,y,s)+.27*noise(x*2.17,y*2.17,s+8)+.15*noise(x*5.03,y*5.03,s+16)}
   function rgb(hex){return [parseInt(hex.slice(1,3),16),parseInt(hex.slice(3,5),16),parseInt(hex.slice(5,7),16)]}
   const mix=(a,b,t)=>a.map((v,i)=>lerp(v,b[i],clamp(t,0,1)));
+  const terrainSeed=17, mapWidth=320, mapHeight=192;
+  const surfaceCamera=()=>({active:false,x:mapWidth/2,y:mapHeight/2,zoom:1.5,targetZoom:1.5,dirty:true});
+  let view=surfaceCamera(), atlas=null;
+
+  function coastline(lon,lat,seed){
+    return fbm(lon*5.4+10,lat*8.4+4,seed)+.09*Math.sin(lon*10+lat*16);
+  }
+  function terrain(seed){
+    const cells=new Uint8Array(mapWidth*mapHeight);
+    for(let i=0;i<cells.length;i++){
+      const x=i%mapWidth,y=Math.floor(i/mapWidth);
+      const lon=(x+.5)/mapWidth-.5,lat=(y+.5)/mapHeight-.5;
+      const edge=coastline(lon,lat,seed)+.055*(noise(x*.24,y*.24,seed+4)-.5);
+      cells[i]=Number(edge>.54);
+    }
+    return cells;
+  }
+  function buildAtlas(cells){
+    const land=['#f4d99a','#d6b773','#87b76a','#73a859','#619650','#4f834a','#41734b','#a6c96a'].map(rgb);
+    const water=['#b2f2e5','#57d3cd','#33b5c7','#268eb7','#236fa2','#225a8e','#1c497e','#193f70'].map(rgb);
+    const bloom=['#c8f4d5','#78e6ac','#44c98e','#32ad7b','#258f6d','#227961','#1b6458','#195653'].map(rgb);
+    const base=document.createElement('canvas'),green=document.createElement('canvas');
+    base.width=green.width=mapWidth;base.height=green.height=mapHeight;
+    const a=base.getContext('2d'),b=green.getContext('2d');
+    const d=a.createImageData(mapWidth,mapHeight),g=b.createImageData(mapWidth,mapHeight);
+    const distance=new Float32Array(cells.length);
+    function step(i,j,cost){
+      return cells[i]===cells[j]?distance[j]+cost:0;
+    }
+    for(let i=0;i<cells.length;i++){
+      const x=i%mapWidth;
+      distance[i]=Math.min(x?step(i,i-1,1):20,
+        i>=mapWidth?step(i,i-mapWidth,1):20,
+        i>=mapWidth&&x?step(i,i-mapWidth-1,1.41):20,
+        i>=mapWidth&&x<mapWidth-1?step(i,i-mapWidth+1,1.41):20);
+    }
+    for(let i=cells.length-1;i>=0;i--){
+      const x=i%mapWidth,y=Math.floor(i/mapWidth),south=y<mapHeight-1;
+      distance[i]=Math.min(distance[i],x<mapWidth-1?step(i,i+1,1):20,
+        south?step(i,i+mapWidth,1):20,
+        south&&x?step(i,i+mapWidth-1,1.41):20,
+        south&&x<mapWidth-1?step(i,i+mapWidth+1,1.41):20);
+      const coast=Math.floor(distance[i]);
+      const patch=noise(x*.063,y*.075,terrainSeed+2);
+      const grain=random2(x,y,terrainSeed+3);
+      let band;
+      if(cells[i]){
+        band=coast===0?0:coast===1?1:2+Math.floor(patch*3.7+grain*.42);
+        if(coast===0&&south&&!cells[i+mapWidth])band=1;
+        if(coast>2&&grain<.035)band=7;
+      }else{
+        band=coast===0?0:coast===1?1:Math.min(7,2+Math.floor((coast-2)*.24+patch*1.8));
+        if(coast===0&&grain<.32)band=1;
+        if(coast>3&&random2(x>>1,y,12)<.025)band-=2;
+      }
+      const color=cells[i]?land[band]:water[band];
+      const tint=cells[i]?color:bloom[band];
+      for(let k=0;k<3;k++){
+        d.data[i*4+k]=color[k];
+        g.data[i*4+k]=tint[k];
+      }
+      d.data[i*4+3]=g.data[i*4+3]=255;
+    }
+    a.putImageData(d,0,0);b.putImageData(g,0,0);
+    return {cells,base,green};
+  }
+  function surfaceScale(){return Math.max(W/mapWidth,H/mapHeight)*view.zoom}
+  function moveMap(dx,dy){
+    const s=surfaceScale(),w=W/(2*s),h=H/(2*s);
+    view.dirty=true;
+    view.x=clamp(view.x-dx/s,w,mapWidth-w);
+    view.y=clamp(view.y-dy/s,h,mapHeight-h);
+  }
+  function updateMapZoom(dt){
+    if(view.zoom===view.targetZoom)return;
+    const before=surfaceScale();
+    view.zoom=lerp(view.zoom,view.targetZoom,1-Math.exp(-dt*22));
+    if(Math.abs(view.zoom-view.targetZoom)<.001)view.zoom=view.targetZoom;
+    const delta=1/before-1/surfaceScale();
+    view.x+=view.anchorX*delta;view.y+=view.anchorY*delta;
+    moveMap(0,0);
+  }
+  function drawSurfaceMarks(marks,g,x,y,s){
+    for(let m=marks.length-1;m>=0;m--){
+      const hit=marks[m];
+      for(const [dx,dy] of points(hit)){
+        const lon=Math.atan2(dx,Math.sqrt(1-dx*dx-dy*dy))/Math.PI,lat=Math.asin(dy)/Math.PI;
+        const cx=Math.floor((.5+lon)*mapWidth),cy=Math.floor((.5+lat)*mapHeight);
+        const land=atlas.cells[cy*mapWidth+cx];
+        g.fillStyle='#ffb553';g.fillRect(cx-3,cy-3,7,7);
+        const r=2+Math.round(hit.energy*.09);
+        for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){
+          const d=(i*i+j*j)/(r*r);
+          if(d>1)continue;
+          ctx.fillStyle=land?(d>.68?'#e3b576':d>.38?'#865038':'#482f30'):(d>.68?'#80e2dc':d>.38?'#2c8398':'#15456a');
+          ctx.fillRect(x+Math.floor((cx+i)*s),y+Math.floor((cy+j)*s),Math.ceil(s),Math.ceil(s));
+        }
+      }
+    }
+  }
+  function drawSurface(){
+    const marks=state.sky.worlds.earth.marks;
+    const dust=Math.ceil(disturbance(marks[0]));
+    const tint=Math.floor(state.life*100);
+    if(!view.dirty&&view.tint===tint&&view.dust===dust&&view.hit===marks[0])return;
+    if(!atlas)atlas=buildAtlas(terrain(terrainSeed));
+    moveMap(0,0);
+    view.dirty=false;view.tint=tint;view.dust=dust;view.hit=marks[0];
+    const s=surfaceScale(),x=Math.round(W/2-view.x*s),y=Math.round(H/2-view.y*s);
+    const w=Math.round(mapWidth*s),h=Math.round(mapHeight*s);
+    const g=$('mini').getContext('2d');
+    g.imageSmoothingEnabled=false;
+    g.drawImage(atlas.base,0,0,mapWidth,mapHeight);
+    ctx.drawImage(atlas.base,x,y,w,h);
+    if(tint){
+      ctx.globalAlpha=g.globalAlpha=tint/100;
+      ctx.drawImage(atlas.green,x,y,w,h);
+      g.drawImage(atlas.green,0,0,mapWidth,mapHeight);
+      ctx.globalAlpha=g.globalAlpha=1;
+    }
+    drawSurfaceMarks(marks,g,x,y,s);
+    if(dust){
+      ctx.fillStyle='#9b5430';ctx.globalAlpha=dust/220;
+      ctx.fillRect(0,0,W,H);ctx.globalAlpha=1;
+    }
+    g.lineWidth=4;g.strokeStyle='#ffffff';
+    g.strokeRect(2-x/s,2-y/s,W/s-4,H/s-4);
+  }
   function sprite(p,life=0) {
     const n=64,c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d'),d=g.createImageData(n,n),pal=p.palette.map(rgb);
     const seed=planets.indexOf(p)+11;
@@ -299,7 +452,7 @@ nav{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;align-items:cente
       if(p.id==='sun'){
         col=mix(pal[2],pal[0],clamp(.56+v*.55+grain*.13,0,1));
       }else if(p.id==='earth'){
-        const continent=fbm(lon*5.4+10,lat*8.4+4,17)+.09*Math.sin(lon*10+lat*16);
+        const continent=coastline(lon,lat,terrainSeed);
         const ice=Math.abs(ny)>.88&&v>.36;
         if(ice) col=mix([166,208,224],[239,246,230],grain*.65);
         else if(continent>.54) col=mix([72,121,83],[167,168,89],clamp(v*1.25+grain*.16,0,1));
@@ -331,7 +484,7 @@ nav{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;align-items:cente
   }
   function resize(){
     W=Math.max(280,Math.floor(window.innerWidth/2));H=Math.max(220,Math.floor(window.innerHeight/2));canvas.width=W;canvas.height=H;
-    ctx.imageSmoothingEnabled=false;baseScale=Math.min(W/1370,H/1410);makeStars();
+    view.dirty=true;ctx.imageSmoothingEnabled=false;baseScale=Math.min(W/1370,H/1410);makeStars();
   }
   function restoreOrbits(){
     planets.forEach((p,i)=>{
@@ -348,11 +501,30 @@ nav{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;align-items:cente
     return {x:W/2+u*k,y:H*.48+(y*cp-v*sp)*k,depth:y*sp+v*cp};
   }
   function displayedRadius(p){return Math.max(p.id==='sun'?4:2.5,p.r*baseScale*state.zoom)}
+  function setSurface(active){
+    if(view.active&&!active){
+      view.targetZoom=view.zoom;
+      $('bodyInfo').textContent=earth.info;
+    }
+    view.active=active;view.dirty=true;
+    drag=null;
+    canvas.classList.remove('dragging');
+    $('hud').dataset.map=active?'on':'off';
+    $('mini').hidden=$('mapTools').hidden=!active;
+    $('surface').textContent=active?'Voltar à órbita':'Ver superfície';
+    canvas.setAttribute('aria-label',active?'Superfície da Terra em pixel art':'Visualização interativa do Sistema Solar em pixel art');
+  }
   function focus(p){
+    if(view.active)setSurface(false);
     state.selected=p.id;state.targetZoom=clamp(58/(baseScale*p.r),5,64);updateSelection();
   }
-  function overview(){state.selected=null;state.targetZoom=1;updateSelection()}
-  function zoomBy(factor){
+  function overview(){setSurface(false);state.selected=null;state.targetZoom=1;updateSelection()}
+  function zoomBy(factor,x=W/2,y=H/2){
+    if(view.active){
+      view.anchorX=x-W/2;view.anchorY=y-H/2;
+      view.targetZoom=clamp(view.targetZoom*factor,1,6);
+      return;
+    }
     state.targetZoom=clamp(state.targetZoom*factor,.68,64);
     if(state.targetZoom<=1.02&&state.selected){state.selected=null;updateSelection();}
   }
@@ -370,8 +542,10 @@ nav{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;align-items:cente
     updateSky();
     updateLife();
   }
+  function nearEarth(){return state.selected===earth.id&&(view.active||displayedRadius(earth)>=21)}
   function updateLife(){
-    const close=state.selected===earth.id&&displayedRadius(earth)>=21;
+    const close=nearEarth();
+    $('surface').hidden=!close;
     const started=state.seedTime!==null;
     $('spark').hidden=!close||started;
     $('lifeProgress').hidden=!started;
@@ -389,7 +563,7 @@ nav{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;align-items:cente
     $('lifeBar').style.width=(state.life*100)+'%';
   }
   function spark(){
-    if(state.selected!==earth.id||displayedRadius(earth)<21||state.seedTime!==null)return;
+    if(!nearEarth()||state.seedTime!==null)return;
     advanceTime();
     state.seedTime=state.time;state.life=0;updateLife();
   }
@@ -421,6 +595,7 @@ nav{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;align-items:cente
     panel.hidden=!hit;
     const living=state.selected===earth.id&&state.seedTime!==null;
     if(living)$('bodyInfo').textContent='Oceanos com vida microscópica.';
+    else if(view.active)$('bodyInfo').textContent='Água líquida e continentes.';
     if(!hit){panel.textContent='';return}
     const power=disturbance(hit);
     const gas=giant(hit.body);
@@ -429,7 +604,7 @@ nav{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;align-items:cente
       'Luz '+(100-Math.ceil(power))+'% · Δ −'+Math.ceil(power/5)+' °C';
     panel.textContent=count+' · '+(power>0?summary:gas?'Atmosfera estável':'Poeira dissipada');
     if(power>0)$('bodyInfo').textContent=(gas?'Vórtice em dissipação. ':'Poeira em suspensão. ')+'Recuperação em '+yearsText(hit.end-state.time)+'.';
-    else if(!living)$('bodyInfo').textContent=hit.body.info;
+    else if(!living&&!view.active)$('bodyInfo').textContent=hit.body.info;
   }
   function closeJournal(){
     journal.close();
@@ -610,6 +785,8 @@ nav{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;align-items:cente
     }
   }
   function render(){
+    if(view.active){drawSurface();return}
+    updateEarthSprite();
     drawBackground();drawOrbits();
     pickables=planets.map(p=>({...project(p.pos),r:displayedRadius(p),p})).sort((a,b)=>a.depth-b.depth);
     for(const item of pickables)drawPlanet(item);
@@ -642,8 +819,11 @@ nav{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;align-items:cente
     const smooth=1-Math.exp(-dt*9);
     state.zoom=lerp(state.zoom,state.targetZoom,smooth);
     state.target.x=lerp(state.target.x,target.x,smooth);state.target.y=lerp(state.target.y,target.y,smooth);state.target.z=lerp(state.target.z,target.z,smooth);
+    if(view.active)updateMapZoom(dt);
     render();
-    $('year').textContent='Ano '+format.format(state.time/unitsPerYear);$('zoomLabel').textContent=state.zoom.toFixed(state.zoom<10?1:0)+'×';
+    $('year').textContent='Ano '+format.format(state.time/unitsPerYear);
+    const zoom=view.active?view.zoom:state.zoom;
+    $('zoomLabel').textContent=zoom.toFixed(zoom<10?1:0)+'×';
     updateSky();
     if(state.selected===earth.id)updateLife();
   }
@@ -653,11 +833,10 @@ nav{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;align-items:cente
   }
   function startSimulation(){
     state=initialState();
+    view=surfaceCamera();setSurface(false);
     restoreOrbits();
     sprites.set(earth.id,pristineEarth);
     earthSpriteLevel=0;
-    drag=null;
-    canvas.classList.remove('dragging');
     setRate(state.rateIndex);
     updateSelection();
     drawFrame(0);
@@ -686,15 +865,48 @@ nav{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;align-items:cente
     const b=document.createElement('button');b.dataset.body=p.id;b.setAttribute('aria-pressed','false');const dot=document.createElement('span');dot.className='dot';dot.style.backgroundColor=p.color;dot.style.color=p.color;b.append(dot,document.createTextNode(p.name));b.addEventListener('click',()=>focus(p));$('bodies').append(b);
   }
   $('speed').addEventListener('input',e=>setRate(e.target.value));$('pause').addEventListener('click',()=>setRate(state.rateIndex?0:state.lastRateIndex));$('spark').addEventListener('click',spark);
+  $('surface').addEventListener('click',()=>{
+    if(!nearEarth())return;
+    setSurface(!view.active);
+    updateLife();
+  });
+  $('mini').addEventListener('pointerdown',e=>{
+    if(!view.active||e.button!==0)return;
+    view.targetZoom=view.zoom;
+    view.x=e.offsetX*mapWidth/e.target.clientWidth;
+    view.y=e.offsetY*mapHeight/e.target.clientHeight;
+    moveMap(0,0);
+  });
   $('overview').addEventListener('click',overview);$('in').addEventListener('click',()=>zoomBy(1.45));$('out').addEventListener('click',()=>zoomBy(1/1.45));
   canvas.addEventListener('pointerdown',e=>{if(e.button!==0)return;drag={x:e.clientX,y:e.clientY,ox:e.clientX,oy:e.clientY,moved:false};canvas.setPointerCapture(e.pointerId);canvas.classList.add('dragging')});
-  canvas.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(e.clientX-drag.ox,e.clientY-drag.oy)>4)drag.moved=true;state.yaw=(state.yaw-dx*.006)%TAU;state.pitch=clamp(state.pitch+dy*.006,-Math.PI/2,Math.PI/2);drag.x=e.clientX;drag.y=e.clientY;});
-  canvas.addEventListener('pointerup',e=>{if(drag&&!drag.moved){const p=selectUnder(e.clientX*W/canvas.clientWidth,e.clientY*H/canvas.clientHeight);if(p)focus(p)}drag=null;canvas.classList.remove('dragging')});
+  canvas.addEventListener('pointermove',e=>{
+    if(!drag)return;
+    const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+    if(Math.hypot(e.clientX-drag.ox,e.clientY-drag.oy)>4)drag.moved=true;
+    if(view.active)moveMap(dx*W/canvas.clientWidth,dy*H/canvas.clientHeight);
+    else{
+      state.yaw=(state.yaw-dx*.006)%TAU;
+      state.pitch=clamp(state.pitch+dy*.006,-Math.PI/2,Math.PI/2);
+    }
+    drag.x=e.clientX;drag.y=e.clientY;
+  });
+  canvas.addEventListener('pointerup',e=>{if(!view.active&&drag&&!drag.moved){const p=selectUnder(e.clientX*W/canvas.clientWidth,e.clientY*H/canvas.clientHeight);if(p)focus(p)}drag=null;canvas.classList.remove('dragging')});
   canvas.addEventListener('pointercancel',()=>{drag=null;canvas.classList.remove('dragging')});
-  canvas.addEventListener('wheel',e=>{e.preventDefault();if(!state.selected&&e.deltaY<0){const hit=selectUnder(e.clientX*W/canvas.clientWidth,e.clientY*H/canvas.clientHeight);if(hit){state.selected=hit.id;updateSelection()}}zoomBy(Math.exp(-clamp(e.deltaY,-240,240)*.0022))},{passive:false});
+  canvas.addEventListener('wheel',e=>{e.preventDefault();if(!state.selected&&e.deltaY<0){const hit=selectUnder(e.clientX*W/canvas.clientWidth,e.clientY*H/canvas.clientHeight);if(hit){state.selected=hit.id;updateSelection()}}zoomBy(Math.exp(-clamp(e.deltaY,-240,240)*.0022),e.clientX*W/canvas.clientWidth,e.clientY*H/canvas.clientHeight)},{passive:false});
   window.addEventListener('keydown',e=>{
     if(resetDialog.open||journal.open)return;
-    if(e.key==='Escape'){overview();return}
+    if(e.key==='Escape'){if(view.active)setSurface(false);else overview();return}
+    if(view.active&&!(e.target instanceof HTMLInputElement)){
+      if(e.key==='ArrowLeft')moveMap(24,0);
+      else if(e.key==='ArrowRight')moveMap(-24,0);
+      else if(e.key==='ArrowUp')moveMap(0,24);
+      else if(e.key==='ArrowDown')moveMap(0,-24);
+      else if(e.key==='+'||e.key==='=')zoomBy(1.4);
+      else if(e.key==='-')zoomBy(1/1.4);
+      else if(e.code==='Space'&&!(e.target instanceof HTMLButtonElement))setRate(state.rateIndex?0:state.lastRateIndex);
+      else return;
+      e.preventDefault();return;
+    }
     if(e.target instanceof HTMLInputElement||e.target instanceof HTMLButtonElement)return;
     if(e.key==='+'||e.key==='=')zoomBy(1.4);else if(e.key==='-')zoomBy(1/1.4);
     else if(e.key==='ArrowLeft')state.yaw-=.16;else if(e.key==='ArrowRight')state.yaw+=.16;

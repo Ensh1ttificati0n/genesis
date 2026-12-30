@@ -21,12 +21,12 @@ class Canvas extends Element {
     createImageData(w,h){return {data:new Uint8ClampedArray(w*h*4),width:w,height:h}},
     putImageData(d){c.image=d},drawImage(img,x,y,w,h){c.draws.push({img,x,y,w,h})},
     fillRect(x,y,w,h){if(x===0&&y===0&&w===c.width&&h===c.height)c.draws=[];},
-    beginPath(){},arc(){},ellipse(){},fill(){},stroke(){},moveTo(){},lineTo(){},strokeText(){},fillText(){}
+    strokeRect(){},beginPath(){},arc(){},ellipse(){},fill(){},stroke(){},moveTo(){},lineTo(){},strokeText(){},fillText(){}
   }}
   getContext(){return this.ctx}
   setPointerCapture(){}
 }
-const ids={space:new Canvas('space'),bodies:new Element('bodies'),speed:new Input('speed')};
+const ids={hud:new Element('hud'),mini:new Canvas('mini'),mapTools:new Element('mapTools'),surface:new Button('surface'),space:new Canvas('space'),bodies:new Element('bodies'),speed:new Input('speed')};
 for(const id of ['pause','spark','out','in','overview','reset','cancelReset','confirmReset'])ids[id]=new Button(id);
 ids.resetDialog=Object.assign(new Element('resetDialog'),{open:false,showModal(){this.open=true},close(){this.open=false}});
 ids.journal=Object.assign(new Element('journal'),{open:false,showModal(){this.open=true},close(){this.open=false}});
@@ -40,7 +40,7 @@ const mock={
  window:win,HTMLInputElement:Input,HTMLButtonElement:Button,performance:{now:()=>now},
  requestAnimationFrame:fn=>{frame=fn;return 1},cancelAnimationFrame(){},console
 };
-vm.runInNewContext(source.replace('  resize();startSimulation();','  window.readWorld=()=>state;resize();startSimulation();'),mock);
+vm.runInNewContext(source.replace('  resize();startSimulation();','  window.readWorld=()=>state;window.map=()=>({view,atlas,terrain,terrainSeed});resize();startSimulation();'),mock);
 function positions(){return ids.space.draws.map(({x,y,w,h})=>[x,y,w,h]);}
 const initial=positions();
 function jump(ms){now+=ms;frame(now);}
@@ -195,3 +195,96 @@ assert.equal(ids.eventCount.textContent,'0');
 assert.equal(win.readWorld().sky.recent.length,0);
 for(const world of Object.values(win.readWorld().sky.worlds))assert.equal(world.marks.length,0);
 console.log('OK: oito alvos, três tipos, poeira, tempestades, dano, dormência, recuperação, histórico, replay e avanço de 207 milhões de anos.');
+
+function switchView(active){
+  assert.equal(ids.surface.hidden,false);
+  ids.surface.dispatch('click');
+  jump(0);
+  assert.equal(win.map().view.active,active);
+  assert.equal(ids.mini.hidden,!active);
+  assert.equal(ids.mapTools.hidden,!active);
+  assert.equal(win.readWorld().selected,'earth');
+}
+speed(0);
+select('mars');
+assert(ids.surface.hidden);
+select('earth');
+assert.equal(win.map().atlas,null);
+const world=win.readWorld();
+const orbit=[world.yaw,world.pitch,world.targetZoom];
+switchView(true);
+const {atlas,terrain,terrainSeed,view}=win.map();
+assert.equal(atlas.cells.length,320*192);
+assert.deepEqual(atlas.cells,terrain(terrainSeed));
+assert.notDeepEqual(atlas.cells,terrain(terrainSeed+1));
+const land=atlas.cells.indexOf(1),sea=atlas.cells.indexOf(0);
+assert(land>=0&&sea>=0);
+function pixel(img,i){return [...img.image.data.slice(i*4,i*4+3)]}
+assert.deepEqual(pixel(atlas.base,land),pixel(atlas.green,land));
+let deep=0;
+for(let i=0;i<atlas.cells.length;i++){
+  const blue=pixel(atlas.base,i),green=pixel(atlas.green,i);
+  if(atlas.cells[i])assert.deepEqual(blue,green);
+  else{
+    if(blue[2]>blue[1])deep++;
+    assert(green[1]>green[2]&&green[2]<blue[2]);
+  }
+}
+assert(deep>0);
+const prior=snapshot();
+ids.space.dispatch('wheel',{clientX:640,clientY:400,deltaY:-150});
+advance(500);
+assert(view.zoom>1.5);
+ids.space.dispatch('pointerdown',{button:0,clientX:500,clientY:400});
+ids.space.dispatch('pointermove',{clientX:410,clientY:300});
+ids.space.dispatch('pointerup',{clientX:410,clientY:300});
+assert(view.x>160&&view.y>96);
+const position=[view.x,view.y,view.zoom];
+for(let i=0;i<5;i++){switchView(false);switchView(true)}
+assert.deepEqual([view.x,view.y,view.zoom],position);
+assert.deepEqual([world.yaw,world.pitch,world.targetZoom],orbit);
+assert.equal(win.map().atlas,atlas);
+assert.equal(win.readWorld(),world);
+ids.mini.dispatch('pointerdown',{button:0,offsetX:0,offsetY:0});
+jump(0);
+assert(view.x>0&&view.x<160&&view.y>0&&view.y<96);
+for(let i=0;i<15;i++)ids.out.dispatch('click');
+advance(500);assert.equal(view.zoom,1);
+for(let i=0;i<15;i++)ids.in.dispatch('click');
+advance(500);assert.equal(view.zoom,6);
+jump(100000);assert.equal(snapshot(),prior);
+ids.spark.dispatch('click');
+speed(5);jump(5000);
+assert.equal(view.tint,100);
+assert.equal(year(),5000000n);
+switchView(false);
+assert.equal(ids.lifeState.textContent,'Plâncton 100%');
+switchView(true);jump(2342);
+assert.equal(snapshot(),hitState);
+assert.equal(view.tint,25);assert.equal(view.dust,75);
+assert.equal(view.hit,world.sky.worlds.earth.marks[0]);
+ids.showJournal.dispatch('click');jump(90000);
+ids.journal.dispatch('cancel');assert.equal(snapshot(),hitState);
+ids.reset.dispatch('click');jump(90000);ids.cancelReset.dispatch('click');
+assert(view.active);assert.equal(snapshot(),hitState);
+handlers.keydown({key:'Escape',target:ids.surface});
+assert(!view.active);assert.equal(world.selected,'earth');
+assert.equal(snapshot(),hitState);
+switchView(true);jump(4740);
+assert.equal(view.tint,100);assert.equal(view.dust,0);
+assert.equal(world.sky.worlds.earth.count,1n);
+ids.showJournal.dispatch('click');ids.entries.children.at(-1).dispatch('click');
+assert(!view.active);assert.equal(world.selected,'mars');
+seedEarth();switchView(true);jump(207000);
+assert.equal(snapshot(),gradual);
+reset();
+assert(!win.map().view.active);assert.equal(year(),0n);
+assert(ids.mini.hidden&&ids.surface.hidden);
+assert.deepEqual(positions(),initial);
+speed(0);select('earth');switchView(true);
+assert.equal(win.map().view.zoom,1.5);
+assert.equal(win.map().view.tint,0);
+assert.equal(win.map().view.hit,undefined);
+assert.equal(win.map().atlas,atlas);
+assert(!ids.spark.hidden);
+console.log('OK: superfície, semente, cores, câmera, minimapa, transições, relógio único, impactos, histórico, recuperação e reinício.');

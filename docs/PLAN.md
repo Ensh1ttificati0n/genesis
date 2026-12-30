@@ -66,7 +66,7 @@ O Sistema Solar deve apresentar acontecimentos autônomos e consequências obser
 
 ## 5. Ordem de expansão revisada (marcos propostos)
 1. **Concluído até Alpha 0.1.2:** Sistema Solar navegável, Sol + oito planetas, faísca, plânctons, relógio, reset e impactos naturais.
-2. **GEN-SURF-001/002, prioridade proposta:** superfície 2D de Terra com zoom/pan, água/terra/relevo/biomas básicos, seed e estado compartilhado com órbita. Voltar sem perder progresso. Primeiro protótipo limitado, expansão por regiões depois.
+2. **GEN-SURF-001 em revisão na branch `develop/gen-surf-001`.** Superfície da Terra com navegação, terra e água, semente e estado compartilhado. Para GEN-SURF-002, a preferência é uma geografia híbrida com continentes reconhecíveis e detalhes regionais procedurais. Regiões, relevo e biomas seguem no planejamento. Ver [decisões do protótipo](PLANETA_VIVO.md#protótipo-gen-surf-001).
 3. **GEN-CLIM-001/002:** clima, congelamento/degelo, água líquida e gelo, efeitos da insolação e impacto no ecossistema; ligar clima e dados de superfície. Geologia e vulcanismo em passos separados; Lua e fenômenos solares (GEN-PLANET-001, GEN-NAT-003) continuam previstos.
 4. **GEN-LIFE-001/002:** plâncton conectado à superfície; ecossistema com recursos, organismos, herança, metabolismo, reprodução, mutação, seleção, alimentação e morte. Não começar pela química detalhada nem por cidades.
 5. **GEN-COG-001, GEN-SOC-001:** cognição, humanos/seres inteligentes, indivíduos, famílias, tribos e assentamentos autônomos, cultura, economia, línguas, crenças, instituições, história e conflito abstrato.
@@ -75,7 +75,7 @@ O Sistema Solar deve apresentar acontecimentos autônomos e consequências obser
 8. Outros mundos do Sistema Solar, Lua, terraformação, exploração/colonização e vida/civilizações em outros corpos, reutilizando o motor terrestre.
 9. **GEN-COSMOS-001+ (adiado):** primeiro estrelas vizinhas e sistemas procedurais, depois regiões galácticas, Via Láctea, galáxias e universo; civilizações alienígenas, diplomacia, megaconstruções e arqueologia cósmica. Multiverso/linhas temporais alternativas continuam ideias posteriores, não compromisso.
 
-Nenhuma dessas tarefas novas está implementada. A sequência e versões futuras são candidatas; confirmar a próxima tarefa e critérios de aceite antes de escrever código.
+A sequência e as versões futuras são candidatas. Confirmar o próximo escopo antes de escrever código.
 
 ## 6. Escalabilidade e precisão a longo prazo
 - Arquitetura atual obrigatória: Electron + Canvas + HTML/CSS/JS embutidos em index.html; package.json controla versões; launcher isolado via preload de IPC. Não retornar a Godot sem decisão explícita.
@@ -92,4 +92,4 @@ Nenhuma dessas tarefas novas está implementada. A sequência e versões futuras
 - Antes de escrever, conferir branch/HEAD, versão e mudanças existentes. Selecionar escopo explícito, preservar mecânicas funcionando, evitar mudanças cosméticas/não solicitadas.
 - Toda alteração real de gameplay passa por testes. Uma alteração apenas documental não aumenta package.json nem inventa uma release. Para nova versão, sincronizar package.json, package-lock.json, memória do HTML, GPT.md, novidades.txt e banner do jogo; checar o diff.
 - Conservar documentação concisa; não duplicar tudo em todos os arquivos. Preservar decisões antigas em Git/ADRs. Registrar fatos, próximos passos, bloqueios e resultados reais, sem alucinar.
-- Fluxo manual continua válido; o responsável autorizou a sincronização desta entrega no GitHub. Não fazer novas escritas externas sem solicitação. Manter tokens fora de arquivos.
+- A autorização para consolidar GEN-SURF-001 cobre apenas o envio da branch `develop/gen-surf-001` para revisão. Merge, nova versão e release dependem de autorização separada. Manter tokens fora de arquivos.

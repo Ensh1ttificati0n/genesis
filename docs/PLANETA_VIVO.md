@@ -18,6 +18,19 @@
 
 Primeiro aceite: mesma seed e mesmos comandos geram o mesmo mapa; zoom/pan, entrada/saída, pausa, tempo, faísca e reinício conservam o comportamento da Alpha; sem população fictícia, sem cidades, naves ou outro sistema. Em etapas ambientais, mudanças na superfície e na órbita são coerentes e reproduzíveis.
 
+### Protótipo GEN-SURF-001
+
+Protótipo em revisão na branch `develop/gen-surf-001`, separado da versão publicada 0.1.2.
+
+- A grade plana cobre o hemisfério visível estilizado. O centro de cada célula amostra longitude e latitude normalizadas em unidades de π entre −0,5 e 0,5. A função de costa da órbita usa a semente 17. Um ruído mais fino detalha as margens no mapa. O gelo decorativo da esfera fica fora desse modelo. Sem escala em quilômetros nem reprodução dos continentes reais.
+- A grade de 320 × 192 cabe em 61.440 bytes de dados de terreno. No corpo `earth`, o índice é `y * 320 + x`, com origem no canto superior esquerdo, x para a direita e y para baixo. Em `Uint8Array`, 0 é água e 1 é terra. Os limites são fechados. O sombreamento das costas usa os oito vizinhos disponíveis. As cores de praia e profundidade são visuais.
+- A primeira entrada gera a grade e dois mapas de cores em memória. O mapa estático pode ser reutilizado no reinício com a mesma semente. A câmera local conserva o enquadramento ao sair e volta ao centro no reinício. O mapa redesenha quando a câmera, janela, porcentagem de plâncton, poeira ou última colisão mudam.
+- A mistura entre as paletas de água usa a cobertura global truncada em pontos percentuais, igual à indicação no painel. A terra conserva a cor. A poeira afeta toda a vista. As três marcas recentes vêm de `state.sky.worlds.earth.marks` e usam a projeção inversa das coordenadas do disco. Há uma marca visual distinta para água e solo. A apresentação não altera o terreno nem cria vida, eventos ou tempo locais.
+
+### Direção proposta para GEN-SURF-002
+
+O responsável prefere uma **geografia híbrida da Terra**, com continentes reconhecíveis e detalhes regionais gerados proceduralmente. A implementação ainda não começou. Permanecem em aberto a resolução, a topologia global, a transição para coordenadas regionais e o grau de fidelidade geográfica.
+
 ## 3. Vida emergente: de baixo para cima
 O estudo fornecido pelo responsável sugere uma cadeia causal a adaptar, não copiar integralmente:
 
@@ -86,4 +99,4 @@ Para o dia em que a expansão for autorizada:
 ## 8. Materiais de estudo e decisões abertas
 - Material efetivamente recebido: “Anatomia de WorldBox e Arquitetura de Vida Emergente: Dos Primeiros Humanos ao Futuro Tecnológico”, fornecido pelo responsável em Texto colado.txt. Este plano registra a síntese de ideias arquiteturais e de design para GENESIS, não confirma detalhes internos, versões, métricas ou alegações externas do dossiê.
 - A segunda referência (universo procedural inspirado em No Man's Sky) foi indicada pelo responsável, mas o segundo material de estudo não estava no anexo recebido. Acrescentar sua síntese quando fornecido, mantendo o universo no horizonte futuro.
-- Propostas abertas para aprovação: representação geográfica da Terra e resolução inicial; entrada/saída da superfície, escala dos tiles, parâmetros biológicos, intervalos ambientais, estratégia de LOD e critérios de desempenho. Nenhuma alteração de motor, gameplay, versão ou release é autorizada por este planejamento.
+- Permanecem em aberto a geografia definitiva e a resolução regional da Terra, escala dos tiles, parâmetros biológicos, intervalos ambientais, estratégia de LOD e critérios de desempenho. Nenhuma alteração de motor, gameplay, versão ou release é autorizada por este planejamento.

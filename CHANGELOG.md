@@ -1,5 +1,10 @@
 # Changelog
 
+## [Em revisão — sem release] — GEN-SURF-001
+- Terra com superfície pixelada original, zoom no cursor, arrasto, setas, minimapa e retorno à órbita. A câmera da superfície conserva a posição entre visitas.
+- Continentes e oceanos reproduzíveis. A água reflete a cobertura global de plâncton. O mapa mostra as marcas dos impactos e a poeira da mesma simulação.
+- Testes de semente, navegação, reinício, relógio, história dos impactos e recuperação nas duas visualizações.
+
 ## [Planejamento — 2026-12-30, sem release]
 - Direção corrigida: Terra com superfície 2D pixel art, estado compartilhado com a órbita e simulação de ecologia, agentes, sociedades e tecnologia aberta; universo procedural adiado até validar Terra e Sistema Solar.
 - Síntese do estudo recebido e roteiro de implementação/validação em docs/PLANETA_VIVO.md, PLAN.md e ROADMAP.md. Alpha 0.1.2, versão e gameplay permanecem inalterados.

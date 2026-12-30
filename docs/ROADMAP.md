@@ -22,9 +22,10 @@ Status: DONE = implementado/verificado no escopo indicado; TODO = planejado; BLO
 - [x] **GEN-NAT-002** — Meteoros, chuvas de meteoros e asteroides com crateras, poeira, tempestades e perda de plâncton.
   - Aceite: impacto altera estado, duração/recuperação definidas, órbitas preservadas e recuperação do plâncton verificada.
 
-## Próximo marco candidato — v0.1.3: Terra navegável (TODO)
-- [ ] **GEN-SURF-001** — Entrada/saída da superfície 2D da Terra a partir da órbita, mapa pixelado original e navegável com pan/zoom. Uma única simulação: estado da Terra, seleção, tempo, faísca, impactos e reinício preservados.
-- [ ] **GEN-SURF-002** — Terreno e regiões determinísticas com água/terra, relevo e biomas iniciais; dados separados da apresentação. Refletir plâncton e estado atual do planeta por regras documentadas. Começar com grade limitada; confirmar resolução, topologia e fidelidade geográfica com o responsável.
+## Marco candidato — v0.1.3, Terra navegável (em revisão, sem release)
+- [x] **GEN-SURF-001** — Entrada/saída da superfície 2D da Terra a partir da órbita, mapa pixelado original e navegável com pan/zoom. Uma única simulação: estado da Terra, seleção, tempo, faísca, impactos e reinício preservados.
+  - Protótipo em `develop/gen-surf-001` de 320 × 192 com minimapa e semente 17. Ver decisões em [PLANETA_VIVO.md](PLANETA_VIVO.md#protótipo-gen-surf-001) e testes em [CONTEXT.md](CONTEXT.md).
+- [ ] **GEN-SURF-002** — Terreno e regiões determinísticas com água/terra, relevo e biomas iniciais; dados separados da apresentação. Refletir plâncton e estado atual do planeta por regras documentadas. A preferência do responsável é a geografia híbrida, com continentes reconhecíveis e detalhes regionais procedurais. Proposta pendente de definição de resolução e topologia.
   - Aceite: mesma seed e entradas produzem mesma geografia, entrada/saída repetidas sem perder estado, relógio/pausa/reinício e regressões da 0.1.2 testados. Não adicionar animais avançados, aldeias, naves ou outros sistemas.
 
 ## Marco seguinte candidato — clima planetário (TODO; versão a confirmar)

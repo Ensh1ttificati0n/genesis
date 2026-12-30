@@ -6,7 +6,7 @@ Sandbox espacial instalável para desktop, com visual pixel art. O primeiro alvo
 
 ## 1. Testar no computador (Windows)
 
-Instale [Node.js 24 LTS](https://nodejs.org/) e use o clone da branch `main`. No PowerShell ou terminal aberto na pasta que contém o package.json:
+Para revisar a superfície, use a branch `develop/gen-surf-001`. Instale [Node.js 24 LTS](https://nodejs.org/) e execute os comandos abaixo na pasta que contém o package.json.
 
 ```powershell
 npm ci
@@ -19,6 +19,8 @@ O launcher abrirá uma janela desktop e lerá novidades.txt. Clique em **Jogar**
 Também pode abrir index.html diretamente no navegador para testar apenas o jogo, sem instalar Node.js.
 
 ## 2. Jogar
+
+**Protótipo em revisão na branch `develop/gen-surf-001`.** A release 0.1.2 ainda tem apenas a órbita. Para testar a superfície, abra `index.html` ou execute `npm start`. Selecione **Terra**, aguarde a aproximação e clique em **Ver superfície**. Arraste ou use as setas, clique no minimapa e use a roda ou **− / +** para ajustar o zoom. **Esc** ou **Voltar à órbita** retorna à Terra. Em uma janela de confirmação ou histórico, Esc fecha primeiro a janela.
 
 - Arraste no espaço para orbitar a câmera; a roda do mouse altera o zoom.
 - Clique em um planeta no mapa ou no seletor superior para investigá-lo. Esc ou **Visão geral** volta ao sistema inteiro.
@@ -39,6 +41,8 @@ Também pode abrir index.html diretamente no navegador para testar apenas o jogo
 Os intervalos e efeitos são estilizados para o jogo. Todos os planetas evoluem fora da câmera. Reiniciar repete a mesma sequência e limpa os contadores, as marcas e o histórico.
 
 ## 3. Gerar o instalador
+
+**Limitação do empacotamento simplificado.** No Windows x64, `npm run pack` gerou o executável sem `resources/app-update.yml`. O launcher exibiu apenas GENESIS e a verificação do repositório falhou. Para validar o launcher junto com o jogo, use o pacote completo gerado pelos comandos abaixo. O protótipo mantém o número 0.1.2 e deve ser testado separadamente da instalação oficial.
 
 No Windows, após npm ci:
 
@@ -130,4 +134,4 @@ Faça upload apenas dos arquivos alterados, incluindo package-lock.json quando a
 
 ## Planejamento e retomada do desenvolvimento
 
-Antes de continuar uma nova sessão, leia [AGENTS.md](AGENTS.md), o comentário de memória no topo de index.html e [GPT.md](GPT.md), depois [docs/PLAN.md](docs/PLAN.md) e [docs/CONTEXT.md](docs/CONTEXT.md). Consulte [docs/ROADMAP.md](docs/ROADMAP.md) para escolher a tarefa. O reinício completo chegou na Alpha 0.1.1. A Alpha 0.1.2 introduziu os impactos. A próxima proposta é tornar a Terra navegável em superfície 2D original, com ecossistema vivo e, gradualmente, civilizações autônomas; clima global, congelamento e degelo seguem no planejamento. A expansão procedural além do Sistema Solar fica para o futuro. Leia [docs/PLANETA_VIVO.md](docs/PLANETA_VIVO.md) para a direção criativa/técnica detalhada. A implementação não deve começar sem confirmação do escopo.
+Antes de continuar uma nova sessão, leia [AGENTS.md](AGENTS.md), o comentário de memória no topo de index.html e [GPT.md](GPT.md), depois [docs/PLAN.md](docs/PLAN.md) e [docs/CONTEXT.md](docs/CONTEXT.md). Consulte [docs/ROADMAP.md](docs/ROADMAP.md) para escolher a tarefa. O reinício completo chegou na Alpha 0.1.1. A Alpha 0.1.2 introduziu os impactos. GEN-SURF-001 está em revisão na branch de desenvolvimento. A próxima proposta é definir regiões, relevo e biomas em GEN-SURF-002. Clima global, congelamento e degelo seguem no planejamento. A expansão procedural além do Sistema Solar fica para o futuro. Leia [docs/PLANETA_VIVO.md](docs/PLANETA_VIVO.md) para a direção criativa/técnica detalhada. A implementação não deve começar sem confirmação do escopo.
