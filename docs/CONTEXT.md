@@ -1,0 +1,45 @@
+# Contexto ativo — GENESIS
+
+> Ponto de partida de cada sessão. Resume o estado real; detalhes ficam nos documentos específicos.
+
+## Objetivo permanente
+Criar um jogo original de exploração e simulação cósmica com intervenção divina e evolução civilizacional aberta, sem uma última tecnologia fixa. Começar por Sol, Terra e Lua, com profundidade local antes da expansão para Sistema Solar, estrelas próximas, galáxias e universo.
+
+## Estado atual
+- Versão: v0.0.0 (planejamento).
+- Implementado: documentação base, roadmap, registro de decisões e fluxo de contribuição.
+- Não implementado: motor de jogo, código de simulação, renderização, assets, testes do jogo, salvamento ou qualquer sistema jogável.
+- Plataforma candidata: desktop, Godot 4 + C#. A escolha é proposta, não decisão definitiva (ADR-0001).
+- Não há benchmark ou requisito de hardware confirmado.
+
+## Próxima tarefa
+**GEN-001 — Validar stack e ambiente de desenvolvimento.**
+Confirmar com o responsável a plataforma, ferramentas, sistema operacional alvo e escopo de v0.0.1. Investigar compatibilidade e preparar um projeto mínimo compilável com um teste automatizado. Se não houver ambiente adequado, documentar bloqueio e alternativas.
+
+Concluída quando: a stack estiver registrada em ADR, a configuração reproduzível estiver documentada e o teste/projeto mínimo tiver resultado verificável.
+
+## Restrições essenciais
+- Foco inicial: Sol, Terra e Lua; nenhuma expansão cósmica antes da base.
+- Simulação independente da renderização.
+- Seeds explícitas, tempo simulado controlado, estado versionado.
+- Evolução aberta por propriedades, dependências e efeitos; conteúdo procedural não é só texto.
+- Desenvolvimento incremental; uma tarefa verificável por vez.
+- Não imitar assets, interfaces ou código de outros jogos.
+
+## Em aberto
+- Escolha final do motor e linguagem.
+- Máquina-alvo, escala e orçamento de desempenho.
+- Direção artística; fidelidade física versus jogabilidade.
+- Política de licenciamento e publicação.
+- Repositório remoto: Ensh1ttificati0n/genesis (privado, branch main); acesso de leitura/escrita confirmado.
+
+## Referências
+- `docs/ROADMAP.md`: tarefas e marcos.
+- `docs/DESIGN.md`: visão e regras.
+- `docs/ARCHITECTURE.md`: contratos técnicos propostos.
+- `docs/adr/0001-stack-inicial.md`: decisão pendente.
+- `git log -5 --oneline`: histórico recente, se necessário.
+
+## Verificação mais recente
+- Links do README, limite de linhas do contexto e unicidade dos IDs do roadmap verificados.
+- Nenhum teste do jogo disponível.

@@ -1,0 +1,27 @@
+# Segredos e configuração local
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.secrets/
+# IDE/OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+# Godot/.NET (candidatos, não adotados ainda)
+.godot/
+.import/
+.mono/
+bin/
+obj/
+*.user
+# Saídas locais
+build/
+dist/
+coverage/
+TestResults/
+logs/
+saves/
+*.log
