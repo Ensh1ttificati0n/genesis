@@ -97,6 +97,12 @@ Faça upload apenas dos arquivos alterados, incluindo package-lock.json quando a
 
 **Migração do planejamento anterior:** esta Alpha Electron e a memória em index.html/GPT.md substituem a proposta arquitetural anterior de Godot. Os documentos antigos em docs/ podem permanecer como histórico, mas não regem esta versão. Use o novo AGENTS.md como ponto de entrada.
 
+## Verificação da Alpha 0.1.1
+
+- [Instalação limpa e publicação da v0.1.1](https://github.com/Ensh1ttificati0n/genesis/actions/runs/52705701741/job/163115599192) no Windows x64, com verificação de integridade dos três arquivos. O jogo abriu sem credenciais.
+- [Teste de atualização 0.1.0 → 0.1.1](https://github.com/Ensh1ttificati0n/genesis/actions/runs/52705701741/job/163117310516) aprovado. O runner Windows conferiu o SHA-256 da versão publicada 0.1.0 antes de instalá-la. O launcher detectou e baixou a 0.1.1 pelo feed privado, instalou e reiniciou. A versão atualizada abriu o jogo, cancelou por Esc e em pausa, voltou ao ano zero com confirmação e disponibilizou a faísca novamente.
+- SHA-256 do instalador publicado da v0.1.1 — `f1feb2a5f8c84e0073c63b5e65d53e1fe3ea102669d606a389f1344a60b785ca`.
+
 ## Histórico de verificação da Alpha 0.1.0
 
 - Dependências instaladas com Node 24 e Electron 45.8.3 confirmado.
@@ -104,7 +110,7 @@ Faça upload apenas dos arquivos alterados, incluindo package-lock.json quando a
 - Jogo exercitado em Chromium headless real: navegação, pausa, zoom, faísca e aceleração temporal sem erros JavaScript.
 - [Instalação Windows x64 e publicação](https://github.com/Ensh1ttificati0n/genesis/actions/runs/52701984576/job/163103628978) validadas no GitHub Actions. O NSIS instalou a v0.1.0 e o launcher abriu o jogo sem credenciais. A ação verificou os três arquivos publicados.
 - A tag original `v0.1.0` foi preservada. Para reproduzir o instalador corrigido, use [317f655](https://github.com/Ensh1ttificati0n/genesis/tree/317f655beeee411752bd8660aa650db34269818b). O código-fonte automático da tag é anterior à correção. A versão anterior está no [instalador 0.1.0](https://github.com/Ensh1ttificati0n/genesis/releases/download/v0.1.0/GENESIS-Setup-0.1.0-x64.exe).
-- [Teste no Windows](https://github.com/Ensh1ttificati0n/genesis/actions/runs/52703889688/job/163110830200) aprovado. O launcher da versão de teste não publicada `0.0.0` detectou e baixou a release privada `v0.1.0`, instalou, reiniciou, confirmou a versão atual e abriu o jogo. A primeira migração entre duas releases publicadas fica para a próxima versão estável.
+- [Teste no Windows](https://github.com/Ensh1ttificati0n/genesis/actions/runs/52703889688/job/163110830200) aprovado. O launcher da versão de teste não publicada `0.0.0` detectou e baixou a release privada `v0.1.0`, instalou, reiniciou, confirmou a versão atual e abriu o jogo.
 - SHA-256 do instalador publicado da v0.1.0 — `9feab2177a164ee3f3dcbfca47347fcff26b21d7fb4e93c32c9b88a3e04a30c9`.
 
 ## Planejamento e retomada do desenvolvimento

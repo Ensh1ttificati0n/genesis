@@ -8,7 +8,7 @@ Estado em 2026-12-30. Leia também o bloco inicial de index.html, GPT.md e PLAN.
 - Reiniciar exige confirmação e restaura todo o Sistema Solar no ano zero a 1 ano/s. Cancelar e Esc preservam a simulação. A idade da vida continua depois do plâncton a 100%.
 - Sem fenômenos naturais, clima dinâmico, Lua, outras galáxias, civilizações ou salvamentos. Visão geral reseta a câmera, não o estado.
 - Alpha 0.1.0 publicada e instalada em Windows x64 no GitHub Actions. O launcher empacotado lê app-update.yml e abre o jogo mesmo sem token. O instalador corrigido vem de 317f655. A tag original permanece em 9274dec. O PR #1 sobre Godot foi fechado sem merge.
-- [Teste no Windows](https://github.com/Ensh1ttificati0n/genesis/actions/runs/52703889688/job/163110830200) aprovado. O launcher da versão de teste não publicada `0.0.0` detectou e baixou a release privada `v0.1.0`, instalou, reiniciou, confirmou a versão atual e abriu o jogo. A primeira migração entre duas releases publicadas fica para a próxima versão estável.
+- [Teste de atualização 0.1.0 → 0.1.1](https://github.com/Ensh1ttificati0n/genesis/actions/runs/52705701741/job/163117310516) aprovado. O runner Windows conferiu o SHA-256 da versão publicada 0.1.0 antes de instalá-la. O launcher detectou e baixou a 0.1.1 pelo feed privado, instalou e reiniciou. A versão atualizada abriu o jogo, cancelou por Esc e em pausa, voltou ao ano zero com confirmação e disponibilizou a faísca novamente.
 - Repositório privado: Ensh1ttificati0n/genesis, main. Updater privado requer credencial de leitura no ambiente do cliente; não embutir segredos.
 
 ## Próximo desenvolvimento
@@ -16,7 +16,7 @@ GEN-TIME-001 e GEN-TIME-002 concluídos. Próxima proposta: GEN-NAT-001/002, eve
 - Teste local Node 24 com DOM/Canvas simulado: 1.100 intervalos de 8.400.000 segundos no máximo, depois 1 segundo a 1 ano/s. Resultado exato de 9.240.000.000.000.001 anos. Uma execução levou 1,70 s e variou o heap em +983.336 bytes. Essas medidas incluem o desenho simulado, dependem da coleta de lixo e não representam o FPS real.
 - Resolução do relógio de um milionésimo de ano, com intervalos ativos derivados de performance.now(). Não há avanço offline. A órbita visual é estilizada e usa ponto flutuante.
 - Preservar gameplay, não acrescentar galáxias, cidades, naves ou civilizações prematuramente.
-- GEN-ALPHA-004 aguarda o teste entre duas versões publicadas. Na próxima release estável, acompanhar o job update e confirmar a migração a partir da v0.1.0.
+- GEN-ALPHA-004 concluído. O teste de atualização exige o instalador da versão anterior publicada e verifica seu SHA-256. A execução 52705701741 validou os três jobs para a tag v0.1.1 em a74d9cb.
 
 ## Ordem de leitura para retomar
 1. AGENTS.md.
