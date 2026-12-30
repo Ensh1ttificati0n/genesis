@@ -66,7 +66,7 @@ O Sistema Solar deve apresentar acontecimentos autônomos e consequências obser
 
 ## 5. Ordem de expansão revisada (marcos propostos)
 1. **Concluído até Alpha 0.1.2:** Sistema Solar navegável, Sol + oito planetas, faísca, plânctons, relógio, reset e impactos naturais.
-2. **GEN-SURF-001 em revisão na branch `develop/gen-surf-001`.** Superfície da Terra com navegação, terra e água, semente e estado compartilhado. Para GEN-SURF-002, a preferência é uma geografia híbrida com continentes reconhecíveis e detalhes regionais procedurais. Regiões, relevo e biomas seguem no planejamento. Ver [decisões do protótipo](PLANETA_VIVO.md#protótipo-gen-surf-001).
+2. **Terra navegável em revisão.** GEN-SURF-001 introduziu a superfície. GEN-SURF-002 implementou localmente a [geografia híbrida global](PLANETA_VIVO.md#gen-surf-002--terra-global-em-revisão), com contornos reconhecíveis, detalhe procedural, elevação, ambientes iniciais e endereçamento espacial. A classificação ambiental é estática. A aprovação do protótipo e a numeração da versão permanecem pendentes.
 3. **GEN-CLIM-001/002:** clima, congelamento/degelo, água líquida e gelo, efeitos da insolação e impacto no ecossistema; ligar clima e dados de superfície. Geologia e vulcanismo em passos separados; Lua e fenômenos solares (GEN-PLANET-001, GEN-NAT-003) continuam previstos.
 4. **GEN-LIFE-001/002:** plâncton conectado à superfície; ecossistema com recursos, organismos, herança, metabolismo, reprodução, mutação, seleção, alimentação e morte. Não começar pela química detalhada nem por cidades.
 5. **GEN-COG-001, GEN-SOC-001:** cognição, humanos/seres inteligentes, indivíduos, famílias, tribos e assentamentos autônomos, cultura, economia, línguas, crenças, instituições, história e conflito abstrato.
@@ -92,4 +92,4 @@ A sequência e as versões futuras são candidatas. Confirmar o próximo escopo 
 - Antes de escrever, conferir branch/HEAD, versão e mudanças existentes. Selecionar escopo explícito, preservar mecânicas funcionando, evitar mudanças cosméticas/não solicitadas.
 - Toda alteração real de gameplay passa por testes. Uma alteração apenas documental não aumenta package.json nem inventa uma release. Para nova versão, sincronizar package.json, package-lock.json, memória do HTML, GPT.md, novidades.txt e banner do jogo; checar o diff.
 - Conservar documentação concisa; não duplicar tudo em todos os arquivos. Preservar decisões antigas em Git/ADRs. Registrar fatos, próximos passos, bloqueios e resultados reais, sem alucinar.
-- A autorização para consolidar GEN-SURF-001 cobre apenas o envio da branch `develop/gen-surf-001` para revisão. Merge, nova versão e release dependem de autorização separada. Manter tokens fora de arquivos.
+- GEN-SURF-002 permanece em revisão na branch local `develop/gen-surf-002`. Push, merge, nova versão e release dependem de autorização separada. Manter tokens fora de arquivos.

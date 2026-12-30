@@ -27,9 +27,42 @@ Protótipo em revisão na branch `develop/gen-surf-001`, separado da versão pub
 - A primeira entrada gera a grade e dois mapas de cores em memória. O mapa estático pode ser reutilizado no reinício com a mesma semente. A câmera local conserva o enquadramento ao sair e volta ao centro no reinício. O mapa redesenha quando a câmera, janela, porcentagem de plâncton, poeira ou última colisão mudam.
 - A mistura entre as paletas de água usa a cobertura global truncada em pontos percentuais, igual à indicação no painel. A terra conserva a cor. A poeira afeta toda a vista. As três marcas recentes vêm de `state.sky.worlds.earth.marks` e usam a projeção inversa das coordenadas do disco. Há uma marca visual distinta para água e solo. A apresentação não altera o terreno nem cria vida, eventos ou tempo locais.
 
-### Direção proposta para GEN-SURF-002
+### GEN-SURF-002 — Terra global em revisão
 
-O responsável prefere uma **geografia híbrida da Terra**, com continentes reconhecíveis e detalhes regionais gerados proceduralmente. A implementação ainda não começou. Permanecem em aberto a resolução, a topologia global, a transição para coordenadas regionais e o grau de fidelidade geográfica.
+O responsável aprovou a direção híbrida. A implementação na branch local `develop/gen-surf-002` substitui a grade experimental anterior. O desenho global é original, com contornos simplificados escritos diretamente em pares de longitude e latitude e linhas de referência para cordilheiras. Não usamos mapas, serviços ou dados externos.
+
+#### Geografia e geração
+
+- A configuração `geo` reúne parâmetros da geração v2, semente 17, dimensões 1024 × 512, região de 128, chunk de 32, zoom de 1× a 24× e meridiano central da esfera em 10° L. A grade aceita dimensões 2:1 com altura múltipla de 64 e da região. A resolução é parte da identidade da geração.
+- O preenchimento por linhas de varredura combina polígonos de terra e recorta mares interiores. O cálculo de distância aproximada à costa trata as colunas extremas como vizinhas. O gerador local usa a semente em quatro campos interpolados, com períodos de 64, 16, 4 e 2 células. A última amostra da malha de ruído em cada linha repete a primeira para manter a continuidade horizontal. As latitudes extremas não são vizinhas.
+- O campo de distância com ruído perturba costas, ilhas e baías. A profundidade cresce com a distância da costa, com variações regionais. Em terra, a altura combina a distância ao litoral, a variação regional e a proximidade às linhas das cordilheiras. O relevo altera o sombreamento conforme as células ao norte e oeste.
+- `planetMap` contém os dados estáticos de todas as 524.288 células. A grade é gerada uma vez na abertura e reutilizada no reinício. A geração independente da câmera evita reconstruir terreno ao navegar e permite que a esfera já use os mesmos dados no primeiro quadro.
+
+#### Convenções de dados
+
+`height` é um Int16Array com uma unidade relativa inteira por célula, limitada a −1000…1000. A unidade é estilizada, sem equivalência em metros. Zero é nível do mar e pertence à praia. Valores negativos representam água, com profundidade igual ao módulo. `cells` e `biome` são Uint8Array separados.
+
+| ID | Terreno | Elevação em u |
+|---:|---|---:|
+| 0 | Oceano profundo | −1000 a −236 |
+| 1 | Oceano raso | −235 a −46 |
+| 2 | Água costeira | −45 a −1 |
+| 3 | Praia | 0 a 11 |
+| 4 | Planície | 12 a 119 |
+| 5 | Colina | 120 a 244 |
+| 6 | Planalto | 245 a 419 |
+| 7 | Montanha | 420 a 1000 |
+
+Os ambientes potenciais são tropical (0), temperado (1), árido (2), frio (3), polar (4) e alpino (5). A regra usa latitude absoluta perturbada, elevação e ruído regional. Prioriza polos e grandes elevações. A aridez só é atribuída em terra. Tons claros nas regiões polares e cumeadas representam classificação estática. Não existe vegetação simulada, gelo dinâmico ou mudança do clima.
+
+#### Endereços e visualizações
+
+- Origem a noroeste. X cresce para leste e volta ao início após 180°. Y cresce para sul e fica entre as linhas 0 e 511. A projeção equiretangular amostra o centro da célula e exagera áreas nas altas latitudes. Não mede distâncias geodésicas.
+- O índice estável dentro de `earth`, versão e resolução é `y * largura + x`. `indexAt` normaliza a grade e `geoIndex` converte graus. `locate(i)` devolve coordenadas centrais, região e chunk com IDs em ordem de linha e coordenadas locais u,v. `block(id, geo.region)` ou `block(id, geo.chunk)` retorna origem, tamanho e `at(u,v)`, que valida e devolve o índice para consultar os três arrays.
+- 32 regiões de 128 × 128, cada uma com 4 × 4 chunks de 32 × 32, totalizando 512 chunks. Cada chunk abrange 4 KiB de dados úteis. A granularidade de 32 permite consultar uma área quatro vezes menor que um chunk de 64 sem criar objetos ou atualizar blocos por quadro. O armazenamento é global e os blocos são calculados sob demanda.
+- Para o disco orbital, X aponta para a direita e Y para baixo. Em coordenadas de raio unitário, z = √max(0, 1 − x² − y²). A longitude é 10° + atan2(x,z) e a latitude é −asin(y), com ângulos convertidos em graus. `diskIndex` amostra a mesma célula para o sprite e para as posições normalizadas das marcas de impacto, inclusive chuvas. A esfera tem orientação fixa. A retenção permanece em três impactos por planeta, sem deformação dos dados.
+- Na primeira entrada, `buildAtlas` produz duas texturas RGBA com o mesmo relevo. A cobertura global do plâncton interpola as cores da água, preservando profundidade e terra. O minimapa e a superfície desenham essas texturas em escalas diferentes. O retângulo da câmera se divide ao cruzar o antimeridiano. `screenIndex` usa o enquadramento arredondado do Canvas para inspecionar a célula sob o cursor.
+- A separação entre o desenho e a simulação preserva o relógio, a faísca, o histórico e as regras de poeira e recuperação. A próxima proposta é GEN-CLIM-001. Ecologia regional, deformação permanente e salvamentos dependem de marcos posteriores.
 
 ## 3. Vida emergente: de baixo para cima
 O estudo fornecido pelo responsável sugere uma cadeia causal a adaptar, não copiar integralmente:
@@ -99,4 +132,4 @@ Para o dia em que a expansão for autorizada:
 ## 8. Materiais de estudo e decisões abertas
 - Material efetivamente recebido: “Anatomia de WorldBox e Arquitetura de Vida Emergente: Dos Primeiros Humanos ao Futuro Tecnológico”, fornecido pelo responsável em Texto colado.txt. Este plano registra a síntese de ideias arquiteturais e de design para GENESIS, não confirma detalhes internos, versões, métricas ou alegações externas do dossiê.
 - A segunda referência (universo procedural inspirado em No Man's Sky) foi indicada pelo responsável, mas o segundo material de estudo não estava no anexo recebido. Acrescentar sua síntese quando fornecido, mantendo o universo no horizonte futuro.
-- Permanecem em aberto a geografia definitiva e a resolução regional da Terra, escala dos tiles, parâmetros biológicos, intervalos ambientais, estratégia de LOD e critérios de desempenho. Nenhuma alteração de motor, gameplay, versão ou release é autorizada por este planejamento.
+- Permanecem em aberto a aprovação visual da geografia, a escala física das células, parâmetros biológicos, intervalos ambientais, estratégia de LOD e critérios de desempenho. Nenhuma alteração de motor, gameplay, versão ou release é autorizada por este planejamento.

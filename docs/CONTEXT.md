@@ -18,6 +18,49 @@ Estado em 2026-12-30. Leia também o bloco inicial de index.html, GPT.md e PLAN.
 - [Instalação limpa e publicação da v0.1.2](https://github.com/Ensh1ttificati0n/genesis/actions/runs/52712272548/job/163137371421) aprovadas no Windows x64. O jogo abriu sem credenciais e o workflow confirmou o SHA-256 dos três arquivos publicados.
 - [Atualização 0.1.1 → 0.1.2](https://github.com/Ensh1ttificati0n/genesis/actions/runs/52712272548/job/163138760348) aprovada. Após conferir o SHA-256 e instalar a 0.1.1 oficial, o teste usou o launcher para baixar a 0.1.2 pelo feed privado e instalar a atualização. Após o reinício automático, confirmou a versão e verificou o reinício da simulação, o impacto terrestre, o histórico e a recuperação do plâncton de 25% para 100%.
 
+## GEN-SURF-002 — revisão local em `develop/gen-surf-002`
+
+A base verificada é `b43dc77978cd45ed007702fe6fd4900ec3776119` de `develop/gen-surf-001`. A direção híbrida foi aprovada. A implementação aguarda revisão visual e técnica. A versão distribuída continua 0.1.2. Não há autorização de push, merge, mudança de versão ou release.
+
+### O que mudou
+
+- A grade global 1024 × 512, semente 17 e versão de geração 2 substitui o antigo hemisfério. A órbita, o minimapa, a superfície e as marcas projetadas usam os mesmos dados. A semente 358 dos fenômenos, o relógio, a vida e as regras de impacto foram preservados.
+- A grade tem 32 regiões de 128 × 128 e 512 chunks de 32 × 32. O armazenamento de elevação, terreno e ambiente custa exatamente 2 MiB, contra 60 KiB na base. As duas texturas RGBA correspondem a mais 4 MiB brutos, contra 480 KiB. Esses valores excluem buffers temporários de geração, sprites, outras superfícies do Canvas e memória do navegador. A resolução foi mantida porque distingue as cordilheiras e as costas no zoom, com custo de armazenamento limitado e sem geração durante a navegação.
+- Selecione Terra e clique em **Ver superfície**. Passe o mouse sobre o mapa para consultar coordenadas, ambiente e altura ou profundidade. Teste o minimapa, ajuste o zoom de 1× a 24× e atravesse o Pacífico. Esc retorna à órbita. [Geografia e convenções](PLANETA_VIVO.md#gen-surf-002--terra-global-em-revisão).
+
+### Validação local
+
+- Windows x64, Node 24.14.1. `npm test` passou antes e depois. Os testes da grade anterior foram adaptados para dimensões globais, novos IDs, zoom e bordas. Todos os 524.288 endereços foram testados em latitude, longitude, região e chunk. Duas gerações com semente 17 produziram os mesmos três arrays. Alterar para 18 mudou a classificação água/terra de 12.093 células, mantendo as amostras dos sete continentes e oceanos.
+- Os testes cobrem latitude limitada, passagem pelo antimeridiano, zoom no cursor, redimensionamento, pausa, reset, cinco trocas de vista e equivalência de 207 milhões de anos. A queda de 100% para 25% no ano 7.342.000 e a recuperação no ano 12.082.000 permanecem reproduzíveis. A marca do asteroide fica no noroeste da África, próxima de 17,46° N e 7,07° O.
+- `node tests/geography-visual.cjs` passou em Chromium com capturas de 1440 × 900 e 744 × 501, sem erros JavaScript observados. Comparações de pixels comprovaram a reentrada na posição anterior e o mapa inicial após reinício. A pasta de saída padrão é `dist/surface`.
+- `npm run dist` com publicação desabilitada em diretório isolado e `npm run verify:dist` com o mesmo package.json e teste na pasta de saída passaram. O teste `tests/windows.cjs offline` no executável win-unpacked do pacote completo confirmou launcher, navegação, reset, impacto e recuperação. Instalação sobre a versão oficial e atualização entre releases ficaram fora desta revisão. A limitação de `npm run pack` descrita abaixo continua aberta.
+
+### Medições comparativas
+
+Brave com Chromium 159.0.8154.113 sem interface, AMD Ryzen 5 4600G, cerca de 16 GiB de RAM. Execute `node tests/geography-bench.cjs b43dc77` e depois `node tests/geography-bench.cjs`. Valores em ms. Abertura do script até o primeiro desenho, geração inicial e primeira entrada são amostras únicas por janela. Geração posterior e pintura são medianas de cinco amostras após aquecimento. Os demais tempos por chamada são medianas de cinco lotes de 100 chamadas após um lote de aquecimento. Simulação pausada para isolar o desenho. O teste de cor varia a cobertura de 0 a 99% em memória. O teste isolado do minimapa copia a textura base.
+
+| Operação | 001 · 1280×800 | 002 · 1280×800 | 001 · 1920×1080 | 002 · 1920×1080 |
+|---|---:|---:|---:|---:|
+| Inicialização do script | 116,2 | 376,8 | 59,5 | 168,3 |
+| Geração na abertura | adiada | 149,2 | adiada | 106,7 |
+| Primeira entrada | 55,3 | 37,5 | 55,7 | 35,0 |
+| Geração após aquecimento | 28,5 | 36,9 | 29,5 | 36,0 |
+| Pintura das texturas | 17,4 | 23,2 | 16,5 | 17,5 |
+| Órbita | 0,329 | 0,312 | 0,356 | 0,362 |
+| Mapa estático | 0,009 | 0,009 | 0,008 | 0,010 |
+| Arrasto | 0,070 | 0,110 | 0,095 | 0,200 |
+| Zoom | 0,067 | 0,094 | 0,094 | 0,159 |
+| Cor dos oceanos | 0,083 | 0,115 | 0,114 | 0,197 |
+| Cópia do minimapa | 0,023 | 0,022 | 0,023 | 0,020 |
+
+Também foram medidos 90 intervalos de requestAnimationFrame em movimento contínuo por caso. Mediana 5,6 ms nas quatro condições, percentil 95 de 5,6 ms em 1280 × 800 e 5,7 ms em 1920 × 1080 nas duas versões. São intervalos do navegador sem interface. Os lotes medem execução JS, comandos de desenho e leitura de um pixel por Canvas ao fim do lote. Não estimam FPS do Electron.
+
+A grade agora é necessária antes do primeiro desenho orbital. A geração inicial bloqueia o thread principal por uma fração de segundo. A medição por etapa motivou limitar a rasterização às linhas atravessadas por cada polígono e simplificar o cálculo dos vizinhos nas costas. Os três arrays da semente 17 permaneceram idênticos após essas otimizações. Movimentação e cor têm custo maior com o mapa ampliado. Os tempos variam entre execuções.
+
+### Limites da revisão
+
+A forma global é estilizada, com orientação orbital fixa e alongamento perto dos polos. Altitudes e profundidades são unidades relativas. Classificações estáticas não modelam clima, biologia regional ou gelo dinâmico. Crateras não deformam a elevação. O progresso ainda se limita à sessão.
+
 ## GEN-SURF-001 — revisão em `develop/gen-surf-001`
 
 - O commit-base 99784e09362e9ef516a74a01958d22bf8ec82bcc realinhou o planejamento. A 0.1.2 continua a última versão publicada. A consolidação foi autorizada apenas na branch de desenvolvimento para revisão, sem merge na main, mudança de versão ou release. O launcher e o fluxo de atualização não mudaram.
@@ -26,7 +69,7 @@ Estado em 2026-12-30. Leia também o bloco inicial de index.html, GPT.md e PLAN.
 - Chromium (Brave, Playwright) em 1280 × 800 e 744 × 501. A imagem do Canvas após reiniciar e reentrar ficou idêntica à inicial. Zoom, poeira, cratera e recuperação observados sem erros JavaScript no fluxo testado.
 - Teste indicativo em Chromium sem interface, 1280 × 800, velocidade de 1 ano/s, Terra selecionada, sem vida. Cinco lotes de 500 chamadas do loop com passo sintético de 16 ms após um aquecimento. Mediana na órbita de 137 ms antes e 140 ms depois, com variação ampla (70 a 359 ms na base, 77 a 271 ms depois). Primeira entrada com geração de mapa em 48 ms. Mediana de 4 ms por lote com o mapa parado em cache. Medidas de execução JS e envio de comandos de desenho, sem medir FPS, composição ou custo de arrasto.
 
-### Limitações do protótipo
+### Limitações da GEN-SURF-001 e do empacotamento
 
 - A grade plana de 320 × 192 cobre somente o hemisfério visível estilizado, com bordas fechadas. Há dois tipos de célula, água e terra. As cores de praia e profundidade são visuais. Não há relevo físico, biomas ou representação dos continentes reais.
 - A cobertura de plâncton é global. As marcas dos três últimos impactos terrestres aparecem no mapa sem deformar as células. A posição da câmera e o progresso só persistem durante a sessão.
@@ -35,7 +78,7 @@ Estado em 2026-12-30. Leia também o bloco inicial de index.html, GPT.md e PLAN.
 
 ## Próximo desenvolvimento
 
-Revisar GEN-SURF-001 na branch de desenvolvimento. A 0.1.3 é candidata. Para GEN-SURF-002, o responsável prefere geografia híbrida com continentes reconhecíveis e detalhes regionais procedurais. A tarefa está em planejamento e depende de autorização antes de começar. Depois GEN-CLIM-001/002. Continuar no Sistema Solar.
+Revisar GEN-SURF-002 localmente. A próxima proposta é GEN-CLIM-001, temperatura e disponibilidade de água líquida. Aguardar autorização para desenvolver esse marco e preservar o foco no Sistema Solar.
 
 ## Evidências e limites anteriores
 - Teste local Node 24 com DOM/Canvas simulado: 1.100 intervalos de 8.400.000 segundos no máximo, depois 1 segundo a 1 ano/s. Resultado exato de 9.240.000.000.000.001 anos. Uma execução levou 1,70 s e variou o heap em +983.336 bytes. Essas medidas incluem o desenho simulado, dependem da coleta de lixo e não representam o FPS real.

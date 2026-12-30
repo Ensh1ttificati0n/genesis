@@ -6,7 +6,7 @@ Sandbox espacial instalável para desktop, com visual pixel art. O primeiro alvo
 
 ## 1. Testar no computador (Windows)
 
-Para revisar a superfície, use a branch `develop/gen-surf-001`. Instale [Node.js 24 LTS](https://nodejs.org/) e execute os comandos abaixo na pasta que contém o package.json.
+Para revisar a superfície, use a branch `develop/gen-surf-002`. Instale [Node.js 24 LTS](https://nodejs.org/) e execute os comandos abaixo na pasta que contém o package.json.
 
 ```powershell
 npm ci
@@ -20,7 +20,9 @@ Também pode abrir index.html diretamente no navegador para testar apenas o jogo
 
 ## 2. Jogar
 
-**Protótipo em revisão na branch `develop/gen-surf-001`.** A release 0.1.2 ainda tem apenas a órbita. Para testar a superfície, abra `index.html` ou execute `npm start`. Selecione **Terra**, aguarde a aproximação e clique em **Ver superfície**. Arraste ou use as setas, clique no minimapa e use a roda ou **− / +** para ajustar o zoom. **Esc** ou **Voltar à órbita** retorna à Terra. Em uma janela de confirmação ou histórico, Esc fecha primeiro a janela.
+**Protótipo em revisão na branch `develop/gen-surf-002`.** A release 0.1.2 ainda tem apenas a órbita. Para testar a superfície, abra `index.html` ou execute `npm start`. Selecione **Terra**, aguarde a aproximação e clique em **Ver superfície**. Arraste ou use as setas, clique no minimapa e use a roda ou **− / +** para ajustar o zoom. **Esc** ou **Voltar à órbita** retorna à Terra. Em uma janela de confirmação ou histórico, Esc fecha primeiro a janela.
+
+O mapa começa em 1× com o mundo inteiro. O zoom chega a 24×. O minimapa centraliza a região escolhida e aproxima para pelo menos 2×. A longitude dá a volta no planeta e a latitude para nos polos. Passe o cursor sobre o mapa para ver coordenadas, terreno, ambiente e elevação ou profundidade em unidades relativas. Fora do mapa o painel indica o centro da câmera. A câmera conserva o enquadramento entre visitas na sessão.
 
 - Arraste no espaço para orbitar a câmera; a roda do mouse altera o zoom.
 - Clique em um planeta no mapa ou no seletor superior para investigá-lo. Esc ou **Visão geral** volta ao sistema inteiro.
@@ -39,6 +41,10 @@ Também pode abrir index.html diretamente no navegador para testar apenas o jogo
 4. Em planetas rochosos, procure as crateras que permanecem depois do resfriamento. Nos gigantes, observe o vórtice e a elevação temporária da temperatura. O painel indica a variação em relação ao estado normal de cada planeta.
 
 Os intervalos e efeitos são estilizados para o jogo. Todos os planetas evoluem fora da câmera. Reiniciar repete a mesma sequência e limpa os contadores, as marcas e o histórico.
+
+### Validar a superfície em desenvolvimento
+
+Depois de `npm test`, execute `node tests/geography-visual.cjs` para gerar capturas em `dist/surface`. Use `node tests/geography-bench.cjs` para medir a cópia atual e `node tests/geography-bench.cjs b43dc77` para comparar com a base. Esses testes usam Playwright e o executável do Brave no Windows. A variável `CHROMIUM_PATH` permite indicar outro Chromium local.
 
 ## 3. Gerar o instalador
 
@@ -134,4 +140,4 @@ Faça upload apenas dos arquivos alterados, incluindo package-lock.json quando a
 
 ## Planejamento e retomada do desenvolvimento
 
-Antes de continuar uma nova sessão, leia [AGENTS.md](AGENTS.md), o comentário de memória no topo de index.html e [GPT.md](GPT.md), depois [docs/PLAN.md](docs/PLAN.md) e [docs/CONTEXT.md](docs/CONTEXT.md). Consulte [docs/ROADMAP.md](docs/ROADMAP.md) para escolher a tarefa. O reinício completo chegou na Alpha 0.1.1. A Alpha 0.1.2 introduziu os impactos. GEN-SURF-001 está em revisão na branch de desenvolvimento. A próxima proposta é definir regiões, relevo e biomas em GEN-SURF-002. Clima global, congelamento e degelo seguem no planejamento. A expansão procedural além do Sistema Solar fica para o futuro. Leia [docs/PLANETA_VIVO.md](docs/PLANETA_VIVO.md) para a direção criativa/técnica detalhada. A implementação não deve começar sem confirmação do escopo.
+Antes de continuar uma nova sessão, leia [AGENTS.md](AGENTS.md), o comentário de memória no topo de index.html e [GPT.md](GPT.md), depois [docs/PLAN.md](docs/PLAN.md) e [docs/CONTEXT.md](docs/CONTEXT.md). Consulte [docs/ROADMAP.md](docs/ROADMAP.md) para escolher a tarefa. O reinício completo chegou na Alpha 0.1.1. A Alpha 0.1.2 introduziu os impactos. GEN-SURF-002 está em revisão local sobre GEN-SURF-001. A próxima proposta é GEN-CLIM-001. Clima global, congelamento e degelo seguem no planejamento. A expansão procedural além do Sistema Solar fica para o futuro. Leia [docs/PLANETA_VIVO.md](docs/PLANETA_VIVO.md) para a direção criativa/técnica detalhada. A implementação não deve começar sem confirmação do escopo.

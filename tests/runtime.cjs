@@ -30,7 +30,7 @@ const ids={hud:new Element('hud'),mini:new Canvas('mini'),mapTools:new Element('
 for(const id of ['pause','spark','out','in','overview','reset','cancelReset','confirmReset'])ids[id]=new Button(id);
 ids.resetDialog=Object.assign(new Element('resetDialog'),{open:false,showModal(){this.open=true},close(){this.open=false}});
 ids.journal=Object.assign(new Element('journal'),{open:false,showModal(){this.open=true},close(){this.open=false}});
-for(const id of ['entries','conditions','eventPhase','eventTitle','eventTime','eventCount'])ids[id]=new Element(id);
+for(const id of ['coords','ground','cellInfo','elevation','entries','conditions','eventPhase','eventTitle','eventTime','eventCount'])ids[id]=new Element(id);
 for(const id of ['trackEvent','showJournal','closeJournal'])ids[id]=new Button(id);
 for(const id of ['bodyType','bodyName','bodyInfo','life','lifeText','lifeProgress','lifeState','lifeBar','rate','year','zoomLabel'])ids[id]=new Element(id);
 const handlers={};let now=0,frame=null;
@@ -40,7 +40,7 @@ const mock={
  window:win,HTMLInputElement:Input,HTMLButtonElement:Button,performance:{now:()=>now},
  requestAnimationFrame:fn=>{frame=fn;return 1},cancelAnimationFrame(){},console
 };
-vm.runInNewContext(source.replace('  resize();startSimulation();','  window.readWorld=()=>state;window.map=()=>({view,atlas,terrain,terrainSeed});resize();startSimulation();'),mock);
+vm.runInNewContext(source.replace('  resize();startSimulation();','  window.readWorld=()=>state;window.map=()=>({view,atlas,terrain,terrainSeed,planetMap,geo,geoIndex,diskIndex,screenIndex,locate,block,indexAt,terrainType,environmentType,moveMap,field});resize();startSimulation();'),mock);
 function positions(){return ids.space.draws.map(({x,y,w,h})=>[x,y,w,h]);}
 const initial=positions();
 function jump(ms){now+=ms;frame(now);}
@@ -213,32 +213,95 @@ assert.equal(win.map().atlas,null);
 const world=win.readWorld();
 const orbit=[world.yaw,world.pitch,world.targetZoom];
 switchView(true);
-const {atlas,terrain,terrainSeed,view}=win.map();
-assert.equal(atlas.cells.length,320*192);
-assert.deepEqual(atlas.cells,terrain(terrainSeed));
-assert.notDeepEqual(atlas.cells,terrain(terrainSeed+1));
-const land=atlas.cells.indexOf(1),sea=atlas.cells.indexOf(0);
-assert(land>=0&&sea>=0);
-function pixel(img,i){return [...img.image.data.slice(i*4,i*4+3)]}
-assert.deepEqual(pixel(atlas.base,land),pixel(atlas.green,land));
-let deep=0;
-for(let i=0;i<atlas.cells.length;i++){
-  const blue=pixel(atlas.base,i),green=pixel(atlas.green,i);
-  if(atlas.cells[i])assert.deepEqual(blue,green);
-  else{
-    if(blue[2]>blue[1])deep++;
-    assert(green[1]>green[2]&&green[2]<blue[2]);
+const {atlas,terrain,terrainSeed,view,planetMap,geo,geoIndex,diskIndex,screenIndex,locate,block,indexAt,terrainType,moveMap,field}=win.map();
+const {width:w,height:h}=geo;
+assert.equal(terrainSeed,17);
+assert.equal(planetMap.cells.length,w*h);
+assert.equal(planetMap.height.byteLength+planetMap.cells.byteLength+planetMap.biome.byteLength,4*w*h);
+const visited=Array.from({length:w*h/(geo.region**2)},(_,i)=>block(i,geo.region));
+for(const region of visited.reverse())locate(region.at(0,0));
+const replay=terrain(terrainSeed);
+const other=terrain(terrainSeed+1);
+for(const key of ['cells','height','biome']){
+  assert.deepEqual(planetMap[key],replay[key]);
+  assert.notDeepEqual(planetMap[key],other[key]);
+}
+for(const planet of [planetMap,other]){
+  for(const [lon,lat] of [[-105,46],[-61,-12],[12,51],[22,2],[95,49],[135,-25],[0,-82]]){
+    assert(planet.height[geoIndex(lon,lat)]>=0,'Continente ausente em '+[lon,lat]);
+  }
+  for(const [lon,lat] of [[-148,0],[-31,-15],[80,-25],[0,88]])assert(planet.height[geoIndex(lon,lat)]<0);
+}
+assert.equal(geoIndex(-180,0),geoIndex(180,0));
+assert.equal(geoIndex(20,90),geoIndex(20,101));
+assert.equal(geoIndex(20,-90),geoIndex(20,-99));
+assert.equal(indexAt(-1,-1),w-1);
+assert.equal(indexAt(w,h),(h-1)*w);
+assert.equal(indexAt(3*w+1,10),10*w+1);
+assert.throws(()=>locate(-1));
+assert.throws(()=>locate(w*h));
+assert.throws(()=>block(-1,geo.chunk));
+assert.throws(()=>block(w*h/(geo.chunk**2),geo.chunk));
+assert.throws(()=>block(0,geo.chunk).at(geo.chunk,0));
+assert.throws(()=>block(0,geo.region).at(0,-1));
+const noiseGrid=field(16,17);
+for(let y=0;y<h;y++)assert(Math.abs(noiseGrid[y*w]-noiseGrid[y*w+w-1])<.03);
+const types=new Set(),zones=new Set();
+let deep=0,different=0;
+const blocks=new Map();
+for(const size of [geo.region,geo.chunk]){
+  blocks.set(size,Array.from({length:w*h/(size*size)},(_,id)=>block(id,size)));
+}
+const base=atlas.base.image.data,bloom=atlas.green.image.data;
+for(let i=0;i<w*h;i++){
+  const {x,y,lon,lat,region,chunk}=locate(i);
+  assert.equal(geoIndex(lon,lat),i);
+  assert.equal(indexAt(x,y),i);
+  assert.equal(blocks.get(geo.region)[region.id].at(region.u,region.v),i);
+  assert.equal(blocks.get(geo.chunk)[chunk.id].at(chunk.u,chunk.v),i);
+  const z=planetMap.height[i],type=planetMap.cells[i],zone=planetMap.biome[i];
+  types.add(type);zones.add(zone);
+  assert(z>=-1000&&z<=1000&&type<=7&&zone<=5);
+  assert.equal(type,terrainType(z));
+  assert.equal(z<0,type<3);
+  if(zone===5)assert(z>=465);
+  if(zone===2)assert(z>=0);
+  if(Math.abs(lat)>73)assert.equal(zone,4);
+  if((other.height[i]<0)!==(z<0))different++;
+  const k=4*i;
+  if(z>=0){
+    for(let j=0;j<4;j++)assert.equal(base[k+j],bloom[k+j]);
+  }else{
+    if(base[k+2]>base[k+1])deep++;
+    assert(bloom[k+1]>bloom[k+2]&&bloom[k+2]<base[k+2]);
   }
 }
-assert(deep>0);
+assert(deep>0&&different>0&&different<w*h*.05);
+assert.equal(terrainType(0),3);
+assert.equal(types.size,8);
+assert.equal(zones.size,6);
+assert.equal(diskIndex(0,0),geoIndex(geo.meridian,0));
+assert.equal(diskIndex(-.28,-.3),geoIndex(-7.07,17.4576));
+const map=ids.space;
+assert.equal(view.zoom,geo.minZoom);
+assert.equal(screenIndex(0,0),0);
+assert.equal(screenIndex(map.width-1,map.height-1),w*h-1);
+assert.equal(view.inspected,screenIndex(map.width/2,map.height/2));
+const mid=view.x;
+moveMap(map.width+1,1e4);
+assert(view.x<mid&&view.x>mid-3);
+assert.equal(view.y,h/2);
+moveMap(-map.width-1,0);
+assert.equal(view.x,mid);
+console.log('OK: mapa global, duas sementes, oito terrenos, seis ambientes, limites, endereço e projeção de',w*h,'células. Costa diferente em',different);
 const prior=snapshot();
-ids.space.dispatch('wheel',{clientX:640,clientY:400,deltaY:-150});
+ids.space.dispatch('wheel',{clientX:view.left+map.width/2,clientY:view.top+map.height/2,deltaY:-160});
 advance(500);
 assert(view.zoom>1.5);
 ids.space.dispatch('pointerdown',{button:0,clientX:500,clientY:400});
 ids.space.dispatch('pointermove',{clientX:410,clientY:300});
 ids.space.dispatch('pointerup',{clientX:410,clientY:300});
-assert(view.x>160&&view.y>96);
+assert(view.x>w/2&&view.y>h/2);
 const position=[view.x,view.y,view.zoom];
 for(let i=0;i<5;i++){switchView(false);switchView(true)}
 assert.deepEqual([view.x,view.y,view.zoom],position);
@@ -247,11 +310,23 @@ assert.equal(win.map().atlas,atlas);
 assert.equal(win.readWorld(),world);
 ids.mini.dispatch('pointerdown',{button:0,offsetX:0,offsetY:0});
 jump(0);
-assert(view.x>0&&view.x<160&&view.y>0&&view.y<96);
+assert.equal(view.x,0);assert.equal(view.y,h/(2*view.zoom));
+moveMap(4,10000);assert(view.x>w-5);assert.equal(view.y,h/(2*view.zoom));
+moveMap(-4,-10000);assert(view.x<1||view.x>w-1);assert.equal(view.y,h-h/(2*view.zoom));
+const marked=screenIndex(map.width*.3,map.height*.3);
+ids.space.dispatch('wheel',{clientX:view.left+map.width*.3,clientY:view.top+map.height*.3,deltaY:-150});
+advance(500);
+const anchored=screenIndex(map.width*.3,map.height*.3);
+assert(Math.abs(marked%w-anchored%w)<=1&&Math.abs(Math.floor(marked/w)-Math.floor(anchored/w))<=1);
+win.innerWidth=1920;win.innerHeight=1080;
+const address=screenIndex(map.width/2,map.height/2);
+handlers.resize();jump(0);
+assert.equal(screenIndex(map.width/2,map.height/2),address);
+win.innerWidth=1280;win.innerHeight=800;handlers.resize();jump(0);
 for(let i=0;i<15;i++)ids.out.dispatch('click');
 advance(500);assert.equal(view.zoom,1);
 for(let i=0;i<15;i++)ids.in.dispatch('click');
-advance(500);assert.equal(view.zoom,6);
+advance(500);assert.equal(view.zoom,geo.maxZoom);
 jump(100000);assert.equal(snapshot(),prior);
 ids.spark.dispatch('click');
 speed(5);jump(5000);
@@ -263,6 +338,9 @@ switchView(true);jump(2342);
 assert.equal(snapshot(),hitState);
 assert.equal(view.tint,25);assert.equal(view.dust,75);
 assert.equal(view.hit,world.sky.worlds.earth.marks[0]);
+const impactCell=diskIndex(view.hit.x,view.hit.y);
+assert(planetMap.height[impactCell]>=0);
+assert.equal(impactCell,geoIndex(-7.07,17.4576));
 ids.showJournal.dispatch('click');jump(90000);
 ids.journal.dispatch('cancel');assert.equal(snapshot(),hitState);
 ids.reset.dispatch('click');jump(90000);ids.cancelReset.dispatch('click');
@@ -282,7 +360,10 @@ assert(!win.map().view.active);assert.equal(year(),0n);
 assert(ids.mini.hidden&&ids.surface.hidden);
 assert.deepEqual(positions(),initial);
 speed(0);select('earth');switchView(true);
-assert.equal(win.map().view.zoom,1.5);
+assert.equal(win.map().view.zoom,geo.minZoom);
+assert.equal(win.map().view.x,w/2);assert.equal(win.map().view.y,h/2);
+assert.equal(win.map().planetMap,planetMap);
+assert.deepEqual(planetMap,replay);
 assert.equal(win.map().view.tint,0);
 assert.equal(win.map().view.hit,undefined);
 assert.equal(win.map().atlas,atlas);
