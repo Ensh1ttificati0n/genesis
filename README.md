@@ -62,13 +62,13 @@ O workflow [release.yml](.github/workflows/release.yml) publica quando a versão
 
 Apenas o job de publicação solicita `contents: write`. A etapa de envio usa o token temporário do GitHub Actions. As notas da release indicam o commit exato do instalador.
 
-### Repositório privado e atualizações
+### Atualizações pelo launcher
 
-A configuração desta entrega usa `private: true` em build.publish[0], porque o repositório GENESIS foi criado como privado. O login do GitHub CLI é independente do launcher. O launcher precisa de acesso de leitura às releases (um token individual de escopo mínimo, fornecido no ambiente do processo como `GH_TOKEN` ou `GITHUB_TOKEN`). Sem token, ele permite **Jogar** normalmente e explica que a verificação privada está indisponível. Não há token embutido, gravado no projeto ou enviado por IPC.
+O repositório está público e o instalador pode ser baixado sem login. Os launchers das versões 0.1.1 e 0.1.2 ainda usam `private: true` em `build.publish[0]`. O login do GitHub CLI é independente do launcher. O launcher precisa de acesso de leitura às releases (um token individual de escopo mínimo, fornecido no ambiente do processo como `GH_TOKEN` ou `GITHUB_TOKEN`). Sem token, ele permite **Jogar** normalmente e explica que a verificação privada está indisponível. Não há token embutido, gravado no projeto ou enviado por IPC.
 
 Para uso pessoal, obtenha um token de leitura de Contents restrito ao seu repositório (por exemplo, fine-grained PAT apropriado) e disponibilize-o **somente no ambiente** da sessão que inicia o aplicativo instalado. Use o gerenciador de credenciais/política de segurança do seu PC. Não coloque tokens em package.json, no código, em commits ou no instalador.
 
-Se decidir tornar o próprio repositório público, altere `build.publish[0].private` para `false`, atualize a versão e publique outra release. O updater aí poderá consultar releases sem token. Não torne arquivos privados públicos inadvertidamente. Para manter código privado e distribuir a terceiros, prefira um feed público separado e configure a publicação para ele em uma futura atualização: não distribua um token pessoal.
+Para oferecer atualizações sem credenciais, uma próxima versão precisa usar o feed público e testar o fluxo sem token. A mudança de visibilidade no GitHub não altera os launchers já instalados.
 
 ### Fluxo de atualização
 - O launcher identifica a versão disponível, mostra as notas remotas quando fornecidas pelos metadados da release (senão, novidades instaladas), mas **não baixa automaticamente**.
@@ -105,6 +105,12 @@ Faça upload apenas dos arquivos alterados, incluindo package-lock.json quando a
 - Referências: [Electron Security](https://www.electronjs.org/docs/latest/tutorial/security/), [electron-builder Auto Update](https://www.electron.build/docs/features/auto-update/).
 
 **Migração do planejamento anterior:** esta Alpha Electron e a memória em index.html/GPT.md substituem a proposta arquitetural anterior de Godot. Os documentos antigos em docs/ podem permanecer como histórico, mas não regem esta versão. Use o novo AGENTS.md como ponto de entrada.
+
+## Verificação da Alpha 0.1.2
+
+- [Instalação limpa e publicação da v0.1.2](https://github.com/Ensh1ttificati0n/genesis/actions/runs/52712272548/job/163137371421) aprovadas no Windows x64. O jogo abriu sem credenciais e o workflow confirmou o SHA-256 dos três arquivos publicados.
+- [Atualização 0.1.1 → 0.1.2](https://github.com/Ensh1ttificati0n/genesis/actions/runs/52712272548/job/163138760348) aprovada. Após conferir o SHA-256 e instalar a 0.1.1 oficial, o teste usou o launcher para baixar a 0.1.2 pelo feed privado e instalar a atualização. Após o reinício automático, confirmou a versão e verificou o reinício da simulação, o impacto terrestre, o histórico e a recuperação do plâncton de 25% para 100%.
+- SHA-256 do [instalador publicado da v0.1.2](https://github.com/Ensh1ttificati0n/genesis/releases/tag/v0.1.2) — `4991da2120aedefea7db607ee73c0464fa81314fd2410319c8e1eeac561295f8`.
 
 ## Verificação da Alpha 0.1.1
 

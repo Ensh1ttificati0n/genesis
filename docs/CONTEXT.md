@@ -10,12 +10,13 @@ Estado em 2026-12-30. Leia também o bloco inicial de index.html, GPT.md e PLAN.
 - Sem clima global dinâmico, Lua, outras galáxias, civilizações ou salvamentos. Visão geral reseta a câmera, não o estado.
 - Alpha 0.1.0 publicada e instalada em Windows x64 no GitHub Actions. O launcher empacotado lê app-update.yml e abre o jogo mesmo sem token. O instalador corrigido vem de 317f655. A tag original permanece em 9274dec. O PR #1 sobre Godot foi fechado sem merge.
 - [Teste de atualização 0.1.0 → 0.1.1](https://github.com/Ensh1ttificati0n/genesis/actions/runs/52705701741/job/163117310516) aprovado. O runner Windows conferiu o SHA-256 da versão publicada 0.1.0 antes de instalá-la. O launcher detectou e baixou a 0.1.1 pelo feed privado, instalou e reiniciou. A versão atualizada abriu o jogo, cancelou por Esc e em pausa, voltou ao ano zero com confirmação e disponibilizou a faísca novamente.
-- Repositório privado: Ensh1ttificati0n/genesis, main. Updater privado requer credencial de leitura no ambiente do cliente; não embutir segredos.
+- O repositório Ensh1ttificati0n/genesis está público. A configuração privada das versões 0.1.1 e 0.1.2 exige credencial de leitura para consultar atualizações. O download manual e o jogo funcionam sem credenciais.
 
 ## Verificação da Alpha 0.1.2
 - A semente 358 reproduz o asteroide terrestre no ano 7.342.000. Com vida iniciada no ano zero, o plâncton cai de 100% para 25%. O crescimento volta à meia velocidade no ano 7.972.000. A poeira se dissipa no ano 8.692.000 e a cobertura chega a 100% novamente no ano 12.082.000.
 - Testes locais compararam o estado da vida, todos os impactos retidos e o histórico após 207 milhões de anos em um salto e em 207 etapas. Resultados idênticos. Pausa, histórico, cancelamento, observação de outros corpos e reinício verificados.
-- A validação entre os instaladores oficiais 0.1.1 e 0.1.2 depende da execução do workflow de publicação.
+- [Instalação limpa e publicação da v0.1.2](https://github.com/Ensh1ttificati0n/genesis/actions/runs/52712272548/job/163137371421) aprovadas no Windows x64. O jogo abriu sem credenciais e o workflow confirmou o SHA-256 dos três arquivos publicados.
+- [Atualização 0.1.1 → 0.1.2](https://github.com/Ensh1ttificati0n/genesis/actions/runs/52712272548/job/163138760348) aprovada. Após conferir o SHA-256 e instalar a 0.1.1 oficial, o teste usou o launcher para baixar a 0.1.2 pelo feed privado e instalar a atualização. Após o reinício automático, confirmou a versão e verificou o reinício da simulação, o impacto terrestre, o histórico e a recuperação do plâncton de 25% para 100%.
 
 ## Próximo desenvolvimento
 GEN-NAT-001 e GEN-NAT-002 concluídos. Próxima proposta: GEN-CLIM-001/002, congelamento, degelo e relação entre água, habitabilidade e vida. Confirmar escopo antes de implementar.

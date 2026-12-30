@@ -18,7 +18,7 @@
 - Corrigida a inicialização do launcher instalado após remoção de build pelo empacotador. O workflow separa compilação e publicação, valida o NSIS no Windows e verifica os arquivos enviados ao GitHub. A v0.1.0 foi reparada sem mover a tag original.
 - Documentação do pivot de Godot para Electron, roadmap e contexto ativo.
 
-## [Planejamento — não implementado]
+## [Planejamento histórico da 0.1.0]
 - Reset temporal (confirmar escopo), simulação de tempo contínua, fenômenos naturais, meteoros, mudanças do Sistema Solar, clima e congelamento/aquecimento da Terra; consequências para vida.
 - Ideias detalhadas em docs/PLAN.md e roadmap. Nenhuma nova mecânica foi implementada nesta atualização de planejamento.
 
