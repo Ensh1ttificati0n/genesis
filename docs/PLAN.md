@@ -2,10 +2,16 @@
 
 > Fonte detalhada das ideias aprovadas e propostas. 2026-12-30. Não é uma lista de recursos já implementados. Começar cada sessão lendo index.html (comentário inicial), GPT.md e este documento, depois CONTEXT.md e o item pertinente do ROADMAP.md.
 
-## 1. Visão a longo prazo
-GENESIS é um sandbox espacial desktop em pixel art, original, no qual o universo vive e muda sem depender de ações do jogador. Explorar, inspecionar, observar e intervir: da estrela e dos planetas até os ecossistemas, indivíduos, civilizações, sistemas vizinhos, galáxias e universo. A história é emergente, não uma sequência fixa de fases. Civilizações podem se desenvolver, adaptar, regredir, colapsar, ocupar outros planetas e eventualmente realizar descobertas e engenharia cósmicas.
+## 1. Visão corrigida: planeta vivo primeiro, universo depois
+GENESIS é um sandbox espacial desktop original em pixel art. O jogo combina duas escalas contínuas do mesmo estado:
+- **Sistema Solar → planeta Terra → superfície:** da câmera orbital existente, entrar em um mapa 2D visto de cima, de terreno, oceanos, biomas e recursos, inspirado conceitualmente no gênero sandbox divino de WorldBox. A vida deve existir de verdade na simulação, não só como alteração visual da esfera. Criar, observar, inspecionar e intervir opcionalmente; agentes e civilizações se desenvolvem autonomamente.
+- **Universo procedural a longo prazo:** inspirado na amplitude e variedade de No Man's Sky, mas mantendo a identidade de sandbox e pixel art do GENESIS. Galáxias, estrelas, sistemas, planetas e regiões gerados deterministicamente sob demanda, com exploração de escalas hierárquicas e mundos persistentes. Não implementar fora do Sistema Solar agora.
 
-A evolução deve ser aberta, sem uma última tecnologia pré-programada. Conhecimento e capacidades se combinam sob requisitos, materiais, necessidades, custos e efeitos reais no jogo; evitar apenas nomes e bônus procedurais. Não prometer infinitude de CPU/memória: gerar regiões e conhecimento sob demanda, manter orçamentos, verificação e histórico suficiente para continuar consistentemente por períodos arbitrariamente longos dentro dos limites práticos.
+O jogador não será obrigado a construir cidades manualmente ou trocar de minijogo por era. Geografia e clima condicionam biologia; herança, reprodução e seleção condicionam cognição e comportamento; indivíduos cooperam e originam famílias, sociedades, cultura, economia e tecnologia. Civilizações evoluem, adaptam-se, estagnam, regridem, colapsam e podem ocupar outros mundos. O planeta e a história permanecem quando o jogador troca de escala.
+
+O diferencial é evolução aberta desde a faísca até o futuro tecnológico e pós-biológico, sem uma última tecnologia obrigatória. Conhecimento e capacidades combinam-se com requisitos, materiais, necessidades, energia, custos e efeitos reais; evitar apenas nomes e bônus procedurais. Não prometer infinitude de CPU/memória: gerar regiões e conhecimento sob demanda, manter orçamentos, verificação e história suficiente para continuar consistentemente dentro dos limites práticos.
+
+O detalhamento desta direção, da arquitetura de vida emergente, do universo procedural adiado e dos critérios de validação está em [PLANETA_VIVO.md](PLANETA_VIVO.md). O estudo recebido de WorldBox foi sintetizado como referência conceitual, sem copiar conteúdo específico. O segundo material indicado ainda não foi recebido.
 
 ## 2. Base histórica — Alpha 0.1.0
 Implementado no protótipo, sem expandir o escopo:
@@ -58,21 +64,24 @@ O Sistema Solar deve apresentar acontecimentos autônomos e consequências obser
 - Estados ambientais iniciais propostos: temperatura relativa, fração de gelo, fração de água líquida, atmosfera/insolação, habitabilidade e indicador de vida. Limitar domínios e documentar unidades/invariantes antes de implementar.
 - Eliminar efeitos simultâneos incoerentes: definir ordem de aplicação, clamping, duração e recuperação. Guardar progresso de vida e condições de forma explícita; não pintar a água de verde se ela está congelada sem regra para isso.
 
-## 5. Ordem de expansão
-1. Alpha atual: Sistema Solar navegável, Terra e faísca.
-2. Controle temporal contínuo, reset e validações; primeira estrutura de eventos e impactos simples.
-3. Planetas dinâmicos: clima, eras glaciais, recuperação, efeitos de processos naturais; posteriormente geologia e Lua.
-4. Origem e complexificação da vida, genética, seleção, reprodução, ecossistemas e cadeias alimentares.
-5. Civilizações autônomas: indivíduos, famílias, tribos, cidades, cultura, economia, instituições, relações e conflito abstrato; evolução tecnológica irregular e sem final fixo.
-6. Terraformação, poderes divinos, observação e história persistente; exploração/colonização de outros planetas e luas.
-7. Estrelas próximas, sistemas procedurais, civilizações de outros mundos, diplomacia e expansão interestelar.
-8. Via Láctea, megaconstruções, arqueologia de espécies extintas, galáxias e universo. Multiverso/linhas temporais alternativas é ideia posterior, não compromisso.
+## 5. Ordem de expansão revisada (marcos propostos)
+1. **Concluído até Alpha 0.1.2:** Sistema Solar navegável, Sol + oito planetas, faísca, plânctons, relógio, reset e impactos naturais.
+2. **GEN-SURF-001/002, prioridade proposta:** superfície 2D de Terra com zoom/pan, água/terra/relevo/biomas básicos, seed e estado compartilhado com órbita. Voltar sem perder progresso. Primeiro protótipo limitado, expansão por regiões depois.
+3. **GEN-CLIM-001/002:** clima, congelamento/degelo, água líquida e gelo, efeitos da insolação e impacto no ecossistema; ligar clima e dados de superfície. Geologia e vulcanismo em passos separados; Lua e fenômenos solares (GEN-PLANET-001, GEN-NAT-003) continuam previstos.
+4. **GEN-LIFE-001/002:** plâncton conectado à superfície; ecossistema com recursos, organismos, herança, metabolismo, reprodução, mutação, seleção, alimentação e morte. Não começar pela química detalhada nem por cidades.
+5. **GEN-COG-001, GEN-SOC-001:** cognição, humanos/seres inteligentes, indivíduos, famílias, tribos e assentamentos autônomos, cultura, economia, línguas, crenças, instituições, história e conflito abstrato.
+6. **GEN-TECH-001/002:** progresso tecnológico autônomo e aberto, da agricultura/metalurgia à indústria, modernidade e futuro tecnológico; mudanças na produção/energia/transportes, ecologia, comunicação, biologia e sociedade. Colapsos, regressões, reconstrução e divergências.
+7. **GEN-SAVE-001** antes de exigir persistência entre sessões e expansão de grande escala; introduzir ferramentas de inspeção e intervenção/poderes divinos gradualmente, sem micromanagement obrigatório.
+8. Outros mundos do Sistema Solar, Lua, terraformação, exploração/colonização e vida/civilizações em outros corpos, reutilizando o motor terrestre.
+9. **GEN-COSMOS-001+ (adiado):** primeiro estrelas vizinhas e sistemas procedurais, depois regiões galácticas, Via Láctea, galáxias e universo; civilizações alienígenas, diplomacia, megaconstruções e arqueologia cósmica. Multiverso/linhas temporais alternativas continuam ideias posteriores, não compromisso.
+
+Nenhuma dessas tarefas novas está implementada. A sequência e versões futuras são candidatas; confirmar a próxima tarefa e critérios de aceite antes de escrever código.
 
 ## 6. Escalabilidade e precisão a longo prazo
 - Arquitetura atual obrigatória: Electron + Canvas + HTML/CSS/JS embutidos em index.html; package.json controla versões; launcher isolado via preload de IPC. Não retornar a Godot sem decisão explícita.
 - Dentro do HTML: organizar estado, relógio, atualização de regras, funções de renderização e UI em seções/funções independentes, testáveis. Quando o usuário autorizar modularização maior, registrar ADR antes de alterar a estrutura.
 - Evitar atualização de cada indivíduo/ano de universo global por frame; regiões ativas em alta resolução, regiões distantes com modelos agregados e eventos. Geração determinística por seed, IDs estáveis e dados sob demanda.
-- Usar lotes, estruturas compactas, índices espaciais, budgets de simulação e benchmarks, quando necessários. Usar workers apenas após medir e validar determinismo/estado. Separar unidades de simulação e escala visual; no futuro, referenciais hierárquicos.
+- Preparar o mapa terrestre como tiles/chunks/regiões com IDs e sementes estáveis; usar lotes, estruturas compactas (arrays tipados/SoA, ECS quando justificado), índices espaciais, budgets de simulação e benchmarks. Separar cadências visual, ambiental, biológica, cognitiva e macro; avaliar Utility AI, prioridades, navegação hierárquica e campos de fluxo apenas nos marcos que precisarem. Ver PLANETA_VIVO.md. Usar workers apenas após medir e validar determinismo/estado. Separar unidades de simulação e escala visual; no futuro, referenciais hierárquicos.
 - Salvamentos versionados com seed, estado, relógio e versão de regras; migrações verificadas e recuperação sem apagar dados incompatíveis.
 - Evolução procedural de conhecimento por capacidades com requisitos, custos e efeitos no estado; combinar e deduplicar descobertas, sem uma lista finita de últimas tecnologias. Medir limites de CPU/memória e evitar conteúdo procedural inútil.
 - Testes: mudanças focadas, seed repetível, invariantes ambientais, pause/reset, eventos cruzados no tempo, evolução individual versus agregada, snapshots, regressão, carga e smoke test de interface.

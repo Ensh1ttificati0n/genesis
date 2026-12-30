@@ -22,21 +22,36 @@ Status: DONE = implementado/verificado no escopo indicado; TODO = planejado; BLO
 - [x] **GEN-NAT-002** — Meteoros, chuvas de meteoros e asteroides com crateras, poeira, tempestades e perda de plâncton.
   - Aceite: impacto altera estado, duração/recuperação definidas, órbitas preservadas e recuperação do plâncton verificada.
 
-## v0.1.3 — Clima planetário (proposta)
-- [ ] **GEN-CLIM-001** — Temperatura, água líquida, gelo e habitabilidade; Terra pode congelar, aquecer e degelar.
-- [ ] **GEN-CLIM-002** — Relação entre clima e plâncton (crescimento, estagnação, perda/dormência), impactos e recuperação.
-  - Aceite: alterações visuais e de estado coerentes, intervalos acelerados testados, eventos com consequências.
+## Próximo marco candidato — v0.1.3: Terra navegável (TODO)
+- [ ] **GEN-SURF-001** — Entrada/saída da superfície 2D da Terra a partir da órbita, mapa pixelado original e navegável com pan/zoom. Uma única simulação: estado da Terra, seleção, tempo, faísca, impactos e reinício preservados.
+- [ ] **GEN-SURF-002** — Terreno e regiões determinísticas com água/terra, relevo e biomas iniciais; dados separados da apresentação. Refletir plâncton e estado atual do planeta por regras documentadas. Começar com grade limitada; confirmar resolução, topologia e fidelidade geográfica com o responsável.
+  - Aceite: mesma seed e entradas produzem mesma geografia, entrada/saída repetidas sem perder estado, relógio/pausa/reinício e regressões da 0.1.2 testados. Não adicionar animais avançados, aldeias, naves ou outros sistemas.
 
-## v0.1.x — Expansão natural gradual
+## Marco seguinte candidato — clima planetário (TODO; versão a confirmar)
+- [ ] **GEN-CLIM-001** — Temperatura, água líquida, gelo e habitabilidade; Terra pode congelar, aquecer e degelar. Relacionar variáveis globais e regiões.
+- [ ] **GEN-CLIM-002** — Relação entre clima e plâncton (crescimento, estagnação, perda/dormência), impactos e recuperação.
+  - Aceite: alterações visuais e de estado coerentes entre órbita e superfície, intervalos acelerados testados, eventos com consequências.
+
+## Expansão ambiental do Sistema Solar (TODO)
 - [ ] **GEN-NAT-003** — Atividade solar, radiação/luminosidade, cometas, dinâmica orbital e evolução de outros planetas.
-- [ ] **GEN-PLANET-001** — Geologia, superfície/regiões/biomas, vulcanismo, Lua.
-- [ ] **GEN-SAVE-001** — Salvamentos/histórico versionados e estado persistente.
+- [ ] **GEN-PLANET-001** — Geologia, vulcanismo e Lua; regiões e ambientes adicionais compatíveis com a base terrestre.
+- [ ] **GEN-SAVE-001** — Salvamentos/histórico versionados, identidades, seed/regras, estado persistente e testes de migração; priorizar antes de expansão de grande escala.
 - Cada proposta deverá ser detalhada e autorizada antes da implementação; não adicionar todas em uma única atualização.
 
-## v0.2+ — Longo prazo (não implementar agora)
-- Vida complexa, genética, ecossistemas e seleção natural.
-- Inteligência, civilizações autônomas, cultura, economia e evolução tecnológica aberta.
-- Poderes divinos, terraformação, colonização do Sistema Solar.
-- Estrelas próximas, sistemas procedurais, Via Láctea, galáxias/universo; níveis de simulação agregados e benchmarks.
+## Terra viva — marcos futuros (TODO; versões não definidas)
+- [ ] **GEN-LIFE-001** — Origem da vida e plâncton integrados ao ambiente de superfície.
+- [ ] **GEN-LIFE-002** — Ecossistema, organismos com necessidades, genoma herdável, reprodução, mutação, seleção, alimentação e morte; recursos e interação sem intervenção.
+- [ ] **GEN-COG-001** — Decisão autônoma, aprendizagem, memória, emoção/afinidade, comunicação e ferramentas.
+- [ ] **GEN-SOC-001** — Sociedades emergentes: primeiros humanos/seres inteligentes, famílias, genealogias, aldeias, profissões, cultura, instituições, economia, relações e história; não city-builder obrigatório.
+- [ ] **GEN-TECH-001** — Regimes agrário, metalúrgico, industrial e moderno; conhecimento combinável com pré-requisitos, custos, recursos, energia, transportes, comércio e efeitos reais sobre ecologia/sociedade.
+- [ ] **GEN-TECH-002** — Futuro tecnológico aberto, cibernética, bioengenharia, vida sintética, prosperidade, crises e regressões. Não há era final obrigatória; LOD e benchmarks de simulação conforme necessidade.
+- [ ] **GEN-GOD-001** — Ferramentas de intervenção/inspeção, modificação ambiental/biológica, regras do mundo e favoritos/histórico, liberados gradualmente.
+- [ ] **GEN-SOLAR-001** — Expansão de superfícies e exploração/terraformação/colonização do Sistema Solar; reutilizar contratos validados na Terra.
 
-O planejamento integral, incluindo fenômenos, requisitos e visão original, está em [PLAN.md](PLAN.md). O roadmap antigo baseado em Godot está preservado no histórico de Git; esta versão é a autoridade atual.
+## Universo procedural — horizonte futuro, NÃO implementar agora
+- [ ] **GEN-COSMOS-001** — Provar primeiro um sistema vizinho determinístico, seeds hierárquicas, geração sob demanda, coordenadas locais, LOD, persistência e consistência ao revisitar.
+- [ ] **GEN-COSMOS-002** — Estrelas próximas, regiões galácticas, civilizações extraterrestres, colonização/diplomacia interestelar.
+- [ ] **GEN-COSMOS-003** — Via Láctea, múltiplas galáxias, universo; megaconstruções e arqueologia cósmica. Variedade procedural com orçamento, sem promessa de infinito materializado.
+  - Aceite de cada escala: IDs estáveis, geração independente da ordem de visita, estado persistente e simulação agregada coerente; benchmarks e invariantes medidos.
+
+A direção detalhada e os critérios de aceitação estão em [PLAN.md](PLAN.md) e [PLANETA_VIVO.md](PLANETA_VIVO.md). O roadmap antigo baseado em Godot está preservado no histórico de Git; esta versão é a autoridade atual.

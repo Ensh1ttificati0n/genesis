@@ -1,5 +1,9 @@
 # Changelog
 
+## [Planejamento — 2026-12-30, sem release]
+- Direção corrigida: Terra com superfície 2D pixel art, estado compartilhado com a órbita e simulação de ecologia, agentes, sociedades e tecnologia aberta; universo procedural adiado até validar Terra e Sistema Solar.
+- Síntese do estudo recebido e roteiro de implementação/validação em docs/PLANETA_VIVO.md, PLAN.md e ROADMAP.md. Alpha 0.1.2, versão e gameplay permanecem inalterados.
+
 ## [0.1.2] — Fenômenos naturais
 - Meteoros, chuvas de meteoros e asteroides atingem todos os planetas em uma sequência reproduzível. O aviso acompanha o alvo e o histórico permite inspecionar os últimos 12 impactos.
 - Crateras, poeira e resfriamento nos rochosos. Vórtices e aquecimento temporário nos gigantes. A câmera acompanha o movimento orbital do planeta selecionado.
