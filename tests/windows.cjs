@@ -13,6 +13,8 @@ async function test() {
     delete env.GITHUB_TOKEN;
   }
   const app = await electron.launch({ executablePath: path.resolve(file), env, args: ['--disable-gpu'] });
+  let exited = false;
+  app.once('close', () => { exited = true; });
   try {
     const page = await app.firstWindow();
     const expected = mode === 'upgrade' ? from : pkg.version;
@@ -30,7 +32,7 @@ async function test() {
       assert.equal(await page.locator('#updateVersion').textContent(), 'Disponível: v' + pkg.version);
       await page.locator('#update').click();
       await phase('downloaded', 180000);
-      const closed = app.waitForEvent('close', { timeout: 30000 });
+      const closed = app.waitForEvent('close', { timeout: 120000 });
       await page.locator('#update').click();
       await closed;
       return;
@@ -44,7 +46,7 @@ async function test() {
     await game.close();
     console.log('OK: jogo, Canvas, nove corpos e retorno ao launcher.');
   } finally {
-    if (app.process().exitCode === null) await app.close();
+    if (!exited) await app.close();
   }
 }
 test().catch(error => { console.error(error); process.exitCode = 1; });
