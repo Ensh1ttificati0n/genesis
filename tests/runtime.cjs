@@ -55,7 +55,7 @@ ids.pause.dispatch('click');const y=ids.year.textContent;advance(300);assert.equ
 select('mercury');assert.equal(ids.bodyName.textContent,'Mercúrio');assert.equal(ids.life.hidden,true);
 select('earth');assert.equal(ids.bodyName.textContent,'Terra');assert.equal(ids.spark.hidden,false);
 const before=counts();ids.spark.dispatch('click');advance(200);assert.equal(ids.lifeState.textContent,'Plâncton 0%');
-ids.speed.value='5';ids.speed.dispatch('input');assert.equal(ids.rate.textContent,'1.000.000 anos/s');
+ids.speed.value='6';ids.speed.dispatch('input');assert.equal(ids.rate.textContent,'1.000.000 anos/s');
 advance(5100);assert.equal(ids.lifeState.textContent,'Plâncton 100%');assert.equal(ids.spark.hidden,true);
 ids.pause.dispatch('click');advance(500);const after=counts();
 assert(after.green>before.green+100&&after.blue<before.blue,JSON.stringify({before,after}));
@@ -74,13 +74,13 @@ assert.deepEqual(positions(),initial);
 assert.equal(year(),0n);
 assert.equal(ids.bodyName.textContent,'Sistema Solar');
 assert.equal(ids.zoomLabel.textContent,'1.0×');
-assert.equal(ids.speed.value,'1');
+assert.equal(ids.speed.value,'2');
 assert.equal(ids.lifeBar.style.width,'0%');
 ids.pause.dispatch('click');select('earth');
 assert.deepEqual(counts(),before);
 assert.equal(ids.spark.hidden,false);
 ids.spark.dispatch('click');
-speed(5);jump(2300);
+speed(6);jump(2300);
 assert.equal(ids.lifeState.textContent,'Plâncton 46%');
 const frozen=positions();
 ids.reset.dispatch('click');
@@ -100,25 +100,25 @@ mock.document.hidden=true;handlers.visibilitychange();jump(60000);
 mock.document.hidden=false;handlers.visibilitychange();jump(1000);
 assert.equal(year(),14000000n);
 reset();
-for(const [i,r] of [0,1,100,10000,100000,1000000].entries()){
+for(const [i,r] of [0,0.1,1,100,10000,100000,1000000].entries()){
   speed(i);
   const start=year();
-  jump(1000);
-  assert.equal(year()-start,BigInt(r));
+  jump(10000);
+  assert.equal(year()-start,BigInt(r*10));
 }
-reset();speed(5);
+reset();speed(6);
 advance(3000);const smooth=year();
-reset();speed(5);jump(3000);
+reset();speed(6);jump(3000);
 assert.equal(year(),smooth);
-reset();speed(5);
+reset();speed(6);
 const start=performance.now();
 const heap=process.memoryUsage().heapUsed;
 for(let i=0;i<1100;i++)jump(8400000000);
 assert.equal(year(),9240000000000000n);
-speed(1);jump(1000);
+speed(2);jump(1000);
 assert.equal(year(),9240000000000001n);
 console.log('OK: 1100 intervalos, ano',year(),(performance.now()-start).toFixed(1),'ms, variação do heap',process.memoryUsage().heapUsed-heap,'bytes');
-speed(0);select('earth');ids.spark.dispatch('click');speed(5);jump(2500);
+speed(0);select('earth');ids.spark.dispatch('click');speed(6);jump(2500);
 assert.equal(ids.lifeState.textContent,'Plâncton 50%');
 reset();reset();
 assert.deepEqual(positions(),initial);
@@ -128,7 +128,7 @@ assert.equal(year(),1n);
 console.log('OK: reset, cancelamento, órbitas, água, nova faísca, continuidade e velocidades.');
 
 function seedEarth(){
-  reset();speed(0);select('earth');ids.spark.dispatch('click');speed(5);
+  reset();speed(0);select('earth');ids.spark.dispatch('click');speed(6);
 }
 function snapshot(){
   const {time,biomass,sky,seedTime,climate}=win.readWorld();
@@ -166,7 +166,7 @@ ids.journal.dispatch('cancel');assert(!ids.journal.open);
 speed(0);jump(5000);assert.equal(snapshot(),hitState);
 ids.reset.dispatch('click');jump(10000);ids.cancelReset.dispatch('click');
 assert.equal(snapshot(),hitState);
-speed(5);jump(630);
+speed(6);jump(630);
 assert.equal(ids.lifeState.textContent,'Plâncton 25%');
 assert.match(ids.lifeText.textContent,/metade/);
 jump(720);
@@ -185,7 +185,7 @@ assert.match(ids.conditions.textContent,/Tempestade/);
 speed(0);ids.showJournal.dispatch('click');ids.entries.children[1].dispatch('click');
 assert(!ids.journal.open);assert.equal(ids.bodyName.textContent,'Terra');
 assert.equal(ids.rate.textContent,'Pausado');
-speed(5);jump(6648);
+speed(6);jump(6648);
 assert.equal(year(),16000000n);
 for(const world of Object.values(win.readWorld().sky.worlds))assert.equal(world.count,1n);
 seedEarth();
@@ -331,10 +331,10 @@ win.innerWidth=1280;win.innerHeight=800;handlers.resize();jump(0);
 for(let i=0;i<15;i++)ids.out.dispatch('click');
 advance(500);assert.equal(view.zoom,1);
 for(let i=0;i<15;i++)ids.in.dispatch('click');
-advance(500);assert.equal(view.zoom,geo.maxZoom);
+advance(600);assert.equal(view.zoom,geo.maxZoom);
 jump(100000);assert.equal(snapshot(),prior);
 ids.spark.dispatch('click');
-speed(5);jump(5000);
+speed(6);jump(5000);
 assert.equal(view.tint,100);
 assert.equal(year(),5000000n);
 switchView(false);
@@ -408,14 +408,14 @@ function checkCoverage(){
   return ids.mapClimate.textContent;
 }
 const startReport=checkCoverage();
-speed(5);jump(1500);
+speed(6);jump(1500);
 const cold=win.readWorld().climate,coldReport=checkCoverage();
 assert(cold.ice>initialClimate.ice&&cold.mean<initialClimate.mean);
 assert(isFrozen(pacific,cold.shift));
 speed(0);switchView(false);
 assert.equal(ids.orbitClimate.textContent,coldReport);
 assert.notDeepEqual(sprites.get('earth').image.data,originalSprite);
-ids.overview.dispatch('click');speed(5);jump(3000);
+ids.overview.dispatch('click');speed(6);jump(3000);
 const warm=win.readWorld().climate;
 assert(warm.liquid>initialClimate.liquid&&warm.mean>initialClimate.mean);
 assert(!isFrozen(pacific,warm.shift));
@@ -489,7 +489,7 @@ for(let i=0;i<200;i++){
   assert(Math.abs(radius+second-2*inner.a)<1e-7);
 }
 const savedPhase=outer.phase;
-speed(1);jump(1000);speed(0);
+speed(2);jump(1000);speed(0);
 ids.undoOrbit.dispatch('click');
 assert.equal(earthBody.track,outer);assert.notEqual(outer.phase,savedPhase);
 assert.deepEqual(earthBody.pos,positionAt(outer));

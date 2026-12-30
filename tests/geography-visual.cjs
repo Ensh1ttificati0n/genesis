@@ -114,7 +114,7 @@ async function run(){
     assert.match(await local.innerText(),/Água líquida/);
     await page.evaluate(()=>{
       const speed=document.querySelector('#speed');
-      speed.value='5';
+      speed.value='6';
       speed.dispatchEvent(new Event('input'));
     });
     await page.clock.fastForward(1500);

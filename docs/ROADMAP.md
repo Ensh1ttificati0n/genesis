@@ -7,7 +7,7 @@ Status: DONE = implementado/verificado no escopo indicado; TODO = planejado; BLO
 O proprietário autorizou antecipar a civilização na ordem proposta. Base de `develop/gen-civ-001` por merge de 67c187e em db5bb0f, sem rebase. Entregas locais em etapas verificadas.
 
 - [x] 0. Consolidar a Alpha 0.1.3, sem mudar o jogo.
-- [ ] 1. Criar dez adultos em terra, simular necessidades e deslocamento por ticks inteiros, animar e inspecionar indivíduos. Com população, 0,1 a 1 ano/s. Tempo real fica para depois.
+- [x] 1. Criar dez adultos em terra, simular necessidades e deslocamento por ticks inteiros, animar e inspecionar indivíduos. Com população, 0,1 a 1 ano/s. Tempo real fica para depois.
 - [ ] 2. Gerar recursos por semente, reservar alvos e transportar a produção até o armazém.
 - [ ] 3. Construir a aldeia, distribuir trabalho, herdar características e criar filhos.
 
