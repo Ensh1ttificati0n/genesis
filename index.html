@@ -7,7 +7,7 @@ Esferas de 160×160. Arrastar um planeta ou usar Mover planeta. Soltar confirma 
 Sol e oito planetas, faísca na Terra, plâncton global, pausa, até 1 milhão de anos/s, relógio BigInt em milionésimos de ano. Reiniciar exige confirmação e restaura ano zero e 1 ano/s. Diálogos ou janela oculta suspendem o tempo. Meteoros e asteroides usam semente 358, histórico de 12, três marcas recentes por planeta, poeira, tempestades, dano e recuperação da vida.
 Arquitetura: index.html autocontido (HTML/CSS/Canvas/JS); Electron 45.8.3; package.json é fonte da versão e configuração; main.js controla janelas/update, preload.js expõe IPC restrito, launcher.html exibe novidades, novidades.txt descreve a versão; .github/workflows/release.yml publica Windows x64 por bump. Godot foi substituído. GPT.md espelha esta memória.
 Leitura obrigatória: antes de qualquer alteração, ler AGENTS.md, todo este comentário inicial e GPT.md (idênticos), docs/PLAN.md (planejamento completo), docs/CONTEXT.md (estado real) e item pertinente de docs/ROADMAP.md. Conferir HEAD/versão e preservar mecânicas. Registrar novas ideias antes de implementar; trabalhar estritamente no escopo autorizado. Não inventar funcionalidades/testes. Alteração apenas documental não muda a versão. Para uma nova versão, atualizar package.json, package-lock.json, memória, banner e novidades.txt; executar npm test; registrar bloqueios e resultados reais. Upload manual por padrão ou commit GitHub quando solicitado explicitamente.
-GEN-SURF-002 integrada à Alpha 0.1.3. Geografia híbrida original v2, semente 17, grade 1024×512 com longitude circular e polos limitados. Altura relativa, oito terrenos e seis ambientes estáticos em arrays tipados. Regiões 128×128 e chunks 32×32. Esfera, mapa e minimapa usam a mesma grade. Zoom de 1× a 64×, arrasto, setas, inspeção e Esc. Impactos projetados sem deformação do terreno. GEN-CLIM-001 em revisão no GitHub. Temperatura por célula em passos de 0,5 °C, ciclo de 6 milhões de anos, resfriamento por poeira, água líquida e gelo marinho. Média e áreas ponderadas por latitude. Inspeção, minimapa, superfície e órbita compartilham o clima. Equilíbrio imediato a 0 °C, sem inércia. A classificação estática é potencial. Plâncton inalterado. Aguardar revisão antes de GEN-CLIM-002. GEN-CIV-001 etapa 1 implementada. Criar pessoas em terra gera dez adultos, com ou sem faísca. Capacidade 500, 100 ticks/ano. Com população, 0,1 ou 1 ano/s e pausa. Sem salvamentos. Priorizar a Terra e adiar o universo procedural. Ver docs/PLANETA_VIVO.md.
+GEN-SURF-002 integrada à Alpha 0.1.3. Geografia híbrida original v2, semente 17, grade 1024×512 com longitude circular e polos limitados. Altura relativa, oito terrenos e seis ambientes estáticos em arrays tipados. Regiões 128×128 e chunks 32×32. Esfera, mapa e minimapa usam a mesma grade. Zoom de 1× a 64×, arrasto, setas, inspeção e Esc. Impactos projetados sem deformação do terreno. GEN-CLIM-001 em revisão no GitHub. Temperatura por célula em passos de 0,5 °C, ciclo de 6 milhões de anos, resfriamento por poeira, água líquida e gelo marinho. Média e áreas ponderadas por latitude. Inspeção, minimapa, superfície e órbita compartilham o clima. Equilíbrio imediato a 0 °C, sem inércia. A classificação estática é potencial. Plâncton inalterado. Aguardar revisão antes de GEN-CLIM-002. GEN-CIV-001 etapas 1 e 2 implementadas. Recursos por semente e ambiente. Reservas por ID, rebrota de árvores e alimento, estoque somente na entrega. Criar pessoas em terra gera dez adultos, com ou sem faísca. Capacidade 500, 100 ticks/ano. Com população, 0,1 ou 1 ano/s e pausa. Sem salvamentos. Priorizar a Terra e adiar o universo procedural. Ver docs/PLANETA_VIVO.md.
 Planejado e aprovado para etapas futuras — visual dos planetas, câmera contínua e civilização com agentes individuais. Terra em miniatura, uma célula da grade 1024×512 por tile, sem escala em km. Primeiros habitantes por poder divino, evolução a partir do plâncton depois. Com população, o limite de velocidade dependerá de benchmark e substituirá a regra das seis velocidades. Incluir 0,1 ano/s e tempo real.
 Propostas sem aprovação — WebGL2, simulação em Web Worker, fontes modulares montadas em index.html e sequência GEN-ARCH-001 → GEN-GFX-001 → GEN-CAM-001 → GEN-GFX-002 → GEN-SIM-001 → GEN-CIV. Propõe-se reutilizar texturas e arrasto de órbitas nas etapas gráficas e de câmera.
 Validação e limitações em docs/CONTEXT.md. Executar npm test e consultar tests/geography-visual.cjs, tests/orbit-visual.cjs e tests/geography-bench.cjs. npm run pack pode omitir app-update.yml. A atualização oficial 0.1.2 → 0.1.3 foi validada no Windows (Actions 52749877711). O launcher requer credencial para verificar atualizações. Nunca embutir tokens. Sem push, merge, alteração de versão ou publicação sem autorização.
@@ -178,6 +178,8 @@ nav{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;align-items:cente
   #hud:not([data-map="on"]) .controls button{min-height:26px;padding:4px 7px}
 }
 #hud[data-populated="yes"] .time-labels span:nth-child(n+4){display:none}
+#stocks{margin-top:6px;font:12px Consolas,monospace;color:#f3d394}
+#stocks:not([hidden])+p{display:none}
 #villageBar{position:absolute;top:15px;left:var(--pad);pointer-events:auto;width:var(--rail)}
 #villageBar button{padding:5px 10px;font-size:13px}
 #people{background:#203c34;border-color:#457764;color:#b6f0c9;font-weight:700}
@@ -209,6 +211,7 @@ nav{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;align-items:cente
     <div id="mapTools" class="panel" hidden>
       <strong>TERRA · SUPERFÍCIE</strong>
       <div id="mapClimate"></div>
+      <div id="stocks" hidden></div>
       <p>Arraste para mover · Roda para zoom · Esc para órbita</p>
     </div>
     <canvas id="mini" class="interactive" hidden aria-label="Mapa da Terra. Clique para deslocar a câmera."></canvas>
@@ -392,6 +395,63 @@ nav{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;align-items:cente
       world.seed=(Math.imul(1664525,world.seed)+1013904223)>>>0;
       return (world.seed>>>8)%limit;
     }
+    const area=width*height;
+    const kind=new Uint8Array(area),amount=new Uint8Array(area),owner=new Uint32Array(area);
+    const totals=()=>new Int32Array(4);
+    const initial=totals(),growth=totals(),harvest=totals(),eaten=totals(),lost=totals(),delivered=totals();
+    const regrow=new Map();
+    Object.assign(world,{kind,amount,owner,initial,growth,harvest,eaten,lost,delivered,regrow});
+    function richness(tile){
+      return kind[tile]===1?8:kind[tile]===2?10:14;
+    }
+    for(let tile=0;tile<area;tile++){
+      if(map.height[tile]<0)continue;
+      let h=Math.imul(tile^seed,0x45d9f3b);
+      h=Math.imul(h^(h>>>16),0x45d9f3b);
+      const roll=((h^(h>>>16))>>>0)%100;
+      const biome=map.biome[tile],fertile=biome===0||biome===1;
+      const berries=fertile?10:5,trees=berries+(fertile?22:9);
+      const rock=map.height[tile]>220?16:7;
+      const type=roll<berries?1:roll<trees?2:roll<trees+rock?3:0;
+      if(type){kind[tile]=type;amount[tile]=richness(tile);initial[type]+=amount[tile]}
+    }
+    function replenish(){
+      const list=regrow.get(world.ticks);
+      if(!list)return;
+      for(const tile of list){
+        const type=kind[tile];
+        if(type&&!amount[tile]){
+          amount[tile]=richness(tile);growth[type]+=amount[tile];
+        }
+      }
+      regrow.delete(world.ticks);
+    }
+    function reserve(i,v,type,meal=false){
+      for(const tile of v.sources[type]){
+        if(!amount[tile]||owner[tile])continue;
+        owner[tile]=p.id[i];
+        task(i,meal?6:4,tile,10-p.strength[i]);
+        p.job[i]=type;
+        return true;
+      }
+      return false;
+    }
+    function collect(i,tile,type,count){
+      if(owner[tile]!==p.id[i]||!amount[tile])throw Error('Reserva inválida');
+      owner[tile]=0;
+      const n=Math.min(count,amount[tile]);
+      amount[tile]-=n;harvest[type]+=n;
+      if(!amount[tile]&&type!==3){
+        const date=world.ticks+(type===1?220:600);
+        if(!regrow.has(date))regrow.set(date,[]);
+        regrow.get(date).push(tile);
+      }
+      return n;
+    }
+    function feed(i){
+      p.hunger[i]=Math.max(0,p.hunger[i]-80);
+      eaten[1]++;
+    }
     function district(origin){
       const cells=[origin],back=new Map([[origin,origin]]),depth=new Map([[origin,0]]);
       for(let j=0;j<cells.length;j++){
@@ -402,7 +462,9 @@ nav{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;align-items:cente
           back.set(next,tile);depth.set(next,d);cells.push(next);
         }
       }
-      return {origin,cells:Int32Array.from(cells),back,depth};
+      const sources=[[],[],[],[]];
+      for(const tile of cells)if(kind[tile])sources[kind[tile]].push(tile);
+      return {origin,cells:Int32Array.from(cells),back,depth,sources,stock:totals(),members:0,store:origin};
     }
     function stepToward(v,from,to){
       if(from===to)return from;
@@ -422,7 +484,7 @@ nav{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;align-items:cente
       p.longevity[i]=62+random(25);
       p.lifespan[i]=100*p.longevity[i];
       p.health[i]=100;p.hunger[i]=random(50);p.energy[i]=70+random(31);
-      world.live++;
+      world.villages[group].members++;world.live++;
       return i;
     }
     function found(tile){
@@ -436,16 +498,24 @@ nav{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;align-items:cente
       p.task[i]=kind;p.goal[i]=goal;p.work[i]=work;p.steps[i]=0;
     }
     function die(i){
-      p.health[i]=0;world.deaths++;world.live--;
+      if(owner[p.goal[i]]===p.id[i])owner[p.goal[i]]=0;
+      if(p.load[i])lost[p.item[i]]+=p.load[i];
+      p.load[i]=p.item[i]=0;
+      world.villages[p.village[i]].members--;p.health[i]=0;world.deaths++;world.live--;
     }
     function decide(i,v){
-      if(p.hunger[i]>=65){
-        task(i,2,v.cells[random(Math.min(16,v.cells.length))],9-p.strength[i]);
-      }else if(p.energy[i]<30){
-        task(i,3,v.origin);
-      }else{
-        task(i,1,v.cells[random(Math.min(60,v.cells.length))],3+random(8));
+      if(p.hunger[i]>=60){
+        if(v.stock[1])return task(i,2,v.store,2);
+        if(reserve(i,v,1,true))return;
       }
+      if(p.energy[i]<30&&p.hunger[i]<80)return task(i,3,v.origin);
+      const first=v.stock[1]<v.members*2?1:2;
+      for(let j=0;j<3;j++){
+        const type=1+(first-1+j)%3;
+        const target=type===1?v.members*3:type===2?30:20;
+        if(v.stock[type]<target&&reserve(i,v,type))return;
+      }
+      task(i,1,v.cells[random(Math.min(60,v.cells.length))],3+random(8));
     }
     function act(i,v){
       if(p.task[i]===0)decide(i,v);
@@ -458,15 +528,31 @@ nav{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;align-items:cente
         return;
       }
       if(p.work[i]>0){p.work[i]--;return}
-      if(p.task[i]===2)p.hunger[i]=Math.max(0,p.hunger[i]-75);
-      if(p.task[i]===3){
+      const action=p.task[i];
+      if(action===2&&v.stock[1]){v.stock[1]--;feed(i)}
+      if(action===6){
+        collect(i,p.pos[i],1,1);feed(i);
+      }
+      if(action===3){
         p.energy[i]=Math.min(100,p.energy[i]+7);
         if(p.energy[i]<100&&p.hunger[i]<84)return;
+      }
+      if(action===4){
+        const type=kind[p.pos[i]];
+        p.item[i]=type;
+        p.load[i]=collect(i,p.pos[i],type,p.strength[i]);
+        task(i,5,v.store);
+        return;
+      }
+      if(action===5){
+        v.stock[p.item[i]]+=p.load[i];
+        delivered[p.item[i]]+=p.load[i];
+        p.item[i]=p.load[i]=0;
       }
       task(i,0,p.pos[i]);
     }
     function tick(){
-      world.ticks++;
+      world.ticks++;replenish();
       for(let i=0;i<capacity;i++){
         if(!p.health[i])continue;
         p.age[i]++;
@@ -917,8 +1003,9 @@ nav{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;align-items:cente
       }
     }
   }
-  const taskNames=['Decidindo','Explorar','Comer','Dormir'];
-  const motives=['Avaliar necessidades','Conhecer os arredores','Saciar a fome','Recuperar energia'];
+  const goods=['Vazio','Alimento','Madeira','Pedra'];
+  const taskNames=['Decidindo','Explorar','Comer','Dormir','Coletar','Transportar','Procurar comida'];
+  const motives=['Avaliar necessidades','Conhecer os arredores','Saciar a fome','Recuperar energia','Repor o estoque','Entregar a carga','Sem comida em estoque'];
   const names=['Iara','Téo','Maya','Davi','Ayla','Noé','Lia','Cauã','Yuna','Raul','Eva','Nilo','Luna','Gael','Mila','Ari'];
   const personName=id=>names[(id-1)%names.length]+' #'+id;
   let planting=false,selectedPerson=0;
@@ -931,6 +1018,11 @@ nav{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;align-items:cente
     $('people').textContent=planting?'Cancelar':'Criar pessoas';
     $('settlement').hidden=!world?.live;
     $('population').textContent=planting?'Clique em terra firme para criar 10 adultos':world?'Habitantes '+world.live+'  ·  Nascimentos '+world.births:'Escolha um ponto em terra firme';
+    $('stocks').hidden=!world;
+    if(world){
+      const v=world.villages[view.visit??world.villages.length-1];
+      $('stocks').textContent='Alimento '+v.stock[1]+' · Madeira '+v.stock[2]+' · Pedra '+v.stock[3];
+    }
     const i=selectedPerson&&p?p.id.indexOf(selectedPerson):-1;
     $('citizen').hidden=!view.active||i<0;
     if(i<0)return;
@@ -939,7 +1031,7 @@ nav{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;align-items:cente
     $('occupation').textContent=p.health[i]?taskNames[p.task[i]]+' · '+motives[p.task[i]]:'Faleceu';
     $('vitals').textContent='Idade '+(p.age[i]/100).toFixed(1)+' / '+p.lifespan[i]/100+' anos\nSaúde '+p.health[i]+'   Fome '+p.hunger[i]+'   Energia '+p.energy[i]+
       '\nVelocidade '+p.speed[i]+'   Força '+p.strength[i]+'\nLongevidade '+p.longevity[i]+' anos\nPais '+(p.parentA[i]?'#'+p.parentA[i]+' e #'+p.parentB[i]:'Fundador')+
-      '   Casa '+(p.home[i]||'—')+'\nCarga '+(p.load[i]||'Vazia')+'   Tile '+p.pos[i];
+      '   Casa '+(p.home[i]||'—')+'\nCarga '+(p.load[i]?p.load[i]+' '+goods[p.item[i]]:'Vazia')+'   Tile '+p.pos[i];
   }
   function centerVillage(tile){
     view.x=tile%mapWidth+.5;view.y=Math.floor(tile/mapWidth)+.5;
@@ -955,7 +1047,7 @@ nav{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;align-items:cente
       if(!state.civ)state.civ=createSociety(planetMap,mapWidth,mapHeight,terrainSeed);
       if(!state.civ.found(tile)){$('population').textContent='Limite de 500 habitantes';return}
       planting=false;selectedPerson=0;
-      setRate(1,true);
+      view.visit=state.civ.world.villages.length-1;setRate(1,true);
       centerVillage(tile);
     }else if(state.civ){
       selectedPerson=0;
@@ -977,6 +1069,40 @@ nav{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;align-items:cente
       return [Math.round(canvas.width/2+x*s),Math.round(canvas.height/2+(Math.floor(tile/mapWidth)+.5-view.y)*s)];
     }
     const box=(x,y,w,h,color)=>{ctx.fillStyle=color;ctx.fillRect(x,y,w,h)};
+    if(s>=7){
+      const x0=Math.floor(view.x-canvas.width/(2*s))-1,y0=Math.max(0,Math.floor(view.y-canvas.height/(2*s))-1);
+      const x1=Math.ceil(view.x+canvas.width/(2*s))+1,y1=Math.min(mapHeight,Math.ceil(view.y+canvas.height/(2*s))+1);
+      for(let row=y0;row<y1;row++)for(let col=x0;col<x1;col++){
+        const tile=indexAt(col,row),type=world.kind[tile];
+        if(!type||!world.amount[tile])continue;
+        const [x,y]=point(tile);
+        const u=Math.max(1,Math.round(s/16));
+        const dot=(a,b,w,h,c)=>box(x+a*u,y+b*u,w*u,h*u,c);
+        dot(-5,3,11,2,'#45252440');
+        if(type===2){
+          const leaf=tile%2?'#458147':'#3a7556',lit=tile%2?'#9cbd51':'#75b465';
+          dot(-1,0,3,6,'#6e3e2c');dot(-1,0,1,5,'#b77c49');
+          dot(-5,-6,10,7,'#254938');dot(-3,-9,6,11,'#254938');
+          dot(-6,-4,12,4,'#254938');dot(-5,-5,10,4,leaf);dot(-3,-8,6,7,leaf);
+          dot(-4,-6,5,3,lit);dot(-2,-8,3,2,lit);dot(2,-4,2,2,'#599855');dot(-4,-6,2,1,'#c5d766');
+        }else if(type===1){
+          dot(-5,-1,10,4,'#375736');dot(-3,-3,6,7,'#416b38');dot(-4,-2,7,3,'#77983d');
+          dot(-3,-1,2,2,'#fe6453');dot(1,-3,2,2,'#ba3432');dot(2,1,2,2,'#fe7751');
+          dot(-3,-1,1,1,'#fff38f');dot(1,-3,1,1,'#ffbf64');
+        }else{
+          dot(-5,0,10,4,'#505164');dot(-4,-2,7,5,'#81889a');dot(-3,-3,4,2,'#d7d4ca');
+          dot(1,1,5,3,'#55596a');dot(2,0,3,2,'#b0b8bd');dot(-5,2,2,2,'#a7a8a4');
+        }
+        if(world.owner[tile])dot(-2,6,4,1,'#fbf5b2');
+      }
+    }
+    for(const v of world.villages){
+      const [x,y]=point(v.store),u=Math.max(1,Math.round(s/14));
+      box(x-5*u,y-4*u,10*u,8*u,'#6b4130');
+      box(x-4*u,y-3*u,8*u,6*u,'#ba7840');
+      box(x-4*u,y-u,8*u,u,'#845134');
+      box(x-u,y-u,2*u,2*u,'#ffde89');
+    }
     const colors=['#e3613f','#3f92b6','#9363bd','#4d9461','#e5a628','#ca587a'];
     view.people=[];
     for(let i=0;i<p.id.length;i++){
@@ -999,6 +1125,10 @@ nav{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;align-items:cente
       pixel(-3,1-stride,1,2,skin);pixel(3,stride,1,2,skin);
       pixel(-2,-5,5,4,ink);pixel(-1,-4,4,3,skin);pixel(1,-3,1,1,ink);pixel(-2,-5,4,2,id%2?'#5a3328':'#342632');
       if(p.task[i]===3&&!walk)pixel(3,-6,2,1,'#fff');
+      if(p.load[i]){
+        pixel(-5,-1,3,4,'#583222');
+        pixel(-5,-2,3,3,['','#ed6142','#d39146','#b6bec6'][p.item[i]]);
+      }
       view.people.push({id,x,y,r:Math.max(8,u*6)});
     }
     const mini=$('mini'),g=mini.getContext('2d');
@@ -1703,7 +1833,7 @@ nav{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;align-items:cente
   $('settlement')?.addEventListener('click',()=>{
     const villages=state.civ.world.villages;
     view.visit=((view.visit??-1)+1)%villages.length;
-    centerVillage(villages[view.visit].origin);
+    centerVillage(villages[view.visit].origin);villagePanel();
   });
   function startSimulation(){
     state=initialState();

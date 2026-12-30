@@ -6,6 +6,7 @@ Estado em 2026-12-30. Leia também o bloco inicial de index.html, GPT.md e PLAN.
 
 Base por merge de db5bb0f e 67c187e. A antecipação da aldeia foi autorizada. Node 24.14.1. Antes das alterações, npm test passou na cópia limpa de db5bb0f e, depois, na etapa 0 (de08bc9).
 - Etapa 1. Pessoas, navegação por árvore de busca em largura com vizinhança ortogonal, 100 ticks/ano. npm test e tests/civ-visual.cjs aprovados. O teste de zoom passou a aguardar 600 ms porque em 500 ms a transição chegava a 63,9989×. Índices de velocidade deslocados para incluir 0,1 e medição em dez segundos para obter anos inteiros.
+- Etapa 2. Reservas exclusivas por ID, coleta e carga até o depósito. A morte perde a carga. Rebrota após 220 ticks para alimento e 600 para árvores. Pedra finita. Testes de conservação separam extração de entregas.
 
 ## Realidade atual
 - Alpha 0.1.3 na main (67c187e): Electron 45.8.3, JS/Canvas autocontido, launcher e build Windows x64. Godot foi substituído por solicitação do responsável.

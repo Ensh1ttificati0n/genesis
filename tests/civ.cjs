@@ -24,7 +24,47 @@ function sample(seed){
   assert.equal(new Set(p.id.slice(0,10)).size,10);
   return {map,model};
 }
+function conservation(model){
+  const w=model.world,p=w.people;
+  for(let type=1;type<=3;type++){
+    let natural=0,stock=0,cargo=0;
+    for(let j=0;j<w.kind.length;j++)if(w.kind[j]===type)natural+=w.amount[j];
+    for(const v of w.villages)stock+=v.stock[type];
+    for(let i=0;i<p.id.length;i++)if(p.item[i]===type)cargo+=p.load[i];
+    assert.equal(w.initial[type]+w.growth[type],natural+w.harvest[type]);
+    assert.equal(w.harvest[type],stock+cargo+w.eaten[type]+w.lost[type]);
+  }
+}
+function resources(){
+  const {model}=sample(73),w=model.world,p=w.people;
+  let seen=false,vanished=false;
+  for(let t=0;t<1600;t++){
+    model.tick();
+    const reserved=new Set();
+    for(let i=0;i<10;i++){
+      if(p.task[i]===4||p.task[i]===6){
+        assert.equal(w.owner[p.goal[i]],p.id[i]);
+        assert(!reserved.has(p.goal[i]));
+        reserved.add(p.goal[i]);
+      }
+      if(p.load[i]&&!seen){
+        const type=p.item[i];
+        assert(w.harvest[type]>w.delivered[type]);
+        p.lifespan[i]=p.age[i]+1;
+        seen=true;
+      }
+    }
+    if(t%25===0)conservation(model);
+    if(w.kind.some((k,i)=>k&&!w.amount[i]))vanished=true;
+  }
+  assert(seen&&vanished&&w.lost.some(n=>n>0));
+  assert(w.growth[1]>0&&w.growth[2]>0&&!w.growth[3]);
+  assert(w.delivered.slice(1).every(n=>n>0));
+  conservation(model);
+  console.log('OK: reservas exclusivas, entrega física, perdas, esgotamento, rebrota e balanço por recurso.');
+}
 function run(){
+  resources();
   const {model,map}=sample(17),p=model.world.people;
   const tasks=new Set(),positions=p.pos.slice();
   let crossed=false;

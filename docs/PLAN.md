@@ -8,7 +8,7 @@ O proprietário autorizou antecipar a civilização na ordem proposta. Base de `
 
 - [x] 0. Consolidar a Alpha 0.1.3, sem mudar o jogo.
 - [x] 1. Criar dez adultos em terra, simular necessidades e deslocamento por ticks inteiros, animar e inspecionar indivíduos. Com população, 0,1 a 1 ano/s. Tempo real fica para depois.
-- [ ] 2. Gerar recursos por semente, reservar alvos e transportar a produção até o armazém.
+- [x] 2. Gerar recursos por semente, reservar alvos e transportar a produção até o armazém.
 - [ ] 3. Construir a aldeia, distribuir trabalho, herdar características e criar filhos.
 
 Sem Worker, WebGL, modularização ou efeitos de clima e impactos sobre as pessoas. A evolução do plâncton até os habitantes permanece adiada.
