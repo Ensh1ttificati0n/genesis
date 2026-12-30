@@ -1,6 +1,6 @@
-GENESIS — Alpha v0.1.2
+GENESIS — Alpha v0.1.3
 
-• Meteoros, chuvas de meteoros e asteroides atingem os oito planetas.
-• Observe crateras e poeira nos mundos rochosos e tempestades nos gigantes.
-• Na Terra, os impactos reduzem o plâncton. A falta de luz pode suspender o crescimento até a recuperação dos oceanos.
-• Clique no aviso para observar o alvo ou consulte os últimos 12 impactos. Reiniciar reproduz a sequência.
+• Selecione a Terra e clique em Ver superfície para explorar o planeta sem interromper a simulação.
+• Descubra continentes reconhecíveis, ilhas e costas procedurais, oito tipos de terreno e seis ambientes.
+• Use o minimapa, arraste e aproxime até 24× para inspecionar coordenadas, altitude e profundidade.
+• Acompanhe o plâncton, a poeira e os impactos da órbita ao solo. Pressione Esc para voltar à órbita.

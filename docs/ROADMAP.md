@@ -22,11 +22,11 @@ Status: DONE = implementado/verificado no escopo indicado; TODO = planejado; BLO
 - [x] **GEN-NAT-002** — Meteoros, chuvas de meteoros e asteroides com crateras, poeira, tempestades e perda de plâncton.
   - Aceite: impacto altera estado, duração/recuperação definidas, órbitas preservadas e recuperação do plâncton verificada.
 
-## Terra navegável em revisão — versão a definir
+## v0.1.3 — Terra navegável
 - [x] **GEN-SURF-001** — Entrada/saída da superfície 2D da Terra a partir da órbita, mapa pixelado original e navegável com pan/zoom. Uma única simulação: estado da Terra, seleção, tempo, faísca, impactos e reinício preservados.
   - Protótipo em `develop/gen-surf-001` de 320 × 192 com minimapa e semente 17. Ver decisões em [PLANETA_VIVO.md](PLANETA_VIVO.md#protótipo-gen-surf-001) e testes em [CONTEXT.md](CONTEXT.md).
 - [x] **GEN-SURF-002** — Geografia híbrida global, 1024 × 512 células, longitude circular, relevo, oito terrenos, seis ambientes estáticos e consultas por região e chunk. A esfera, os impactos, a superfície e o minimapa consultam a mesma grade.
-  - Implementada e testada localmente em `develop/gen-surf-002`. Revisão visual e técnica pendente. Sem push ou release. Ver [decisões](PLANETA_VIVO.md#gen-surf-002--terra-global-em-revisão) e [validação](CONTEXT.md).
+  - Integrada de `develop/gen-surf-002` (cd03bec). Ver [decisões](PLANETA_VIVO.md#gen-surf-002--terra-global-em-revisão) e [validação](CONTEXT.md).
 
 ## Marco seguinte candidato — clima planetário (TODO; versão a confirmar)
 - [ ] **GEN-CLIM-001** — Temperatura, água líquida, gelo e habitabilidade; Terra pode congelar, aquecer e degelar. Relacionar variáveis globais e regiões.
