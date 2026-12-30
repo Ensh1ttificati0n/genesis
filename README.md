@@ -48,11 +48,11 @@ O telhado azul identifica o armazém. Os moradores levam recursos até ele, ergu
 ### Mover os planetas
 
 1. Clique no planeta ou selecione-o na barra superior. Clique em **Mover planeta** e aponte para o destino.
-2. A linha azul indica a trajetória prevista. A distância ao Sol aparece em unidades do jogo. A simulação fica suspensa até você soltar, clicar no destino ou cancelar com **Esc**.
+2. A linha azul indica uma trajetória permitida. A linha vermelha indica bloqueio. A prévia identifica os planetas em conflito e os destaca em âmbar. Se a órbita for bloqueada, mova o ponteiro para outra distância ou cancele com **Esc**. A distância ao Sol aparece em unidades do jogo. A simulação fica suspensa até você soltar, clicar no destino ou cancelar com **Esc**.
 3. Solte para criar uma órbita circular. Segure **Shift** enquanto solta para criar uma elipse cujo extremo oposto conserva a distância anterior ao Sol.
 4. **Desfazer órbita** recupera a trajetória anterior do último planeta movido, já avançada pelo tempo decorrido. **Visão geral** só altera a câmera. **Reiniciar** volta todos os corpos às posições e trajetórias iniciais após confirmação.
 
-O Sol é fixo. Os planetas se movem no plano orbital. A distância ao Sol tem limites e o período é estilizado. Cruzar órbitas não causa colisões. Mudar a órbita da Terra mantém o clima e a biologia existentes. As alterações duram apenas nesta sessão.
+O Sol é fixo. Os planetas se movem no plano orbital. A distância ao Sol tem limites e o período é estilizado. A faixa entre periélio e afélio inclui o raio de cada corpo. A margem mínima entre as bordas de duas faixas é de 5 unidades. Um corpo que encobre o planeta selecionado na projeção fica translúcido. Mudar a órbita da Terra mantém o clima e a biologia existentes. As alterações duram apenas nesta sessão.
 
 ### Observar o clima local
 

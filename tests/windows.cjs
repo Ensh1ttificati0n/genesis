@@ -75,7 +75,9 @@ async function test() {
     await game.locator('#placement').waitFor();
     const paused=await game.locator('#year').textContent();
     await game.keyboard.down('Shift');
-    await game.mouse.move(412,288,{steps:5});
+    const field=await game.locator('#space').boundingBox();
+    const scale=Math.min(field.width/1370,field.height/1410);
+    await game.mouse.move(field.width/2+200*scale,field.height*.48,{steps:5});
     await game.mouse.down();
     assert.match(await game.locator('#moveInfo').textContent(),/Terra · Elíptica/);
     await game.mouse.up();

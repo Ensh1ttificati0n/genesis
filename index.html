@@ -1,7 +1,7 @@
 <!--
 # MEMÓRIA VIVA — GENESIS
 Versão: 0.1.3 (Alpha)
-GEN-GFX-001 em develop/gen-gfx-001 a partir de ca08fca. Etapa 1 implementada localmente, aguardando teste e aprovação do proprietário. Arrastar gira a câmera inclusive sobre planetas. Uma largura equivale a 360°, elevação limitada a ±88°, inércia de até 320 ms. Clique interrompe o giro. Parar para aprovação antes das etapas 2 (sobreposição e nitidez) e 3 (WebGL2 com reserva Canvas).
+GEN-GFX-001 em develop/gen-gfx-001 a partir de ca08fca. Etapa 1 aprovada em 0e30df3. Etapa 2 implementada localmente para revisão. A faixa do periélio ao afélio de cada corpo inclui seu raio. Exigir margem de 5 unidades entre bordas e indicar todos os conflitos na prévia. Corpos à frente do foco esmaecem. Canvas dimensionado pelo devicePixelRatio. Ver tests/spacing-visual.cjs e tests/electron-frames.cjs. Arrastar gira a câmera inclusive sobre planetas. Uma largura equivale a 360°, elevação limitada a ±88°, inércia de até 320 ms. Clique interrompe o giro. Parar para aprovação antes da etapa 3 (WebGL2 com reserva Canvas).
 GEN-CIV-001 antecipada por autorização do proprietário em develop/gen-civ-001. Base por merge de origin/main (67c187e) sobre origin/develop/gen-orbit-001 (db5bb0f). Etapas separadas de pessoas, trabalho e aldeia, sem publicação.
 GEN-ARCH-000 consolida a Alpha 0.1.3 de origin/main (67c187e, superfície) em develop/gen-orbit-001. A branch está no GitHub em db5bb0f, com GEN-CLIM-001 (1b7885c). GEN-ORBIT-001 implementada, aguardando revisão do proprietário. O merge é local. Clima e órbitas não integram a release oficial.
 Esferas de 160×160. Somente o botão Mover planeta inicia a edição de órbita. Soltar confirma órbita circular, Shift cria elipse, Esc cancela. Sol fixo, sem gravitação mútua ou interferência no clima. Limitações abertas incluem luz fixa independente do Sol, órbitas fora de state avançando por tempo real ativo, um nível de desfazer e inicialização mais lenta.
@@ -168,6 +168,8 @@ nav{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;align-items:cente
 #movePlanet:hover{background:#1e4a58}
 #undoOrbit{color:var(--amber);font-size:11px}
 #placement{align-self:center;text-align:center;font:12px/1.5 Consolas,monospace;padding:7px 14px;border:1px solid #347885;background:#0b202cee;border-radius:6px}
+#placement[data-blocked="true"]{border-color:#dd745e;background:#2b151cf7;color:#ffd6c2}
+#placement[data-blocked="true"] #moveInfo{color:#ff9c82}
 #moveInfo{display:block;color:#8aeaf2;font-size:15px}
 #hud[data-placing="on"] #observatory,#hud[data-placing="on"] .bottom>section:not(.controls),#hud[data-placing="on"] .controls>:not(#movePlanet),#hud[data-placing="on"] #bodies{display:none}
 #hud[data-placing="on"] .controls{grid-column:3;justify-self:end}
@@ -236,7 +238,7 @@ nav{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;align-items:cente
     </aside>
     <nav id="bodies" class="interactive" aria-label="Selecionar corpo celeste"></nav>
     <div id="orbitHint" class="hint"><span><kbd>Arraste</kbd> para girar a câmera · Clique para selecionar · Roda para zoom · <kbd>Mover planeta</kbd> para editar a órbita</span><span id="angles" hidden></span></div>
-    <div id="placement" hidden><strong id="moveInfo"></strong><span>Tempo suspenso · Clique ou solte para posicionar · Shift para elipse · Esc para cancelar</span></div>
+    <div id="placement" hidden><strong id="moveInfo"></strong><span id="moveHelp">Tempo suspenso · Clique ou solte para posicionar · Shift para elipse · Esc para cancelar</span></div>
   </div>
   <div>
     <aside id="observatory" class="panel" aria-label="Fenômenos naturais">
@@ -1083,21 +1085,24 @@ nav{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;align-items:cente
     const width=2*Math.max(1,Math.floor(Math.min(available/2,room)));
     view.left=Math.round(left+(available-width)/2);
     view.top=Math.round(top+(room-width/2)/2);
-    canvas.width=width;canvas.height=width/2;
+    view.width=width;view.height=width/2;
+    fitCanvas(canvas,view.width,view.height);
+    const mini=$('mini');
+    fitCanvas(mini,geo.miniWidth,geo.miniWidth/2,mini.clientWidth,mini.clientHeight);
     Object.assign(canvas.style,{left:view.left+'px',top:view.top+'px',width:width+'px',height:width/2+'px'});
     ctx.imageSmoothingEnabled=false;
     moveMap(0,0);
   }
-  function surfaceScale(){return canvas.width*view.zoom/mapWidth}
+  function surfaceScale(){return view.width*view.zoom/mapWidth}
   function moveMap(dx,dy){
     const s=surfaceScale(),half=mapHeight/(2*view.zoom);
     view.dirty=true;
     view.x=wrap(view.x-dx/s,mapWidth);
     view.y=clamp(view.y-dy/s,half,mapHeight-half);
-    const w=Math.round(canvas.width*view.zoom),h=Math.round(canvas.height*view.zoom);
+    const w=Math.round(view.width*view.zoom),h=Math.round(view.height*view.zoom);
     view.bounds.w=w;view.bounds.h=h;
-    view.bounds.x=Math.round(canvas.width/2-view.x*w/mapWidth);
-    view.bounds.y=Math.round(canvas.height/2-view.y*h/mapHeight);
+    view.bounds.x=Math.round(view.width/2-view.x*w/mapWidth);
+    view.bounds.y=Math.round(view.height/2-view.y*h/mapHeight);
   }
   function updateMapZoom(dt){
     if(view.zoom===view.targetZoom)return;
@@ -1105,7 +1110,7 @@ nav{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;align-items:cente
     view.zoom=lerp(view.zoom,view.targetZoom,1-Math.exp(-dt*22));
     if(Math.abs(view.zoom-view.targetZoom)<.001)view.zoom=view.targetZoom;
     const delta=1/before-1/surfaceScale();
-    view.x+=view.anchorX*canvas.width*delta;view.y+=view.anchorY*canvas.height*delta;
+    view.x+=view.anchorX*view.width*delta;view.y+=view.anchorY*view.height*delta;
     moveMap(0,0);
   }
   function screenIndex(x,y){
@@ -1114,7 +1119,7 @@ nav{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;align-items:cente
   }
   function inspectCell(){
     const px=view.pointerX??.5,py=view.pointerY??.5;
-    const i=screenIndex(clamp(px,0,1)*canvas.width,clamp(py,0,1)*canvas.height);
+    const i=screenIndex(clamp(px,0,1)*view.width,clamp(py,0,1)*view.height);
     const shift=state.climate.shift;
     if(view.inspected===i&&view.inspectedShift===shift)return;
     view.inspectedShift=shift;
@@ -1145,7 +1150,7 @@ nav{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;align-items:cente
           ctx.fillStyle=land?(d>.68?'#e3b576':d>.38?'#865038':'#482f30'):(d>.68?'#80e2dc':d>.38?'#2c8398':'#15456a');
           const u=x+Math.floor((cx+i)*s),v=y+Math.floor((cy+j)*s);
           ctx.fillRect(u,v,Math.ceil(s),Math.ceil(s));
-          if(x>0||x+w<canvas.width)ctx.fillRect(u+(x>0?-w:w),v,Math.ceil(s),Math.ceil(s));
+          if(x>0||x+w<view.width)ctx.fillRect(u+(x>0?-w:w),v,Math.ceil(s),Math.ceil(s));
         }
       }
     }
@@ -1188,7 +1193,7 @@ nav{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;align-items:cente
   }
   function centerVillage(tile){
     view.x=tile%mapWidth+.5;view.y=Math.floor(tile/mapWidth)+.5;
-    view.targetZoom=view.zoom=clamp(35*mapWidth/canvas.width,24,geo.maxZoom);
+    view.targetZoom=view.zoom=clamp(35*mapWidth/view.width,24,geo.maxZoom);
     moveMap(0,0);
   }
   function surfaceClick(e){
@@ -1223,12 +1228,12 @@ nav{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;align-items:cente
     const p=world.people,s=surfaceScale();
     function point(tile){
       const x=wrap(tile%mapWidth+.5-view.x+mapWidth/2,mapWidth)-mapWidth/2;
-      return [Math.round(canvas.width/2+x*s),Math.round(canvas.height/2+(Math.floor(tile/mapWidth)+.5-view.y)*s)];
+      return [Math.round(view.width/2+x*s),Math.round(view.height/2+(Math.floor(tile/mapWidth)+.5-view.y)*s)];
     }
     const box=(x,y,w,h,color)=>{ctx.fillStyle=color;ctx.fillRect(x,y,w,h)};
     if(s>=7){
-      const x0=Math.floor(view.x-canvas.width/(2*s))-1,y0=Math.max(0,Math.floor(view.y-canvas.height/(2*s))-1);
-      const x1=Math.ceil(view.x+canvas.width/(2*s))+1,y1=Math.min(mapHeight,Math.ceil(view.y+canvas.height/(2*s))+1);
+      const x0=Math.floor(view.x-view.width/(2*s))-1,y0=Math.max(0,Math.floor(view.y-view.height/(2*s))-1);
+      const x1=Math.ceil(view.x+view.width/(2*s))+1,y1=Math.min(mapHeight,Math.ceil(view.y+view.height/(2*s))+1);
       for(let row=y0;row<y1;row++)for(let col=x0;col<x1;col++){
         const tile=indexAt(col,row),type=world.kind[tile];
         if(planetMap.height[tile]<0)continue;
@@ -1265,7 +1270,7 @@ nav{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;align-items:cente
     if(s>=7)for(const v of world.villages){
       for(const b of v.project?[...v.buildings,v.project]:v.buildings){
         const [x,y]=point(b.site),u=Math.max(1,Math.round(s/15));
-        if(x<-s||y<-s||x>canvas.width+s||y>canvas.height+s)continue;
+        if(x<-s||y<-s||x>view.width+s||y>view.height+s)continue;
         const rect=(a,d,w,h,c)=>box(x+a*u,y+d*u,w*u,h*u,c);
         const ink='#432e33',wood='#985332',gold='#ffdb86';
         rect(-8,4,17,3,'#59392166');
@@ -1310,7 +1315,7 @@ nav{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;align-items:cente
       if(!p.health[i])continue;
       const tile=p.pos[i],id=p.id[i];
       let [x,y]=point(tile);
-      if(x<-s||y<-s||x>canvas.width+s||y>canvas.height+s)continue;
+      if(x<-s||y<-s||x>view.width+s||y>view.height+s)continue;
       const u=clamp(Math.round(s/(p.age[i]<1800?21:13)),1,4);
       const walk=p.pos[i]!==p.goal[i],stride=walk&&((world.ticks>>1)&1)?1:0;
       if(s<7){
@@ -1338,7 +1343,7 @@ nav{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;align-items:cente
     }
     const mini=$('mini'),g=mini.getContext('2d');
     for(const v of world.villages){
-      const x=(v.origin%mapWidth)*mini.width/mapWidth,y=Math.floor(v.origin/mapWidth)*mini.height/mapHeight;
+      const x=(v.origin%mapWidth)*geo.miniWidth/mapWidth,y=Math.floor(v.origin/mapWidth)*(geo.miniWidth/2)/mapHeight;
       g.fillStyle='#302338';g.fillRect(x-6,y-6,12,12);g.fillStyle='#ffdf87';g.fillRect(x-4,y-4,8,8);
     }
   }
@@ -1356,10 +1361,10 @@ nav{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;align-items:cente
     const mini=$('mini'),g=mini.getContext('2d');
     g.imageSmoothingEnabled=false;
     function layer(image){
-      g.drawImage(image,0,0,mini.width,mini.height);
+      g.drawImage(image,0,0,geo.miniWidth,(geo.miniWidth/2));
       ctx.drawImage(image,x,y,w,h);
       if(x>0)ctx.drawImage(image,x-w,y,w,h);
-      if(x+w<canvas.width)ctx.drawImage(image,x+w,y,w,h);
+      if(x+w<view.width)ctx.drawImage(image,x+w,y,w,h);
     }
     layer(atlas.base);
     if(tint){
@@ -1371,14 +1376,14 @@ nav{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;align-items:cente
     drawSurfaceMarks(marks,g,x,y,w/mapWidth,w);
     if(dust){
       ctx.fillStyle='#9b5430';ctx.globalAlpha=dust/220;
-      ctx.fillRect(0,0,canvas.width,canvas.height);ctx.globalAlpha=1;
+      ctx.fillRect(0,0,view.width,view.height);ctx.globalAlpha=1;
     }
     drawVillage();
-    const mx=wrap(view.x/mapWidth-.5/view.zoom,1)*mini.width;
-    const my=(view.y/mapHeight-.5/view.zoom)*mini.height;
+    const mx=wrap(view.x/mapWidth-.5/view.zoom,1)*geo.miniWidth;
+    const my=(view.y/mapHeight-.5/view.zoom)*(geo.miniWidth/2);
     g.lineWidth=3;g.strokeStyle='#fff';
-    g.strokeRect(mx,my,mini.width/view.zoom,mini.height/view.zoom);
-    if(mx+mini.width/view.zoom>mini.width)g.strokeRect(mx-mini.width,my,mini.width/view.zoom,mini.height/view.zoom);
+    g.strokeRect(mx,my,geo.miniWidth/view.zoom,(geo.miniWidth/2)/view.zoom);
+    if(mx+geo.miniWidth/view.zoom>geo.miniWidth)g.strokeRect(mx-geo.miniWidth,my,geo.miniWidth/view.zoom,(geo.miniWidth/2)/view.zoom);
   }
   const globeSize=160;
   const earthArt={};
@@ -1541,11 +1546,23 @@ nav{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;align-items:cente
     drag.moved=true;
     turnCamera(x,y);
   }
+  let pixelRatio=1;
+  function fitCanvas(node,w,h,cssWidth=w,cssHeight=h){
+    node.width=Math.max(1,Math.round(cssWidth*pixelRatio));
+    node.height=Math.max(1,Math.round(cssHeight*pixelRatio));
+    const g=node.getContext('2d');
+    g.setTransform(node.width/w,0,0,node.height/h,0,0);
+    g.imageSmoothingEnabled=false;
+  }
+  function fitOrbit(){
+    fitCanvas(canvas,W,H,window.innerWidth,window.innerHeight);
+  }
   function resize(){
     cancelDrag();
-    W=Math.max(280,Math.floor(window.innerWidth/2));H=Math.max(220,Math.floor(window.innerHeight/2));canvas.width=W;canvas.height=H;
-    ctx.imageSmoothingEnabled=false;baseScale=Math.min(W/1370,H/1410);makeStars();
-    if(view.active)sizeMap();
+    pixelRatio=window.devicePixelRatio||1;
+    W=window.innerWidth/2;H=window.innerHeight/2;
+    baseScale=Math.min(W/1370,H/1410);makeStars();
+    if(view.active)sizeMap();else fitOrbit();
   }
   let placement=null,previousOrbit=null;
   function orbitPoint(track,angle){
@@ -1563,18 +1580,33 @@ nav{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;align-items:cente
     }
     return orbitPoint(track,angle);
   }
+  const orbitMargin=5;
+  function orbitConflicts(body,track){
+    const inner=track.a*(1-track.e)-body.r;
+    const outer=track.a*(1+track.e)+body.r;
+    return planets.filter(other=>{
+      if(other===body)return false;
+      const {a,e}=other.track;
+      const before=a*(1-e)-other.r-outer;
+      const after=inner-a*(1+e)-other.r;
+      return Math.max(before,after)<orbitMargin-1e-8;
+    });
+  }
   function restoreOrbits(){
     previousOrbit=null;placement=null;
     planets.forEach((p,i)=>{
       p.track={a:p.orbit,e:0,axis:0,phase:i===0?0:(i*.93+.38)%TAU};
       p.pos=positionAt(p.track);
     });
+    for(const body of planets.slice(1)){
+      if(orbitConflicts(body,body.track).length)throw Error('Órbita inicial inválida de '+body.name);
+    }
   }
   function advanceOrbit(track,step){
     track.phase=(track.phase+step*Math.sqrt(79/track.a))%TAU;
   }
   function destination(p,x,z,ellipse){
-    const distance=clamp(Math.hypot(x,z),planets[0].r+p.r+5,650);
+    const distance=clamp(Math.hypot(x,z),planets[0].r+p.r+orbitMargin,650);
     const opposite=ellipse?Math.hypot(p.pos.x,p.pos.z):distance;
     const far=distance>opposite;
     const phase=far?Math.PI:0;
@@ -1590,14 +1622,18 @@ nav{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;align-items:cente
     $('hud').dataset.placing=placement?'on':'off';
     if(placement)canvas.classList.add('placing');else canvas.classList.remove('placing');
     if(placement){
-      const {body,track,pos}=placement;
+      const {body,track,pos,conflicts}=placement;
+      $('placement').dataset.blocked=String(conflicts.length>0);
+      $('moveHelp').textContent=conflicts.length
+        ?'Bloqueada por '+conflicts.map(p=>p.name).join(', ')+' · Escolha outra distância ou use Esc para cancelar'
+        :'Tempo suspenso · Clique ou solte para posicionar · Shift para elipse · Esc para cancelar';
       $('moveInfo').textContent=body.name+' · '+(track.e>.0001?'Elíptica':'Circular')+' · '+format.format(Math.hypot(pos.x,pos.z))+' u';
     }
   }
   function beginPlacement(body){
     if(!body||!body.orbit||view.active||placement)return;
     stopCamera();
-    placement={body,track:body.track,pos:body.pos,zoom:state.zoom,pitch:state.pitch,
+    placement={body,conflicts:[],track:body.track,pos:body.pos,zoom:state.zoom,pitch:state.pitch,
       targetZoom:state.targetZoom,target:{...state.target}};
     state.zoom=state.targetZoom=1;
     state.pitch=.8;
@@ -1615,14 +1651,16 @@ nav{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;align-items:cente
     const c=Math.cos(state.yaw),s=Math.sin(state.yaw);
     move.track=destination(move.body,move.body.pos.x+dx*c+depth*s,move.body.pos.z-dx*s+depth*c,e.shiftKey);
     move.pos=positionAt(move.track);
+    move.conflicts=orbitConflicts(move.body,move.track);
     orbitControls();
   }
   function endPlacement(commit){
     if(!placement)return;
     const move=placement;
-    placement=null;
     drag=null;
     canvas.classList.remove('dragging');
+    if(commit&&move.conflicts.length)return;
+    placement=null;
     if(commit){
       previousOrbit={body:move.body,track:move.body.track};
       move.body.track=move.track;
@@ -1639,6 +1677,7 @@ nav{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;align-items:cente
   function undoMove(){
     if(!previousOrbit||placement||view.active)return;
     const {body,track}=previousOrbit;
+    if(orbitConflicts(body,track).length)return;
     body.track=track;body.pos=positionAt(track);
     previousOrbit=null;
     orbitControls();
@@ -1668,12 +1707,11 @@ nav{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;align-items:cente
     $('cellInfo').hidden=$('mini').hidden=$('mapTools').hidden=!active;
     if(active){
       canvas.classList.add('surface');
-      $('mini').width=geo.miniWidth;$('mini').height=geo.miniWidth/2;
       sizeMap();
     }else{
       canvas.classList.remove('surface');
       Object.assign(canvas.style,{left:'',top:'',width:'',height:''});
-      canvas.width=W;canvas.height=H;ctx.imageSmoothingEnabled=false;
+      fitOrbit();
     }
     $('surface').textContent=active?'Voltar à órbita':'Ver superfície';
     canvas.setAttribute('aria-label',active?'Superfície da Terra em pixel art':'Visualização interativa do Sistema Solar em pixel art');
@@ -1696,6 +1734,8 @@ nav{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;align-items:cente
   }
   function selectUnder(x,y){
     const ordered=[...pickables].reverse();let chosen=null,best=Infinity;
+    const focus=ordered.find(q=>q.p.id===state.selected);
+    if(focus&&Math.hypot(x-focus.x,y-focus.y)<=focus.r)return focus.p;
     for(const q of ordered){const d=Math.hypot(x-q.x,y-q.y);if(d<=Math.max(q.r+4,8)&&d<best){best=d;chosen=q.p}}
     return chosen;
   }
@@ -1848,15 +1888,18 @@ nav{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;align-items:cente
     }
     if(placement){
       const origin=project(placement.body.pos),end=project(placement.pos);
-      drawPath(placement.track,'#76e5ed',1,.86);
+      const blocked=placement.conflicts.length>0;
+      for(const p of placement.conflicts)drawPath(p.track,'#ffbc6a',1.8,.58);
+      drawPath(placement.track,blocked?'#ff715e':'#76e5ed',1,.94);
       ctx.strokeStyle='#c1e7ef';ctx.lineWidth=.8;ctx.globalAlpha=.7;
       ctx.beginPath();ctx.arc(origin.x,origin.y,displayedRadius(placement.body),0,TAU);ctx.stroke();
       ctx.beginPath();ctx.moveTo(origin.x,origin.y);ctx.lineTo(end.x,end.y);ctx.stroke();
       ctx.globalAlpha=1;
     }
   }
+  let bodyOpacity=1;
   function disk(x,y,rx,ry,color,opacity){
-    ctx.fillStyle=color;ctx.globalAlpha=opacity;
+    ctx.fillStyle=color;ctx.globalAlpha=opacity*bodyOpacity;
     ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,TAU);ctx.fill();
   }
   function points(hit){
@@ -1964,7 +2007,7 @@ nav{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;align-items:cente
     const start=front?0:Math.PI;
     for(const [radius,width,color,alpha] of belts){
       ctx.lineWidth=Math.max(.46,r*open*width);
-      ctx.globalAlpha=alpha*(front?1:.76);
+      ctx.globalAlpha=bodyOpacity*alpha*(front?1:.76);
       ctx.strokeStyle=color;
       ctx.beginPath();ctx.ellipse(x,y,r*radius,r*open*radius,tilt,start,start+Math.PI);ctx.stroke();
     }
@@ -1985,26 +2028,43 @@ nav{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;align-items:cente
     }
     rings(item,false);
     const size=Math.max(5,Math.round(r*2)),left=Math.round(x-size/2),top=Math.round(y-size/2);
+    ctx.globalAlpha=bodyOpacity;
     ctx.drawImage(sprites.get(p.id),left,top,size,size);
+    ctx.globalAlpha=1;
     drawAftermath(item);
     rings(item,true);
     if((p.id===state.selected&&r<26)||placement?.body===p){
-      ctx.strokeStyle='#aee9f2';ctx.lineWidth=.8;
+      ctx.strokeStyle=placement?.conflicts.length?'#ff8368':'#aee9f2';ctx.lineWidth=.8;
       ctx.beginPath();ctx.arc(x,y,r+4,0,TAU);ctx.stroke();
     }
   }
+  function extent(item){
+    const rings=item.p.id==='saturn'?2.1:item.p.id==='uranus'?1.72:1;
+    return item.r*rings;
+  }
   function drawLabels(){
     const boxes=[];
-    const items=pickables.filter(q=>q.x>=0&&q.x<=W&&q.y>=0&&q.y<=H&&(state.zoom<4.4||q.p.id===state.selected&&q.r<34));
+    const items=pickables.filter(q=>q.opacity>.5&&q.x>=0&&q.x<=W&&q.y>=0&&q.y<=H&&
+      (state.zoom<4.4||q.p.id===state.selected&&q.r<34));
     items.sort((a,b)=>(b.p.id===state.selected)-(a.p.id===state.selected)||b.r-a.r);
-    const overlaps=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
-    ctx.textAlign='left';ctx.textBaseline='top';ctx.font='8px Consolas, monospace';ctx.lineWidth=2.5;ctx.strokeStyle='#080b17';
-    for(const {p,x,y,r} of items){
-      const w=p.name.length*4.9+2,h=9;
-      const candidates=[{x:x-w/2,y:y+r+5},{x:x-w/2,y:y-r-h-5},{x:x+r+5,y:y-h/2},{x:x-r-w-5,y:y-h/2}].map(q=>({...q,w,h}));
-      const box=candidates.find(q=>q.x>=2&&q.y>=2&&q.x+q.w<W-2&&q.y+q.h<H-2&&!boxes.some(b=>overlaps(q,b))&&!pickables.some(b=>overlaps(q,{x:b.x-b.r-1,y:b.y-b.r-1,w:2*b.r+2,h:2*b.r+2})));
-      if(!box)continue;
-      boxes.push(box);ctx.fillStyle=p.id===state.selected?'#d9faff':'#9fb3c6';ctx.strokeText(p.name,Math.round(box.x),Math.round(box.y));ctx.fillText(p.name,Math.round(box.x),Math.round(box.y));
+    ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='600 7px "Segoe UI", sans-serif';
+    ctx.lineWidth=2;ctx.strokeStyle='#080b17';
+    for(const item of items){
+      const {p,x,y}=item;
+      const metrics=ctx.measureText(p.name);
+      const w=Math.ceil(Math.max(metrics.width/2,metrics.actualBoundingBoxLeft,metrics.actualBoundingBoxRight))+2;
+      const h=Math.ceil(Math.max(metrics.actualBoundingBoxAscent,metrics.actualBoundingBoxDescent))+2;
+      const gap=extent(item)+6;
+      for(const [dx,dy] of [[0,1],[0,-1],[1,0],[-1,0],[1,1],[-1,1],[1,-1],[-1,-1]]){
+        const cx=Math.round(x+dx*(gap+w)),cy=Math.round(y+dy*(gap+h));
+        if(cx<w||cy<h||cx+w>W||cy+h>H)continue;
+        if(boxes.some(b=>Math.abs(cx-b.x)<w+b.w+1&&Math.abs(cy-b.y)<h+b.h+1))continue;
+        if(pickables.some(q=>Math.hypot(Math.max(0,Math.abs(cx-q.x)-w),Math.max(0,Math.abs(cy-q.y)-h))<extent(q)+3))continue;
+        boxes.push({x:cx,y:cy,w,h});
+        ctx.fillStyle=p.id===state.selected?'#d9faff':'#b6ccdf';
+        ctx.strokeText(p.name,cx,cy);ctx.fillText(p.name,cx,cy);
+        break;
+      }
     }
   }
   function render(){
@@ -2012,8 +2072,23 @@ nav{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;align-items:cente
     updateEarthSprite();
     drawBackground();drawOrbits();
     pickables=planets.map(p=>({...project(p===placement?.body?placement.pos:p.pos),r:displayedRadius(p),p})).sort((a,b)=>a.depth-b.depth);
-    for(const item of pickables)drawPlanet(item);
+    const focused=placement?null:pickables.find(q=>q.p.id===state.selected);
+    for(const item of pickables){
+      if(focused&&item.depth>focused.depth){
+        const separation=Math.hypot(item.x-focused.x,item.y-focused.y);
+        const overlap=extent(item)+extent(focused)-separation;
+        bodyOpacity=1-.93*clamp((overlap+2)/Math.max(2,Math.min(item.r,focused.r)*.6),0,1);
+      }
+      item.opacity=bodyOpacity;
+      drawPlanet(item);
+      bodyOpacity=1;
+    }
     drawImpacts();
+    if(placement)for(const q of pickables){
+      if(!placement.conflicts.includes(q.p))continue;
+      ctx.strokeStyle='#ffbd6a';ctx.lineWidth=1.2;
+      ctx.beginPath();ctx.arc(q.x,q.y,q.r+3,0,TAU);ctx.stroke();
+    }
     drawLabels();
   }
   function advanceTime(){
@@ -2046,6 +2121,7 @@ nav{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;align-items:cente
     return dt;
   }
   function drawFrame(dt){
+    if((window.devicePixelRatio||1)!==pixelRatio)resize();
     const target=planets.find(p=>p.id===state.selected)?.pos??{x:0,y:0,z:0};
     if(!view.active&&!placement)coast(dt);
     const angles=$('angles');
@@ -2142,8 +2218,8 @@ nav{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;align-items:cente
     if(drag&&drag.id!==e.pointerId)return;
     if(placement){previewOrbit(e);return}
     if(view.active){
-      view.pointerX=(e.clientX-view.left)/canvas.width;
-      view.pointerY=(e.clientY-view.top)/canvas.height;
+      view.pointerX=(e.clientX-view.left)/view.width;
+      view.pointerY=(e.clientY-view.top)/view.height;
       if(!drag)return;
       if(Math.hypot(e.clientX-drag.ox,e.clientY-drag.oy)>4)drag.moved=true;
       moveMap(e.clientX-drag.x,e.clientY-drag.y);
@@ -2178,7 +2254,7 @@ nav{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;align-items:cente
     if(placement)return;
     const delta=clamp(e.deltaY,-240,240);
     if(view.active){
-      zoomBy(Math.exp(-delta*.0048),(e.clientX-view.left)/canvas.width,(e.clientY-view.top)/canvas.height);
+      zoomBy(Math.exp(-delta*.0048),(e.clientX-view.left)/view.width,(e.clientY-view.top)/view.height);
       return;
     }
     if(!state.selected&&delta<0){

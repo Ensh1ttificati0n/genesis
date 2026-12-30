@@ -2,9 +2,20 @@
 
 Estado em 2026-12-30. Leia também o bloco inicial de index.html, GPT.md e PLAN.md antes de continuar.
 
-## GEN-GFX-001 — etapa 1 em revisão local
+## GEN-GFX-001 — etapa 2 em revisão local
 
-A branch `develop/gen-gfx-001` parte de `origin/develop/gen-civ-001` (ca08fca). O proprietário autorizou dedicar o arrasto orbital à câmera. Nenhuma integração, alteração de versão ou publicação. Parar para teste e aprovação antes da etapa 2.
+A etapa 1 aprovada está no commit local `0e30df3c049c4dd34c067eeb5b83aee798bcbaa6`. A etapa 2 está na mesma branch, sem integração ou publicação. Aguardar nova aprovação antes da etapa 3.
+
+- A faixa ocupada vai de a(1−e)−r até a(1+e)+r. A margem mínima entre as bordas é 5 u, com tolerância numérica de 1e−8. Verificação dos 36 pares incluindo o Sol, com 30 u de folga mínima inicial entre Mercúrio e Vênus. A prévia inválida lista todos os conflitos, permanece aberta e conserva a órbita e o histórico. Desfazer revalida a trajetória anterior e o reinício verifica todas as órbitas originais.
+- Na reprodução a 327 u, antes a Terra ocupava a faixa de Júpiter. Agora o aviso cita Júpiter e a Terra mantém 184 u. No alinhamento frontal, Júpiter chega a 7% de opacidade, preservando a Terra e sua seleção. Quando não há espaço livre para um rótulo, ele é omitido. O buffer do Canvas segue a dimensão CSS multiplicada por devicePixelRatio, com interpolação desativada para sprites e mapa.
+- npm test com Node 24.14.1 e testes visuais de órbitas, geografia, aldeia e espaçamento aprovados. tests/spacing-visual.cjs verificou 96 orientações e 787 nomes por escala em 1×, 1,25× e 2× no Chromium, além de seleção, mapa, minimapa e ponteiro. Os testes de posicionamento usam distâncias válidas. A elipse extrema de teste continua verificada geometricamente, mas sua confirmação é bloqueada. Cobertura de 200 fases por elipse, entradas válidas, múltiplos conflitos, desfazer e reinícios sucessivos.
+- `node tests/electron-frames.cjs` com janela em foco, simulação ativa e arrasto. Electron 45.8.3, área útil 1264 × 761, DPR 1. O Canvas passou de 632 × 380 a 1264 × 761. Após 60 quadros, medidos 360 intervalos de requestAnimationFrame por cenário. Média de 5,556 ms antes e depois nos dois casos. P95 no sistema 5,7 → 5,6 ms, Terra 5,6 → 5,7 ms. Memória residente do processo de renderização em MiB, sistema 155,21 → 158,20 e Terra 162,57 → 160,08. A cadência do navegador não mede diretamente a apresentação física da GPU. Uma tentativa foi descartada por perda do identificador da janela em foco na coleta de memória. O teste passou a buscar o processo pela URL e continua exigindo foco durante a medição.
+- `node tests/camera-bench.cjs 0e30df3` e depois sem argumento. Mediana por chamada em Chromium, 1280 × 800 de 0,3408 → 0,3700 ms e 1920 × 1080 de 0,3583 → 0,4433 ms. As medições dependem da carga e da máquina. A memória de GPU e o desempenho em monitores físicos de alta densidade não foram aferidos.
+- Windows x64, build isolado com publicação desativada, verify:dist e tests/windows.cjs offline aprovados. Sem assinatura, instalação ou atualização online.
+
+## GEN-GFX-001 — etapa 1 aprovada
+
+A branch `develop/gen-gfx-001` parte de `origin/develop/gen-civ-001` (ca08fca). O proprietário autorizou dedicar o arrasto orbital à câmera. Nenhuma integração, alteração de versão ou publicação. A etapa 1 foi aprovada antes do início da etapa 2.
 
 - Antes das alterações, npm test passou com Node 24.14.1. Reprodução em Chromium 159 com a Terra em foco e tempo pausado. Arrastar de (640,384) até (800,440) alterou o raio orbital de 184 para 175,448 e manteve o azimute em 0,32 rad. A nova asserção de câmera falhou na base porque a prévia abriu indevidamente.
 - Controles atuais. Acima de quatro pixels CSS de deslocamento o arrasto gira a câmera, inclusive sobre um planeta. Um quarto da largura corresponde a 90°. Elevação limitada a ±88°. A velocidade decai por até 320 ms após soltar. Clicar interrompe a inércia. O indicador de ângulos aparece durante o giro. A simulação continua durante o giro se já estiver em execução. Só **Mover planeta** inicia a prévia e suspende o tempo para editar. O arrasto do mapa mantém a navegação terrestre.
@@ -145,7 +156,7 @@ A forma global é estilizada, com orientação orbital fixa e alongamento perto 
 
 ## Próximo desenvolvimento
 
-Aguardar teste e aprovação do proprietário para a etapa 1 da GEN-GFX-001. Depois, confirmar o início da etapa 2 conforme o [plano](PLAN.md).
+Aguardar teste e aprovação da etapa 2 da GEN-GFX-001 antes de iniciar as esferas da etapa 3, conforme o [plano](PLAN.md).
 
 ## Evidências e limites anteriores
 - Teste local Node 24 com DOM/Canvas simulado: 1.100 intervalos de 8.400.000 segundos no máximo, depois 1 segundo a 1 ano/s. Resultado exato de 9.240.000.000.000.001 anos. Uma execução levou 1,70 s e variou o heap em +983.336 bytes. Essas medidas incluem o desenho simulado, dependem da coleta de lixo e não representam o FPS real.

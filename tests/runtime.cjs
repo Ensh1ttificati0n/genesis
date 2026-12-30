@@ -20,7 +20,9 @@ class Canvas extends Element {
   constructor(id=''){super(id);this.width=640;this.height=400;this.clientWidth=1280;this.clientHeight=800;this.draws=[];const c=this;this.ctx={
     createImageData(w,h){return {data:new Uint8ClampedArray(w*h*4),width:w,height:h}},
     putImageData(d){c.image=d},drawImage(img,x,y,w,h){c.draws.push({img,x,y,w,h})},
-    fillRect(x,y,w,h){if(x===0&&y===0&&w===c.width&&h===c.height)c.draws=[];},
+    setTransform(a,b,d,e){this.sx=a;this.sy=e},
+    measureText(name){return {width:name.length*4,actualBoundingBoxLeft:0,actualBoundingBoxRight:0,actualBoundingBoxAscent:4,actualBoundingBoxDescent:4}},
+    fillRect(x,y,w,h){if(x===0&&y===0&&w*this.sx===c.width&&h*this.sy===c.height)c.draws=[];},
     strokeRect(){},beginPath(){},arc(){},ellipse(){},fill(){},stroke(){},moveTo(){},lineTo(){},strokeText(){},fillText(){}
   }}
   getContext(){return this.ctx}
@@ -30,7 +32,7 @@ const ids={hud:new Element('hud'),mini:new Canvas('mini'),mapTools:new Element('
 for(const id of ['movePlanet','undoOrbit','pause','spark','out','in','overview','reset','cancelReset','confirmReset'])ids[id]=new Button(id);
 ids.resetDialog=Object.assign(new Element('resetDialog'),{open:false,showModal(){this.open=true},close(){this.open=false}});
 ids.journal=Object.assign(new Element('journal'),{open:false,showModal(){this.open=true},close(){this.open=false}});
-for(const id of ['orbitHint','placement','moveInfo','coords','mapClimate','orbitClimate','localClimate','ground','cellInfo','elevation','entries','conditions','eventPhase','eventTitle','eventTime','eventCount'])ids[id]=new Element(id);
+for(const id of ['orbitHint','placement','moveInfo','moveHelp','coords','mapClimate','orbitClimate','localClimate','ground','cellInfo','elevation','entries','conditions','eventPhase','eventTitle','eventTime','eventCount'])ids[id]=new Element(id);
 for(const id of ['trackEvent','showJournal','closeJournal'])ids[id]=new Button(id);
 for(const id of ['bodyType','bodyName','bodyInfo','life','lifeText','lifeProgress','lifeState','lifeBar','rate','year','zoomLabel'])ids[id]=new Element(id);
 const handlers={};let now=0,frame=null;
@@ -40,7 +42,7 @@ const mock={
  window:win,HTMLInputElement:Input,HTMLButtonElement:Button,performance:{now:()=>now},
  requestAnimationFrame:fn=>{frame=fn;return 1},cancelAnimationFrame(){},console
 };
-vm.runInNewContext(source.replace('  resize();startSimulation();','  window.readWorld=()=>state;window.map=()=>({view,atlas,terrain,terrainSeed,planetMap,geo,geoIndex,diskIndex,screenIndex,locate,block,indexAt,terrainType,environmentType,moveMap,field,thermal,climateAt,temperature,frozen,sprites,planets,positionAt,project});resize();startSimulation();'),mock);
+vm.runInNewContext(source.replace('  resize();startSimulation();','  window.readWorld=()=>state;window.map=()=>({view,atlas,terrain,terrainSeed,planetMap,geo,geoIndex,diskIndex,screenIndex,locate,block,indexAt,terrainType,environmentType,moveMap,field,thermal,climateAt,temperature,frozen,sprites,planets,positionAt,project,destination,orbitConflicts});resize();startSimulation();'),mock);
 function positions(){return ids.space.draws.map(({x,y,w,h})=>[x,y,w,h]);}
 const initial=positions();
 function jump(ms){now+=ms;frame(now);}
@@ -431,6 +433,21 @@ console.log('OK: clima, áreas ponderadas, gelo oceânico, degelo, impacto, órb
 
 reset();speed(0);
 const {planets,positionAt,project}=win.map();
+const {destination,orbitConflicts}=win.map();
+function verifySpacing(){
+  let min=Infinity;
+  for(const [i,p] of planets.entries()){
+    const {a,e}=p.track;
+    assert(a*(1+e)<=650+1e-8);
+    for(const q of planets.slice(0,i)){
+      const gap=Math.max(a*(1-e)-q.track.a*(1+q.track.e),q.track.a*(1-q.track.e)-a*(1+e))-p.r-q.r;
+      assert(gap>=5-1e-8,p.name+' / '+q.name+' gap '+gap);
+      min=Math.min(min,gap);
+    }
+  }
+  return min;
+}
+assert.equal(verifySpacing(),30);
 const originals=planets.map(p=>positionAt(p.track));
 const pointer=(name,clientX,clientY,shiftKey=false)=>ids.space.dispatch(name,{button:0,pointerId:17,clientX,clientY,shiftKey});
 select('sun');
@@ -443,23 +460,26 @@ for(const [index,body] of planets.entries()){
   const old=body.track;
   const yaw=win.readWorld().yaw;
   ids.movePlanet.dispatch('click');
-  pointer('pointermove',806,410);
+  const tx=640+(body.orbit+8)*800/1410,ty=384;
+  pointer('pointermove',tx,ty);
   assert.equal(ids.placement.hidden,false);
   assert.equal(body.track,old);
   handlers.keydown({key:'Shift',preventDefault(){}});
   assert.match(ids.moveInfo.textContent,/Elíptica/);
   handlers.keyup({key:'Shift'});
   assert.match(ids.moveInfo.textContent,/Circular/);
-  pointer('pointerdown',806,410);
-  pointer('pointerup',806,410);
+  pointer('pointerdown',tx,ty);
+  pointer('pointerup',tx,ty);
+  verifySpacing();
   assert.equal(win.readWorld().yaw,yaw);
   assert.equal(body.track.e,0);
   assert.equal(body.pos.y,0);
   assert.equal(ids.placement.hidden,true);
   assert.equal(ids.undoOrbit.hidden,false);
   const projected=project(body.pos);
-  assert(Math.abs(projected.x*2-806)<1e-8&&Math.abs(projected.y*2-410)<1e-8);
+  assert(Math.abs(projected.x*2-tx)<1e-8&&Math.abs(projected.y*2-ty)<1e-8);
   ids.undoOrbit.dispatch('click');
+  verifySpacing();
   assert.equal(body.track,old);
   assert.deepEqual(body.pos,originals[index]);
 }
@@ -531,31 +551,74 @@ assert(!ids.placement.hidden);
 ids.space.dispatch('pointercancel');
 assertFixedOrbits();
 console.log('OK: câmera sobre oito planetas, volta completa, limiar, polos, inércia, interrupção e órbitas intactas.');
-ids.movePlanet.dispatch('click');
-pointer('pointerdown',0,0,true);pointer('pointerup',0,0,true);
+function tryDistance(r,shift=false){
+  const px=640+r*800/1410;
+  pointer('pointermove',px,384,shift);
+  pointer('pointerdown',px,384,shift);pointer('pointerup',px,384,shift);
+  verifySpacing();
+}
+const edit=()=>{select('earth');ids.movePlanet.dispatch('click')};
+edit();
+const initialEarth=earthBody.track;
+tryDistance(327);
+assert.match(ids.moveHelp.textContent,/Júpiter/);
+assert.equal(earthBody.track,initialEarth);
+assert(!ids.placement.hidden&&ids.undoOrbit.hidden);
+tryDistance(215.999,true);
+assert.match(ids.moveHelp.textContent,/Marte/);
+tryDistance(650,true);
+assert.match(ids.moveHelp.textContent,/Marte.*Júpiter.*Saturno.*Urano.*Netuno/);
+assert.equal(earthBody.track,initialEarth);
+tryDistance(215,true);
+assert(ids.placement.hidden);
+assert(Math.abs(earthBody.track.a*(1+earthBody.track.e)-215)<1e-8);
+ids.undoOrbit.dispatch('click');verifySpacing();
+assert.equal(earthBody.track,initialEarth);
+edit();
+tryDistance(800);
 assert(Math.abs(Math.hypot(earthBody.pos.x,earthBody.pos.z)-650)<1e-8);
+const distant=earthBody.track;
+const inner=destination(earthBody,0,0,true);
+assert(inner.e>.8&&inner.e<1);
+assert(orbitConflicts(earthBody,inner).length>0);
+edit();
+tryDistance(0,true);
+assert.equal(earthBody.track,distant);
+assert(!ids.placement.hidden);
+ids.movePlanet.dispatch('click');
+ids.undoOrbit.dispatch('click');verifySpacing();
+assert.equal(earthBody.track,initialEarth);
+edit();tryDistance(205,true);
 const outer=earthBody.track;
 assert(Math.abs(outer.a*(1-outer.e)-earthBody.orbit)<1e-8);
-assert(Math.abs(outer.a*(1+outer.e)-650)<1e-8);
-select('earth');ids.movePlanet.dispatch('click');
-pointer('pointerdown',640,384,true);pointer('pointerup',640,384,true);
-const inner=earthBody.track;
-assert(inner.e>.8&&inner.e<1);
-for(let i=0;i<200;i++){
-  const phase=Math.PI*i/100;
-  const {x,z}=positionAt({...inner,phase});
-  const radius=Math.hypot(x,z);
-  assert(radius>=planets[0].r+earthBody.r+5-1e-7&&radius<=650+1e-7);
-  const second=Math.hypot(x+2*inner.a*inner.e*Math.cos(inner.axis),z+2*inner.a*inner.e*Math.sin(inner.axis));
-  assert(Math.abs(radius+second-2*inner.a)<1e-7);
+assert(Math.abs(outer.a*(1+outer.e)-205)<1e-8);
+edit();tryDistance(166,true);
+assert.notEqual(earthBody.track,outer);
+for(const track of [inner,outer,earthBody.track]){
+  for(let i=0;i<200;i++){
+    const phase=Math.PI*i/100;
+    const {x,z}=positionAt({...track,phase});
+    const radius=Math.hypot(x,z);
+    assert(radius>=planets[0].r+earthBody.r+5-1e-7&&radius<=650+1e-7);
+    const second=Math.hypot(x+2*track.a*track.e*Math.cos(track.axis),z+2*track.a*track.e*Math.sin(track.axis));
+    assert(Math.abs(radius+second-2*track.a)<1e-7);
+  }
 }
 const savedPhase=outer.phase;
 speed(2);jump(1000);speed(0);
 ids.undoOrbit.dispatch('click');
+verifySpacing();
 assert.equal(earthBody.track,outer);assert.notEqual(outer.phase,savedPhase);
 assert.deepEqual(earthBody.pos,positionAt(outer));
 assert.deepEqual(planets[0].pos,originals[0]);
-reset();
+for(let i=0;i<3;i++){
+  edit();
+  tryDistance(327,true);
+  assert(!ids.placement.hidden);
+  reset();speed(0);
+  assert.equal(verifySpacing(),30);
+}
+console.log('OK: 36 pares iniciais, folga mínima 30 u, margem de 5 u, bloqueios nomeados, desfazer e reinícios seguros.');
 assert.deepEqual(positions(),initial);
 assert(ids.undoOrbit.hidden&&ids.placement.hidden);
 assert(planets.every(p=>p.track.a===p.orbit&&p.track.e===0));

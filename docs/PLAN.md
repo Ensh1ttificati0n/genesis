@@ -7,7 +7,7 @@
 Base em `origin/develop/gen-civ-001` (ca08fca). O proprietário autorizou mudar o gesto orbital. Arrastar controla a câmera e **Mover planeta** inicia o posicionamento. Entregar uma etapa por vez e aguardar aprovação antes de avançar. Preservar simulação, relógio, sementes e arquivo autocontido. Registrar tempo por quadro e memória antes e depois.
 
 1. Controles. Giro horizontal contínuo, limites verticais próximos dos polos, sensibilidade relativa à janela, inércia curta interrompida pelo clique, zoom suave e Esc.
-2. Sobreposição e nitidez. Validar faixas orbitais com raios e margem, sinalizar a prévia inválida, esmaecer oclusores, proteger nomes e foco e usar a resolução física da tela.
+2. Sobreposição e nitidez. Margem de cinco unidades entre bordas, conferir as órbitas iniciais, desfazer e reinício. Identificar os planetas conflitantes. Comparar capturas e intervalos de quadros com o Electron aberto. Validar faixas orbitais com raios e margem, sinalizar a prévia inválida, esmaecer oclusores, proteger nomes e foco e usar a resolução física da tela.
 3. Esferas WebGL2 com shaders próprios entre fundo e efeitos. Manter o Canvas de reserva, usar planetMap para alinhar Terra, gelo, plâncton e crateras. Nos demais planetas, ruído 3D por semente. Verificar polos, emenda, rotação, nuvens, atmosferas, anéis, iluminação solar, leitura noturna e pixel art.
 
 ## GEN-CIV-001 — primeira aldeia viva

@@ -4,8 +4,8 @@ Status: DONE = implementado/verificado no escopo indicado; TODO = planejado; BLO
 
 ## GEN-GFX-001 — revisão por etapas
 
-- [x] 1. Giro sobre qualquer corpo e reposicionamento exclusivo pelo botão **Mover planeta**. Implementação local aguardando teste do proprietário.
-- [ ] 2. Validar órbitas e resolver oclusão, nomes e resolução após aprovação da etapa 1.
+- [x] 1. Giro sobre qualquer corpo e reposicionamento exclusivo pelo botão **Mover planeta**. Aprovada pelo proprietário, commit local 0e30df3.
+- [x] 2. Faixas orbitais, bloqueios com nomes, oclusão, rótulos e resolução física. Verificada localmente, aguardando teste do proprietário.
 - [ ] 3. Renderizar esferas WebGL2 e manter a alternativa Canvas após aprovação da etapa 2.
 
 ## GEN-CIV-001 — primeira aldeia viva
