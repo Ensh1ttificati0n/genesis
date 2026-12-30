@@ -1,6 +1,8 @@
-# GENESIS — GEN-ORBIT-001 em revisão local
+# GENESIS — Alpha 0.1.3 · desenvolvimento
 
-A [Alpha 0.1.3](https://github.com/Ensh1ttificati0n/genesis/releases/tag/v0.1.3) inclui a superfície terrestre. O [clima](https://github.com/Ensh1ttificati0n/genesis/tree/develop/gen-clim-001) está em revisão no GitHub. A branch local `develop/gen-orbit-001` parte desse trabalho, acrescenta os novos planetas e mantém a versão interna 0.1.2 da base. Para revisar sem instalar, abra `index.html` desta branch.
+A [Alpha 0.1.3 publicada](https://github.com/Ensh1ttificati0n/genesis/releases/tag/v0.1.3) inclui a superfície terrestre. A branch [develop/gen-orbit-001](https://github.com/Ensh1ttificati0n/genesis/tree/develop/gen-orbit-001) no GitHub inclui também o [clima](https://github.com/Ensh1ttificati0n/genesis/tree/develop/gen-clim-001) e a movimentação dos planetas. A GEN-ORBIT-001 está implementada e aguarda revisão do proprietário.
+
+A consolidação local GEN-ARCH-000 usa a versão 0.1.3 da main. Identifique este pacote pelo banner **ALPHA 0.1.3 · DEV LOCAL**. Para revisar sem instalar, abra `index.html` desta branch.
 
 Sandbox espacial instalável para desktop, com visual pixel art. O primeiro alvo é **Windows x64**; o HTML também abre diretamente no navegador para prototipagem.
 
@@ -65,7 +67,7 @@ Depois de `npm test`, execute `node tests/geography-visual.cjs` para gerar captu
 
 ## 3. Gerar o instalador
 
-**Limitação do empacotamento simplificado.** No Windows x64, `npm run pack` gerou o executável sem `resources/app-update.yml`. O launcher exibiu apenas GENESIS e a verificação do repositório falhou. Para validar o launcher junto com o jogo, use o pacote completo gerado pelos comandos abaixo. O protótipo mantém o número 0.1.2 e deve ser testado separadamente da instalação oficial.
+**Limitação do empacotamento simplificado.** No Windows x64, `npm run pack` gerou o executável sem `resources/app-update.yml`. O launcher exibiu apenas GENESIS e a verificação do repositório falhou. Para validar o launcher junto com o jogo, use o pacote completo gerado pelos comandos abaixo. O pacote de desenvolvimento tem o mesmo número da versão oficial. Teste-o separadamente.
 
 No Windows, após npm ci:
 
@@ -74,7 +76,7 @@ npm run dist
 npm run verify:dist
 ```
 
-O resultado esperado é `dist/GENESIS-Setup-0.1.2-x64.exe` (instalador NSIS); o builder também gera metadata/arquivos auxiliares de update quando aplicável. A execução é local, sem publicação. Não envie node_modules ou dist para o GitHub.
+O resultado esperado é `dist/GENESIS-Setup-0.1.3-x64.exe` (instalador NSIS); o builder também gera metadata/arquivos auxiliares de update quando aplicável. A execução é local, sem publicação. Não envie node_modules ou dist para o GitHub.
 
 O instalador inicial não tem assinatura de código; o Windows pode mostrar um aviso de editor desconhecido. Para distribuir amplamente, planeje assinatura de código e valide o instalador em uma máquina limpa. Não desative a proteção do Windows.
 
@@ -104,10 +106,10 @@ Para oferecer atualizações sem credenciais, uma próxima versão precisa usar 
 
 ## 5. Próximas versões
 
-Leia primeiro o bloco de memória no início do index.html e GPT.md. Atualize ambos mantendo-os idênticos, modifique somente o que foi solicitado, atualize novidades.txt e a versão visível no HTML. Para incrementar pacote e lockfile de forma consistente:
+Leia primeiro o bloco de memória no início do index.html e GPT.md. Atualize ambos mantendo-os idênticos, modifique somente o que foi solicitado, atualize novidades.txt e a versão visível no HTML. Somente para uma futura release autorizada, defina `$versaoAprovada` com a versão escolhida antes de atualizar o pacote e o lockfile.
 
 ```powershell
-npm version 0.1.3 --no-git-tag-version
+npm version $versaoAprovada --no-git-tag-version
 npm test
 ```
 
@@ -157,4 +159,4 @@ Faça upload apenas dos arquivos alterados, incluindo package-lock.json quando a
 
 ## Planejamento e retomada do desenvolvimento
 
-Antes de continuar uma nova sessão, leia [AGENTS.md](AGENTS.md), o comentário de memória no topo de index.html e [GPT.md](GPT.md), depois [docs/PLAN.md](docs/PLAN.md) e [docs/CONTEXT.md](docs/CONTEXT.md). Consulte [docs/ROADMAP.md](docs/ROADMAP.md) para escolher a tarefa. O reinício completo chegou na Alpha 0.1.1. A Alpha 0.1.2 introduziu os impactos. GEN-SURF-002 está em revisão local sobre GEN-SURF-001. A próxima proposta é GEN-CLIM-001. Clima global, congelamento e degelo seguem no planejamento. A expansão procedural além do Sistema Solar fica para o futuro. Leia [docs/PLANETA_VIVO.md](docs/PLANETA_VIVO.md) para a direção criativa/técnica detalhada. A implementação não deve começar sem confirmação do escopo.
+Antes de continuar uma nova sessão, leia [AGENTS.md](AGENTS.md), o comentário de memória no topo de index.html e [GPT.md](GPT.md), depois [docs/PLAN.md](docs/PLAN.md) e [docs/CONTEXT.md](docs/CONTEXT.md). Consulte [docs/ROADMAP.md](docs/ROADMAP.md) para escolher a tarefa. O reinício completo chegou na Alpha 0.1.1. A Alpha 0.1.2 introduziu os impactos. A Alpha 0.1.3 integrou a GEN-SURF-002. O desenvolvimento de clima e órbitas está registrado em [CONTEXT.md](docs/CONTEXT.md). A expansão procedural além do Sistema Solar fica para o futuro. Leia [docs/PLANETA_VIVO.md](docs/PLANETA_VIVO.md) para a direção criativa/técnica detalhada. A implementação não deve começar sem confirmação do escopo.

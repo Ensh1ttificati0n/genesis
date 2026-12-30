@@ -2,6 +2,17 @@
 
 Status: DONE = implementado/verificado no escopo indicado; TODO = planejado; BLOCKED = impedimento registrado. Versões futuras são candidatas; não prometer prazos nem incrementar versão só por planejar.
 
+## GEN-CIV-001 — primeira aldeia viva
+
+O proprietário autorizou antecipar a civilização na ordem proposta. Base de `develop/gen-civ-001` por merge de 67c187e em db5bb0f, sem rebase. Entregas locais em etapas verificadas.
+
+- [x] 0. Consolidar a Alpha 0.1.3, sem mudar o jogo.
+- [ ] 1. Criar dez adultos em terra, simular necessidades e deslocamento por ticks inteiros, animar e inspecionar indivíduos. Com população, 0,1 a 1 ano/s. Tempo real fica para depois.
+- [ ] 2. Gerar recursos por semente, reservar alvos e transportar a produção até o armazém.
+- [ ] 3. Construir a aldeia, distribuir trabalho, herdar características e criar filhos.
+
+Sem Worker, WebGL, modularização ou efeitos de clima e impactos sobre as pessoas. A evolução do plâncton até os habitantes permanece adiada.
+
 ## v0.1.0 — Alpha inicial
 - [x] **GEN-ALPHA-001** — Sol e oito planetas, pixel art, câmera/zoom e seleção.
 - [x] **GEN-ALPHA-002** — Terra habitável, faísca, plânctons e tempo até 1M anos/s.
@@ -26,15 +37,30 @@ Status: DONE = implementado/verificado no escopo indicado; TODO = planejado; BLO
 - [x] **GEN-SURF-001** — Entrada/saída da superfície 2D da Terra a partir da órbita, mapa pixelado original e navegável com pan/zoom. Uma única simulação: estado da Terra, seleção, tempo, faísca, impactos e reinício preservados.
   - Protótipo em `develop/gen-surf-001` de 320 × 192 com minimapa e semente 17. Ver decisões em [PLANETA_VIVO.md](PLANETA_VIVO.md#protótipo-gen-surf-001) e testes em [CONTEXT.md](CONTEXT.md).
 - [x] **GEN-SURF-002** — Geografia híbrida global, 1024 × 512 células, longitude circular, relevo, oito terrenos, seis ambientes estáticos e consultas por região e chunk. A esfera, os impactos, a superfície e o minimapa consultam a mesma grade.
-  - Integrada de `develop/gen-surf-002` (cd03bec). Ver [decisões](PLANETA_VIVO.md#gen-surf-002--terra-global-em-revisão) e [validação](CONTEXT.md).
+  - Integrada de `develop/gen-surf-002` (cd03bec). Ver [decisões](PLANETA_VIVO.md#gen-surf-002--terra-global) e [validação](CONTEXT.md).
 
 ## Clima planetário — em revisão
 - [x] **GEN-CLIM-001** — Temperatura dinâmica, congelamento, água líquida e degelo. Commit `1b7885c` em `origin/develop/gen-clim-001`. A disponibilidade de água líquida é um indicador ambiental. Habitabilidade biológica e consequências sobre a vida aguardam outro marco.
 - [ ] **GEN-CLIM-002** — Relação entre clima e plâncton (crescimento, estagnação, perda/dormência), impactos e recuperação.
   - Aceite: alterações visuais e de estado coerentes entre órbita e superfície, intervalos acelerados testados, eventos com consequências.
 
-## Apresentação e movimento orbital — revisão local
-- [x] **GEN-ORBIT-001** — Esferas de 160 × 160 e reposicionamento dos oito planetas. Arrasto, prévia de órbitas, pausa temporária, cancelamento, desfazer e reinício verificados. Sem integração à main.
+## Apresentação e movimento orbital — revisão do proprietário
+- [x] **GEN-ORBIT-001** — Implementada em [db5bb0f](https://github.com/Ensh1ttificati0n/genesis/tree/develop/gen-orbit-001), aguardando revisão do proprietário. Esferas de 160 × 160 e reposicionamento dos oito planetas. Arrasto, prévia de órbitas, pausa temporária, cancelamento, desfazer e reinício verificados. Sem integração à main.
+
+## Consolidação e próximos passos
+
+- [x] **GEN-ARCH-000** — Merge local da base 0.1.3 de `origin/main` na branch de órbitas. Mantidos clima, movimentação e texturas. Não há nova release.
+
+### Planejado e aprovado, ainda sem implementação
+- [ ] Priorizar o visual dos planetas, a câmera contínua e a civilização com agentes individuais.
+- [ ] Usar a Terra em miniatura, com um tile por célula da grade 1024 × 512, sem escala em km.
+- [ ] Criar os primeiros habitantes por poder divino. Adiar a evolução a partir do plâncton.
+- [ ] Substituir a regra das seis velocidades quando houver população. Medir o limite sustentável em benchmark e incluir 0,1 ano/s e tempo real.
+
+### Propostas ainda não aprovadas
+- WebGL2, simulação em Web Worker e fontes modulares montadas em `index.html`.
+- Ordem sugerida de GEN-ARCH-001 → GEN-GFX-001 → GEN-CAM-001 → GEN-GFX-002 → GEN-SIM-001 → GEN-CIV.
+- Reutilização das texturas e do arrasto de órbitas da GEN-ORBIT-001 nas etapas gráficas e de câmera.
 
 ## Expansão ambiental do Sistema Solar (TODO)
 - [ ] **GEN-NAT-003** — Atividade solar, radiação/luminosidade, cometas, dinâmica orbital e evolução de outros planetas.

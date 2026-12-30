@@ -1,6 +1,10 @@
 # Changelog
 
-## [Em revisão local] — GEN-ORBIT-001
+## [Desenvolvimento] — GEN-ARCH-000
+- Integração local da base Alpha 0.1.3 em `develop/gen-orbit-001`. Metadados e documentação conciliados, sem nova release nem alteração da simulação.
+
+## [Aguardando revisão do proprietário] — GEN-ORBIT-001
+- Implementada em [db5bb0f](https://github.com/Ensh1ttificati0n/genesis/commit/db5bb0ff3c669b8d6223ed37f51270ebb8dfb526).
 - Sol e oito planetas com esferas em pixel art de 160 × 160, texturas procedurais, iluminação e anéis em camadas.
 - Arrasto direto e posicionamento pela seleção, prévia circular ou elíptica, cancelamento, restauração da órbita anterior e reinício.
 

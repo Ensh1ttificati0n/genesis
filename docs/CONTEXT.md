@@ -7,28 +7,43 @@ Estado em 2026-12-30. Leia também o bloco inicial de index.html, GPT.md e PLAN.
 - Jogo implementado: Sol + 8 planetas, câmera orbital/zoom, Terra habitável, faísca, tempo até 1.000.000 anos/s, água ficando verde por plânctons.
 - Reiniciar exige confirmação e restaura todo o Sistema Solar no ano zero a 1 ano/s. Cancelar e Esc preservam a simulação. A idade da vida continua depois do plâncton a 100%.
 - Meteoros, chuvas de meteoros e asteroides atingem os oito planetas. Rochosos acumulam crateras, poeira e resfriamento. Gigantes desenvolvem tempestades com aquecimento. O aviso acompanha o alvo e o histórico exibe 12 eventos.
-- A 0.1.3 inclui a superfície navegável da Terra. O clima dinâmico está em develop/gen-clim-001 no GitHub. As melhorias orbitais estão apenas na branch local develop/gen-orbit-001. Continuam ausentes Lua, outras galáxias, civilizações e salvamentos. Visão geral só redefine a câmera.
+- A 0.1.3 inclui a superfície navegável da Terra. O clima dinâmico está em develop/gen-clim-001 no GitHub. A [branch de órbitas no GitHub](https://github.com/Ensh1ttificati0n/genesis/tree/develop/gen-orbit-001) reúne o clima e a GEN-ORBIT-001. Continuam ausentes Lua, outras galáxias, civilizações e salvamentos. Visão geral só redefine a câmera.
 - Alpha 0.1.0 publicada e instalada em Windows x64 no GitHub Actions. O launcher empacotado lê app-update.yml e abre o jogo mesmo sem token. O instalador corrigido vem de 317f655. A tag original permanece em 9274dec. O PR #1 sobre Godot foi fechado sem merge.
 - [Teste de atualização 0.1.0 → 0.1.1](https://github.com/Ensh1ttificati0n/genesis/actions/runs/52705701741/job/163117310516) aprovado. O runner Windows conferiu o SHA-256 da versão publicada 0.1.0 antes de instalá-la. O launcher detectou e baixou a 0.1.1 pelo feed privado, instalou e reiniciou. A versão atualizada abriu o jogo, cancelou por Esc e em pausa, voltou ao ano zero com confirmação e disponibilizou a faísca novamente.
 - O repositório Ensh1ttificati0n/genesis está público. A configuração privada das versões 0.1.1 a 0.1.3 exige credencial de leitura para consultar atualizações. O download manual e o jogo funcionam sem credenciais.
 
-## GEN-ORBIT-001 — revisão local em `develop/gen-orbit-001`
+## GEN-ARCH-000 — consolidação local da base
 
-Base direta `1b7885c`. Versão da base preservada em 0.1.2. Nenhuma publicação. Texturas procedurais originais de 160 × 160 geradas na abertura. Tons do oceano e do gelo na esfera da Terra são recalculados com camadas pré-iluminadas a partir da mesma grade geográfica. Nuvens e iluminação são estilizadas, com orientação fixa.
+Merge de `origin/main` (67c187e) em `develop/gen-orbit-001` (db5bb0f, filho de 1b7885c). A versão 0.1.3, o lockfile e as novidades vêm da main. O banner **ALPHA 0.1.3 · DEV LOCAL** identifica o desenvolvimento. A release oficial permanece sem clima e sem reposicionamento. O merge não foi enviado ao GitHub.
+
+- Base limpa após fetch. Windows x64, Node 24.14.1 e npm 11.11.0. Em db5bb0f, `npm ci` instalou 293 pacotes e auditou 294. Foram reportadas 8 vulnerabilidades moderadas e 1 alta. Nenhuma dependência foi alterada. `npm test` passou antes (0.1.2) e depois da integração (0.1.3), incluindo 524.288 células, clima, oito planetas móveis, elipses e restauração.
+- Conflitos em GPT.md, index.html, CHANGELOG.md, README.md, CONTEXT.md e PLAN.md. O HTML foi comparado byte a byte com db5bb0f, excluindo a memória inicial, o título e a versão do banner. O restante é idêntico.
+- `tests/geography-visual.cjs` e `tests/orbit-visual.cjs` passaram com CHROMIUM_PATH apontando para o Brave. Testados navegação, recuperação, gelo, degelo, arrasto, câmera, pausa, desfazer, elipse e janela compacta.
+- `npm run dist` com publicação desativada e diretório isolado, `npm run verify:dist` e `tests/windows.cjs offline` passaram na versão 0.1.3. O executável de win-unpacked abriu o launcher e o jogo e passou pelos testes de órbita, superfície, impacto e recuperação. Pacote sem assinatura. Sem instalação sobre a versão publicada ou teste de atualização online.
+
+## GEN-ORBIT-001 — implementada, aguardando revisão do proprietário
+
+O [commit db5bb0f](https://github.com/Ensh1ttificati0n/genesis/commit/db5bb0ff3c669b8d6223ed37f51270ebb8dfb526) está no GitHub e tem base direta em `1b7885c`. Texturas procedurais originais de 160 × 160 geradas na abertura. Tons do oceano e do gelo na esfera da Terra são recalculados com camadas pré-iluminadas a partir da mesma grade geográfica.
 
 - A projeção inversa do ponteiro posiciona o planeta no plano orbital. Com a câmera quase de perfil, o arrasto direto só altera o eixo horizontal visível. **Mover planeta** fornece uma vista inclinada para escolher qualquer direção.
 - A distância é limitada entre a soma dos raios do Sol e do corpo mais cinco unidades e o teto de 650 unidades. A trajetória padrão é circular. Com Shift, as distâncias nova e anterior são os extremos da elipse e o Sol ocupa um foco. A posição é calculada pela equação de Kepler a partir da fase. A velocidade média mantém a escala visual anterior, dependente do semieixo maior. Sem gravitação mútua, colisões entre planetas, ejeção, efeito da distância no clima ou persistência entre sessões.
 - `npm test` passou com os oito planetas, Sol fixo, inversão da projeção, limites, 200 amostras de elipse, restauração, cancelamento e reinício. `node tests/orbit-visual.cjs` validou arrasto com o mouse, câmera, botão de posicionar, Shift, tempo suspenso, Esc, desfazer, continuidade, reset e janela compacta. Gera capturas do jogo e uma prancha com os nove astros em escala de comparação. `node tests/geography-visual.cjs` passou novamente, incluindo gelo e degelo.
-- `node tests/geography-bench.cjs` em Chromium 159 sem interface, 1280 × 800 e 1920 × 1080. Inicialização de 717,9 e 463,9 ms contra 351,6 e 161,3 ms na revalidação de 1b7885c. Custo orbital em lote de 0,486 e 0,556 ms. A geração inicial de texturas custa tempo e memória. Medições locais sujeitas à carga da máquina, sem equivalência direta a FPS.
 - Pacote local Windows x64 criado com `npm run dist` e publicação desativada. `npm run verify:dist` passou. A checagem inicial do Electron leu a prévia circular antes da confirmação. O teste final inspeciona a prévia durante o clique com Shift e passou duas vezes seguidas em `tests/windows.cjs offline` no executável de win-unpacked, incluindo desfazer, pausa, superfície, impacto e recuperação. Sem assinatura ou instalação sobre a versão oficial.
+
+### Limitações abertas da GEN-ORBIT-001
+
+- A direção da luz é fixa e independe da posição do Sol.
+- As órbitas ficam em `planets`, fora de `state`. A fase avança pelo tempo real ativo com um fator visual que depende da velocidade selecionada, separada do relógio em anos simulados.
+- Há um único nível de desfazer. `previousOrbit` guarda apenas a última trajetória alterada.
+- **Inicialização mais lenta.** `node tests/geography-bench.cjs` em Chromium 159 sem interface, 1280 × 800 e 1920 × 1080. Inicialização de 717,9 e 463,9 ms contra 351,6 e 161,3 ms na revalidação de 1b7885c. Custo orbital em lote de 0,486 e 0,556 ms. A geração inicial de texturas custa tempo e memória. Medições locais sujeitas à carga da máquina, sem equivalência direta a FPS.
 
 ## GEN-CLIM-001 — [branch no GitHub](https://github.com/Ensh1ttificati0n/genesis/tree/develop/gen-clim-001)
 
 Em 2026-12-30, nova verificação de integridade com git fsck e git diff --check, testes de lógica, navegador, desempenho, pacote completo e abertura no Windows aprovados. Push autorizado somente da branch do clima. Fetch após envio confirmou o commit [1b7885c](https://github.com/Ensh1ttificati0n/genesis/commit/1b7885c7438b7843f79396a2151ac6dda955e28b) sem diferenças.
 
-A branch deriva diretamente de `cd03bec` de `develop/gen-surf-002`. O pacote e o launcher locais mantêm a versão 0.1.2 dessa base. O jogo sinaliza DEV LOCAL. A revisão não deve ser instalada sobre a versão oficial. Abrir o HTML diretamente ou usar npm start.
+A branch deriva diretamente de `cd03bec` de `develop/gen-surf-002`. No commit 1b7885c, o pacote e o launcher usavam a versão 0.1.2 dessa base. O jogo sinaliza DEV LOCAL. A revisão não deve ser instalada sobre a versão oficial. Abrir o HTML diretamente ou usar npm start.
 
-- [Modelo e limites](PLANETA_VIVO.md#gen-clim-001--clima-em-revisão-local). A classificação de terreno continua estática. A temperatura, a área de água líquida e o gelo marinho evoluem inclusive fora da câmera. Efeitos do clima no plâncton ficam para GEN-CLIM-002.
+- [Modelo e limites](PLANETA_VIVO.md#gen-clim-001--clima-em-revisão). A classificação de terreno continua estática. A temperatura, a área de água líquida e o gelo marinho evoluem inclusive fora da câmera. Efeitos do clima no plâncton ficam para GEN-CLIM-002.
 - `npm test` aprovado. Conferência independente da média, da área oceânica e da máscara de gelo nas 524.288 células em três fases. A área congelada foi 15,1% no ano zero (13,2 °C), 42,8% no ano 1.500.000 (−2,8 °C) e 5,6% no ano 4.500.000 (21,2 °C). No ano 7.342.000, a poeira terrestre reduziu a temperatura em mais 15 °C. Após a dissipação, a temperatura retornou à curva natural. Pausa, reinício, saltos de tempo, estado após 207 milhões de anos em um salto ou 207 etapas e relógio além de 2⁵³ anos verificados.
 - `node tests/geography-visual.cjs` passou em Chromium. No Pacífico, perto de 45° N e 150° O, o cursor parado registrou gelo a −9 °C e água líquida a 15 °C. Mapa e minimapa voltaram à imagem inicial após o ciclo de seis milhões de anos sem impacto terrestre. Inspeção, resumo orbital, janela compacta de 744 × 501, navegação, recuperação e reinício verificados.
 - `node tests/geography-bench.cjs` no Chromium 159 sem interface. Em 1280 × 800 e 1920 × 1080, os lotes com passos de 25.000 anos na superfície demoraram 1,097 e 1,160 ms por passo. Primeira entrada em 51,3 e 51,9 ms, contra 29,4 e 33,6 ms em cd03bec na mesma sessão. São medições locais sujeitas a variação. O campo térmico adiciona 512 KiB e a máscara RGBA 2 MiB, além do Canvas e das estruturas auxiliares.
@@ -52,7 +67,7 @@ A base verificada é `b43dc77978cd45ed007702fe6fd4900ec3776119` de `develop/gen-
 
 - A grade global 1024 × 512, semente 17 e versão de geração 2 substitui o antigo hemisfério. A órbita, o minimapa, a superfície e as marcas projetadas usam os mesmos dados. A semente 358 dos fenômenos, o relógio, a vida e as regras de impacto foram preservados.
 - A grade tem 32 regiões de 128 × 128 e 512 chunks de 32 × 32. O armazenamento de elevação, terreno e ambiente custa exatamente 2 MiB, contra 60 KiB na base. As duas texturas RGBA correspondem a mais 4 MiB brutos, contra 480 KiB. Esses valores excluem buffers temporários de geração, sprites, outras superfícies do Canvas e memória do navegador. A resolução foi mantida porque distingue as cordilheiras e as costas no zoom, com custo de armazenamento limitado e sem geração durante a navegação.
-- Selecione Terra e clique em **Ver superfície**. Passe o mouse sobre o mapa para consultar coordenadas, ambiente e altura ou profundidade. Teste o minimapa, ajuste o zoom de 1× a 24× e atravesse o Pacífico. Esc retorna à órbita. [Geografia e convenções](PLANETA_VIVO.md#gen-surf-002--terra-global-em-revisão).
+- Selecione Terra e clique em **Ver superfície**. Passe o mouse sobre o mapa para consultar coordenadas, ambiente e altura ou profundidade. Teste o minimapa, ajuste o zoom de 1× a 24× e atravesse o Pacífico. Esc retorna à órbita. [Geografia e convenções](PLANETA_VIVO.md#gen-surf-002--terra-global).
 
 ### Validação local
 
@@ -89,7 +104,7 @@ A forma global é estilizada, com orientação orbital fixa e alongamento perto 
 
 ## GEN-SURF-001 — revisão em `develop/gen-surf-001`
 
-- O commit-base 99784e09362e9ef516a74a01958d22bf8ec82bcc realinhou o planejamento. A 0.1.2 continua a última versão publicada. A consolidação foi autorizada apenas na branch de desenvolvimento para revisão, sem merge na main, mudança de versão ou release. O launcher e o fluxo de atualização não mudaram.
+- O commit-base 99784e09362e9ef516a74a01958d22bf8ec82bcc realinhou o planejamento. Naquela etapa, a última versão publicada era a 0.1.2. A consolidação foi autorizada apenas na branch de desenvolvimento para revisão, sem merge na main, mudança de versão ou release. O launcher e o fluxo de atualização não mudaram.
 - Selecione Terra, aguarde a aproximação e clique em **Ver superfície**. Arraste, use setas, roda, botões de zoom (1× a 6×) ou minimapa. Esc ou **Voltar à órbita** preserva a Terra selecionada. Observar um evento foca o alvo em órbita. Reiniciar com confirmação restaura o sistema e a câmera. [Decisões do mapa](PLANETA_VIVO.md#protótipo-gen-surf-001).
 - Node 24.14.1, Windows x64. npm test passou na base e com o protótipo. O teste novo compara sementes, paletas, posição da câmera, cinco idas e voltas em pausa, faísca, histórico, reset, evolução até o impacto no ano 7.342.000 e recuperação no ano 12.082.000. Um salto de 207 milhões de anos na superfície reproduziu o estado de tempo, vida e impactos de 207 etapas na órbita.
 - Chromium (Brave, Playwright) em 1280 × 800 e 744 × 501. A imagem do Canvas após reiniciar e reentrar ficou idêntica à inicial. Zoom, poeira, cratera e recuperação observados sem erros JavaScript no fluxo testado.
@@ -104,7 +119,7 @@ A forma global é estilizada, com orientação orbital fixa e alongamento perto 
 
 ## Próximo desenvolvimento
 
-Revisar GEN-ORBIT-001 localmente. Sem push dessa branch, merge, publicação ou início de GEN-CLIM-002. Antes de uma futura integração autorizada, conciliar a memória e os metadados da versão com a main.
+Aguardar revisão da GEN-ORBIT-001 pelo proprietário. As [decisões planejadas e propostas](PLAN.md#5-direção-após-a-consolidação-gen-arch-000) continuam sem implementação. O próximo marco ainda depende de confirmação.
 
 ## Evidências e limites anteriores
 - Teste local Node 24 com DOM/Canvas simulado: 1.100 intervalos de 8.400.000 segundos no máximo, depois 1 segundo a 1 ano/s. Resultado exato de 9.240.000.000.000.001 anos. Uma execução levou 1,70 s e variou o heap em +983.336 bytes. Essas medidas incluem o desenho simulado, dependem da coleta de lixo e não representam o FPS real.

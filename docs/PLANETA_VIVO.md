@@ -1,6 +1,12 @@
 # GENESIS — Terra viva e universo procedural
 
-> Direção de design revisada em 2026-12-30 pelo responsável. Detalhamento de [PLAN.md](PLAN.md). Este documento é planejamento, não descrição da Alpha 0.1.2. Nenhuma mecânica aqui deve ser implementada sem autorização do marco correspondente.
+> Direção de design revisada em 2026-12-30 pelo responsável. Detalhamento de [PLAN.md](PLAN.md). Este documento distingue o planejamento das implementações registradas em [CONTEXT.md](CONTEXT.md). Nenhuma mecânica aqui deve ser implementada sem autorização do marco correspondente.
+
+## Direção planejada e aprovada na GEN-ARCH-000
+
+O foco será o visual dos planetas, a câmera contínua entre as escalas e a civilização com agentes individuais. A Terra será um mundo em miniatura. Cada célula da grade 1024 × 512 será um tile, sem correspondência em quilômetros. O jogador criará os primeiros habitantes por poder divino. A evolução a partir do plâncton virá depois.
+
+Em mundos com população, a velocidade terá um teto sustentável medido por benchmark. Estão planejados 0,1 ano/s e tempo real em substituição à regra das seis velocidades fixas. Os controles atuais permanecem na Alpha. As propostas de arquitetura e sequência estão separadas no [plano](PLAN.md#propostas-ainda-sem-aprovação).
 
 ## 1. Dois pilares, uma única simulação
 - **Prioridade atual: Sistema Solar, especialmente a Terra.** O jogo espacial já existente será a porta de entrada para uma simulação de superfície em pixel art 2D, vista de cima, navegável e modificável. A referência de WorldBox é o gênero sandbox divino e a vida emergente — não copiar seus assets, mapas, interface, conteúdo, fórmulas específicas ou jogo.
@@ -10,7 +16,7 @@
 
 ## 2. Vertical slice da superfície (GEN-SURF-001/002)
 1. Selecionar a Terra na órbita, aproximar ou acionar uma entrada clara para a superfície. Retornar à órbita sem perder tempo, vida, eventos, seleção ou mudanças da superfície. Não confundir entrar/sair com reiniciar o mundo.
-2. Mapa pixelado original com oceanos, terra, relevo/altitude, água e biomas básicos identificáveis. Começar por uma grade limitada determinística; evoluir para regiões contíguas. O tamanho exato, projeção, topologia global e grau de fidelidade aos continentes reais ficam para o protótipo autorizado; não prometer escala 1:1 da Terra. A apresentação deve privilegiar legibilidade, pixels nítidos e zoom/pan fluentes.
+2. Mapa pixelado original com oceanos, terra, relevo/altitude, água e biomas básicos identificáveis. Começar por uma grade limitada determinística; evoluir para regiões contíguas. A GEN-SURF-002 definiu a grade e a projeção descritas abaixo. A apresentação deve privilegiar legibilidade, pixels nítidos e zoom/pan fluentes.
 3. Identidade espacial estável: bodyId, regionId/chunk e coordenada local; um tile representa uma unidade de solo/água e dados ambientais, não só sua cor. Definir limites, vizinhança, unidades e escala de amostragem. Geração independente da ordem em que as regiões são visitadas.
 4. Reutilizar o relógio global, a faísca e a cobertura de plâncton existentes. Inicialmente refletir a cobertura planetária no mapa por uma regra documentada; depois migrar para um modelo espacial conservando o estado e sem criar um segundo relógio/vida duplicada. Impactos continuam ocorrendo fora da câmera.
 5. Evoluir o clima global já planejado (GEN-CLIM-001/002) e propagá-lo em regiões: insolação, temperatura, altitude, umidade, água líquida, gelo, biomas, flora, recursos, crateras e recuperação. Congelamento/degelo, aquecimento, desastres e, mais tarde, geologia/vulcanismo têm efeitos reais na habitabilidade. A Terra do espaço deve refletir agregados do mapa quando este for autoritativo.
@@ -20,16 +26,16 @@ Primeiro aceite: mesma seed e mesmos comandos geram o mesmo mapa; zoom/pan, entr
 
 ### Protótipo GEN-SURF-001
 
-Protótipo em revisão na branch `develop/gen-surf-001`, separado da versão publicada 0.1.2.
+Protótipo histórico de `develop/gen-surf-001`, anterior à Alpha 0.1.3.
 
 - A grade plana cobre o hemisfério visível estilizado. O centro de cada célula amostra longitude e latitude normalizadas em unidades de π entre −0,5 e 0,5. A função de costa da órbita usa a semente 17. Um ruído mais fino detalha as margens no mapa. O gelo decorativo da esfera fica fora desse modelo. Sem escala em quilômetros nem reprodução dos continentes reais.
 - A grade de 320 × 192 cabe em 61.440 bytes de dados de terreno. No corpo `earth`, o índice é `y * 320 + x`, com origem no canto superior esquerdo, x para a direita e y para baixo. Em `Uint8Array`, 0 é água e 1 é terra. Os limites são fechados. O sombreamento das costas usa os oito vizinhos disponíveis. As cores de praia e profundidade são visuais.
 - A primeira entrada gera a grade e dois mapas de cores em memória. O mapa estático pode ser reutilizado no reinício com a mesma semente. A câmera local conserva o enquadramento ao sair e volta ao centro no reinício. O mapa redesenha quando a câmera, janela, porcentagem de plâncton, poeira ou última colisão mudam.
 - A mistura entre as paletas de água usa a cobertura global truncada em pontos percentuais, igual à indicação no painel. A terra conserva a cor. A poeira afeta toda a vista. As três marcas recentes vêm de `state.sky.worlds.earth.marks` e usam a projeção inversa das coordenadas do disco. Há uma marca visual distinta para água e solo. A apresentação não altera o terreno nem cria vida, eventos ou tempo locais.
 
-### GEN-SURF-002 — Terra global em revisão
+### GEN-SURF-002 — Terra global
 
-O responsável aprovou a direção híbrida. A implementação na branch local `develop/gen-surf-002` substitui a grade experimental anterior. O desenho global é original, com contornos simplificados escritos diretamente em pares de longitude e latitude e linhas de referência para cordilheiras. Não usamos mapas, serviços ou dados externos.
+O responsável aprovou a direção híbrida. A implementação de `develop/gen-surf-002`, integrada na Alpha 0.1.3, substituiu a grade experimental anterior. O desenho global é original, com contornos simplificados escritos diretamente em pares de longitude e latitude e linhas de referência para cordilheiras. Não usamos mapas, serviços ou dados externos.
 
 #### Geografia e geração
 
@@ -64,7 +70,7 @@ Os ambientes potenciais são tropical (0), temperado (1), árido (2), frio (3), 
 - Na primeira entrada, `buildAtlas` produz duas texturas RGBA com o mesmo relevo. A cobertura global do plâncton interpola as cores da água, preservando profundidade e terra. O minimapa e a superfície desenham essas texturas em escalas diferentes. O retângulo da câmera se divide ao cruzar o antimeridiano. `screenIndex` usa o enquadramento arredondado do Canvas para inspecionar a célula sob o cursor.
 - A separação entre o desenho e a simulação preserva o relógio, a faísca, o histórico e as regras de poeira e recuperação. A GEN-CLIM-001 mantém essas regras. Ecologia regional, deformação permanente e salvamentos dependem de marcos posteriores.
 
-### GEN-CLIM-001 — clima em revisão local
+### GEN-CLIM-001 — clima em revisão
 
 - A cada célula corresponde uma temperatura de referência em meios graus Celsius. A base de 28 °C no equador diminui em 43 vezes o quadrado do seno da latitude. Somam-se uma variação regional de até ±4 °C com semente geográfica + 516 e uma correção de −0,024 °C por unidade de altitude ou +0,003 °C por unidade de profundidade. Esses valores são escolhas de jogo.
 - O relógio inteiro fornece a fase de um ciclo de seis milhões de anos. Para o seno da fase `s`, a anomalia natural é `−12s − 4s²` em °C. A poeira terrestre subtrai mais `P/5` até se dissipar. A soma das anomalias é arredondada ao meio grau antes de ser aplicada à grade. O indicador Δ do painel de impacto continua seguindo a regra original de arredondamento para cima em módulo.
@@ -139,4 +145,4 @@ Para o dia em que a expansão for autorizada:
 ## 8. Materiais de estudo e decisões abertas
 - Material efetivamente recebido: “Anatomia de WorldBox e Arquitetura de Vida Emergente: Dos Primeiros Humanos ao Futuro Tecnológico”, fornecido pelo responsável em Texto colado.txt. Este plano registra a síntese de ideias arquiteturais e de design para GENESIS, não confirma detalhes internos, versões, métricas ou alegações externas do dossiê.
 - A segunda referência (universo procedural inspirado em No Man's Sky) foi indicada pelo responsável, mas o segundo material de estudo não estava no anexo recebido. Acrescentar sua síntese quando fornecido, mantendo o universo no horizonte futuro.
-- Permanecem em aberto a aprovação visual da geografia, a escala física das células, parâmetros biológicos, intervalos ambientais, estratégia de LOD e critérios de desempenho. Nenhuma alteração de motor, gameplay, versão ou release é autorizada por este planejamento.
+- Permanecem em aberto a aprovação visual da geografia, parâmetros biológicos, intervalos ambientais, estratégia de LOD e critérios de desempenho. Nenhuma alteração de motor, gameplay, versão ou release é autorizada por este planejamento.

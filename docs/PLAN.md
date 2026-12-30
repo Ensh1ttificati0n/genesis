@@ -2,6 +2,17 @@
 
 > Fonte detalhada das ideias aprovadas e propostas. 2026-12-30. Não é uma lista de recursos já implementados. Começar cada sessão lendo index.html (comentário inicial), GPT.md e este documento, depois CONTEXT.md e o item pertinente do ROADMAP.md.
 
+## GEN-CIV-001 — primeira aldeia viva
+
+O proprietário autorizou antecipar a civilização na ordem proposta. Base de `develop/gen-civ-001` por merge de 67c187e em db5bb0f, sem rebase. Entregas locais em etapas verificadas.
+
+- [x] 0. Consolidar a Alpha 0.1.3, sem mudar o jogo.
+- [ ] 1. Criar dez adultos em terra, simular necessidades e deslocamento por ticks inteiros, animar e inspecionar indivíduos. Com população, 0,1 a 1 ano/s. Tempo real fica para depois.
+- [ ] 2. Gerar recursos por semente, reservar alvos e transportar a produção até o armazém.
+- [ ] 3. Construir a aldeia, distribuir trabalho, herdar características e criar filhos.
+
+Sem Worker, WebGL, modularização ou efeitos de clima e impactos sobre as pessoas. A evolução do plâncton até os habitantes permanece adiada.
+
 ## 1. Visão corrigida: planeta vivo primeiro, universo depois
 GENESIS é um sandbox espacial desktop original em pixel art. O jogo combina duas escalas contínuas do mesmo estado:
 - **Sistema Solar → planeta Terra → superfície:** da câmera orbital existente, entrar em um mapa 2D visto de cima, de terreno, oceanos, biomas e recursos, inspirado conceitualmente no gênero sandbox divino de WorldBox. A vida deve existir de verdade na simulação, não só como alteração visual da esfera. Criar, observar, inspecionar e intervir opcionalmente; agentes e civilizações se desenvolvem autonomamente.
@@ -28,7 +39,7 @@ Implementado no protótipo, sem expandir o escopo:
 
 - Decisão aprovada: **Reiniciar** no painel de tempo pede confirmação sempre. O diálogo congela a simulação. Cancelar ou Esc preserva o estado e a velocidade anterior, inclusive se já estava em pausa.
 - Confirmar repõe o ano zero, a velocidade inicial de 1 ano/s, as órbitas originais, a câmera, a seleção e a Terra sem vida. A faísca volta a ficar disponível ao se aproximar da Terra. **Visão geral** continua limitada à câmera.
-- Conservar as seis posições do controle de velocidade. O relógio e a idade desde a faísca continuam após a colonização dos oceanos. O marco de 100% encerra só a progressão visual do plâncton.
+- Na Alpha 0.1.1 foram mantidas as seis posições do controle de velocidade. A regra planejada para mundos com população está na seção 5. O relógio e a idade desde a faísca continuam após a colonização dos oceanos. O marco de 100% encerra só a progressão visual do plâncton.
 - Medir intervalos ativos com precisão de microssegundos e acumular milionésimos de ano em inteiros de precisão arbitrária. Avançar por intervalo mesmo com FPS baixo, sem iteração por ano. Separar a animação da câmera do tempo lógico. Suspender o avanço quando o documento estiver oculto, sem acumular tempo ao voltar.
 - Validar reinícios sucessivos, cancelamento, pausa, velocidades, simulações longas, cores da Terra e a instalação sobre a versão publicada 0.1.0. Fenômenos ambientais continuam no escopo futuro.
 
@@ -64,9 +75,24 @@ O Sistema Solar deve apresentar acontecimentos autônomos e consequências obser
 - Estados ambientais iniciais propostos: temperatura relativa, fração de gelo, fração de água líquida, atmosfera/insolação, habitabilidade e indicador de vida. Limitar domínios e documentar unidades/invariantes antes de implementar.
 - Eliminar efeitos simultâneos incoerentes: definir ordem de aplicação, clamping, duração e recuperação. Guardar progresso de vida e condições de forma explícita; não pintar a água de verde se ela está congelada sem regra para isso.
 
-## 5. Ordem de expansão revisada (marcos propostos)
+## 5. Direção após a consolidação GEN-ARCH-000
+
+### Decisões aprovadas e planejadas
+
+- Priorizar o visual dos planetas, uma câmera contínua entre a órbita e a superfície e uma civilização com agentes individuais.
+- A Terra será um mundo em miniatura. Cada célula da grade 1024 × 512 representa um tile, sem escala em quilômetros.
+- O jogador criará os primeiros habitantes por poder divino. A evolução a partir do plâncton fica para uma etapa posterior.
+- Com população, a velocidade máxima dependerá do que a simulação sustentar em benchmark. A regra substituirá as seis velocidades fixas e incluirá 0,1 ano/s e tempo real. O limite ainda não foi medido. A Alpha continua com os controles atuais.
+
+### Propostas ainda sem aprovação
+
+Avaliar WebGL2, simulação em Web Worker e arquivos-fonte modulares montados em `index.html`. A sequência proposta é GEN-ARCH-001 → GEN-GFX-001 → GEN-CAM-001 → GEN-GFX-002 → GEN-SIM-001 → GEN-CIV. A proposta para as etapas gráficas e de câmera prevê reaproveitar as texturas e o arrasto de órbitas da GEN-ORBIT-001.
+
+### Histórico e outros marcos por tema
+
+A numeração abaixo reúne a base e as ideias de longo prazo. Não determina a ordem de execução.
 1. **Concluído até Alpha 0.1.2:** Sistema Solar navegável, Sol + oito planetas, faísca, plânctons, relógio, reset e impactos naturais.
-2. **Terra navegável na Alpha 0.1.3.** GEN-SURF-001 introduziu a superfície. GEN-SURF-002 implementou a [geografia híbrida global](PLANETA_VIVO.md#gen-surf-002--terra-global-em-revisão), com contornos reconhecíveis, detalhe procedural, elevação, ambientes iniciais e endereçamento espacial. A classificação ambiental é estática.
+2. **Terra navegável na Alpha 0.1.3.** GEN-SURF-001 introduziu a superfície. GEN-SURF-002 implementou a [geografia híbrida global](PLANETA_VIVO.md#gen-surf-002--terra-global), com contornos reconhecíveis, detalhe procedural, elevação, ambientes iniciais e endereçamento espacial. A classificação ambiental é estática.
 3. **GEN-CLIM-001 (em revisão no GitHub):** temperatura dinâmica por latitude, relevo e variação regional. Aplicar ciclos naturais e o resfriamento temporário por impactos terrestres. Medir a área oceânica líquida e congelada e exibir as fases na órbita, superfície, minimapa e inspeção. Verificar degelo, pausa, reinício, tempo longo e independência da câmera. Reservar efeitos sobre o plâncton para GEN-CLIM-002. Geologia, Lua e fenômenos solares continuam separados.
 4. **GEN-LIFE-001/002:** plâncton conectado à superfície; ecossistema com recursos, organismos, herança, metabolismo, reprodução, mutação, seleção, alimentação e morte. Não começar pela química detalhada nem por cidades.
 5. **GEN-COG-001, GEN-SOC-001:** cognição, humanos/seres inteligentes, indivíduos, famílias, tribos e assentamentos autônomos, cultura, economia, línguas, crenças, instituições, história e conflito abstrato.
@@ -75,7 +101,7 @@ O Sistema Solar deve apresentar acontecimentos autônomos e consequências obser
 8. Outros mundos do Sistema Solar, Lua, terraformação, exploração/colonização e vida/civilizações em outros corpos, reutilizando o motor terrestre.
 9. **GEN-COSMOS-001+ (adiado):** primeiro estrelas vizinhas e sistemas procedurais, depois regiões galácticas, Via Láctea, galáxias e universo; civilizações alienígenas, diplomacia, megaconstruções e arqueologia cósmica. Multiverso/linhas temporais alternativas continuam ideias posteriores, não compromisso.
 
-A sequência e as versões futuras são candidatas. Confirmar o próximo escopo antes de escrever código.
+As versões futuras são candidatas. Confirmar o próximo escopo antes de escrever código.
 
 ## 6. Escalabilidade e precisão a longo prazo
 - Arquitetura atual obrigatória: Electron + Canvas + HTML/CSS/JS embutidos em index.html; package.json controla versões; launcher isolado via preload de IPC. Não retornar a Godot sem decisão explícita.
@@ -93,4 +119,4 @@ A sequência e as versões futuras são candidatas. Confirmar o próximo escopo 
 - Toda alteração real de gameplay passa por testes. Uma alteração apenas documental não aumenta package.json nem inventa uma release. Para nova versão, sincronizar package.json, package-lock.json, memória do HTML, GPT.md, novidades.txt e banner do jogo; checar o diff.
 - Conservar documentação concisa; não duplicar tudo em todos os arquivos. Preservar decisões antigas em Git/ADRs. Registrar fatos, próximos passos, bloqueios e resultados reais, sem alucinar.
 - Alpha 0.1.3 publicada com GEN-SURF-002. GEN-CLIM-001 consolidada em develop/gen-clim-001 (1b7885c). Manter tokens fora de arquivos.
-- **GEN-ORBIT-001** em branch local a partir de 1b7885c. Aprimorar o visual original em pixel art do Sistema Solar. Permitir arrastar os oito planetas e visualizar a nova trajetória antes de soltar. Preservar a câmera, o reinício, os impactos e o clima atual. Não iniciar GEN-CLIM-002.
+- **GEN-ORBIT-001** implementada em `db5bb0f` na branch `develop/gen-orbit-001` do GitHub, aguardando revisão do proprietário. A GEN-ARCH-000 integra a base da Alpha 0.1.3 nessa branch localmente. GEN-CLIM-002 permanece pendente.
