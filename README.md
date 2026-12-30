@@ -1,10 +1,10 @@
 # GENESIS — Alpha 0.1.0
 
-Sandbox espacial instalável para desktop, com visual pixel art. O primeiro alvo é **Windows x64**; o HTML também abre diretamente no navegador para prototipagem. Esta entrega foi preparada para **upload manual** e não altera seu GitHub.
+Sandbox espacial instalável para desktop, com visual pixel art. O primeiro alvo é **Windows x64**; o HTML também abre diretamente no navegador para prototipagem.
 
 ## 1. Testar no computador (Windows)
 
-Instale [Node.js 24 LTS](https://nodejs.org/) e extraia o ZIP. No PowerShell ou terminal aberto na pasta que contém o package.json:
+Instale [Node.js 24 LTS](https://nodejs.org/) e use o clone da branch `main`. No PowerShell ou terminal aberto na pasta que contém o package.json:
 
 ```powershell
 npm ci
@@ -31,6 +31,7 @@ No Windows, após npm ci:
 
 ```powershell
 npm run dist
+npm run verify:dist
 ```
 
 O resultado esperado é `dist/GENESIS-Setup-0.1.0-x64.exe` (instalador NSIS); o builder também gera metadata/arquivos auxiliares de update quando aplicável. A execução é local, sem publicação. Não envie node_modules ou dist para o GitHub.
@@ -39,17 +40,18 @@ O instalador inicial não tem assinatura de código; o Windows pode mostrar um a
 
 ## 4. Publicação automática pelo GitHub
 
-1. Copie **todo o conteúdo** desta pasta, incluindo a pasta oculta .github, para a raiz do repositório. Preserve outros arquivos de documentação que queira manter.
-2. Em package.json, confira `repository.url` e `build.publish[0].owner` / `repo`. Já configurei **Ensh1ttificati0n/genesis**; altere esses três campos se usar outro repositório.
-3. Faça upload/commit na branch main. O workflow .github/workflows/release.yml detecta a introdução de package.json ou um aumento da versão X.Y.Z; sem aumento, não publica. Na primeira entrega, a versão 0.1.0 já é o bump inicial.
-4. Na aba **Actions**, confira que a execução terminou. Na aba **Releases**, verifique o instalador .exe, `latest.yml` e arquivos .blockmap. São gerados/publicados pelo electron-builder. Não use releases em rascunho/pré-release para o canal padrão.
-5. Caso as permissões do repositório impeçam a escrita, confira Settings → Actions → General; o workflow solicita `contents: write` apenas no job de release. Usa o GITHUB_TOKEN do próprio Actions, não um segredo gravado no arquivo.
+O workflow [release.yml](.github/workflows/release.yml) publica quando a versão de `package.json` aumenta na `main`. Em **Actions → GENESIS · Build e release → Run workflow**, use a branch `main` para uma execução manual.
 
-O workflow manual (Run workflow) serve para reexecutar uma publicação que falhou. Uma release já completa é ignorada; uma incompleta exige revisão humana, sem apagar nada automaticamente.
+1. O runner Windows executa os testes e gera o instalador com `--publish never`. A verificação confere SHA-512, tamanho, versão, mapa de blocos, notas e configuração do feed.
+2. O runner instala o NSIS e abre o launcher e o jogo sem credenciais. Em seguida, o script de publicação cria um único rascunho para uma versão nova. Ele envia o instalador, o mapa de blocos e por último o `latest.yml`. Confere tamanho e SHA-256 no GitHub antes de publicar o rascunho.
+3. Outro runner Windows, com acesso de leitura, instala a versão anterior, aciona os botões de atualização, confere o reinício e abre o jogo atualizado. Na primeira publicação, usa uma cópia de teste `0.0.0` gerada no runner. Uma falha nesse teste ocorre após a publicação e exige revisão.
+4. Uma execução manual preserva os arquivos de uma release completa. Para recuperar uma publicação parcial, confira a versão, a tag, a origem e os anexos antes de marcar **repair**. Essa opção pode substituir anexos incompletos. Ela bloqueia o reparo de uma release publicada no canal estável que já tenha `latest.yml` e de pré-releases. Não mova tags existentes.
+
+Apenas o job de publicação solicita `contents: write`. A etapa de envio usa o token temporário do GitHub Actions. As notas da release indicam o commit exato do instalador.
 
 ### Repositório privado e atualizações
 
-A configuração desta entrega usa `private: true` em build.publish[0], porque o repositório GENESIS foi criado como privado. O launcher precisa de acesso de leitura às releases (um token individual de escopo mínimo, fornecido no ambiente do processo como `GH_TOKEN` ou `GITHUB_TOKEN`). Sem token, ele permite **Jogar** normalmente e explica que a verificação privada está indisponível. Não há token embutido, gravado no projeto ou enviado por IPC.
+A configuração desta entrega usa `private: true` em build.publish[0], porque o repositório GENESIS foi criado como privado. O login do GitHub CLI é independente do launcher. O launcher precisa de acesso de leitura às releases (um token individual de escopo mínimo, fornecido no ambiente do processo como `GH_TOKEN` ou `GITHUB_TOKEN`). Sem token, ele permite **Jogar** normalmente e explica que a verificação privada está indisponível. Não há token embutido, gravado no projeto ou enviado por IPC.
 
 Para uso pessoal, obtenha um token de leitura de Contents restrito ao seu repositório (por exemplo, fine-grained PAT apropriado) e disponibilize-o **somente no ambiente** da sessão que inicia o aplicativo instalado. Use o gerenciador de credenciais/política de segurança do seu PC. Não coloque tokens em package.json, no código, em commits ou no instalador.
 
@@ -57,7 +59,7 @@ Se decidir tornar o próprio repositório público, altere `build.publish[0].pri
 
 ### Fluxo de atualização
 - O launcher identifica a versão disponível, mostra as notas remotas quando fornecidas pelos metadados da release (senão, novidades instaladas), mas **não baixa automaticamente**.
-- Aperte Atualizar para baixar o novo instalador; depois, Instalar e reiniciar para aplicar.
+- Aperte **Atualizar** para baixar o instalador completo. **Instalar e reiniciar** fecha o launcher, aplica a atualização em modo silencioso e inicia o GENESIS novamente.
 - O updater usa o mecanismo do electron-updater e os metadados de release (incluindo checksum). A instalação deve ser testada de ponta a ponta com duas versões publicadas, e a assinatura é recomendada para distribuição real.
 
 ## 5. Próximas versões
@@ -95,9 +97,11 @@ Faça upload apenas dos arquivos alterados, incluindo package-lock.json quando a
 
 - Dependências instaladas com Node 24 e Electron 45.8.3 confirmado.
 - npm test passou: estrutura, memória, versões e lógica com DOM/Canvas simulado, incluindo alteração de pixels dos oceanos.
-- Jogo exercitado em Chromium headless real: navegação, pausa, zoom, faísca e aceleração temporal sem erros JavaScript. Interface do launcher exercitada com IPC simulado; download e substituição reais ainda não testados.
-- Empacotamento Linux em diretório (npm run pack) concluído; arquivos do aplicativo confirmados no ASAR. Build Windows chegou ao empacotamento, mas falhou na etapa NSIS por ausência de Wine neste ambiente Linux. Nenhum instalador Windows validado é entregue. O workflow Windows precisa ser executado no GitHub ou o build no PC.
-- Não houve publicação, alteração direta do repositório ou teste de instalação automática entre duas releases reais.
+- Jogo exercitado em Chromium headless real: navegação, pausa, zoom, faísca e aceleração temporal sem erros JavaScript.
+- [Instalação Windows x64 e publicação](https://github.com/Ensh1ttificati0n/genesis/actions/runs/52701984576/job/163103628978) validadas no GitHub Actions. O NSIS instalou a v0.1.0 e o launcher abriu o jogo sem credenciais. A ação verificou os três arquivos publicados.
+- A tag original `v0.1.0` foi preservada. Para reproduzir o instalador corrigido, use [317f655](https://github.com/Ensh1ttificati0n/genesis/tree/317f655beeee411752bd8660aa650db34269818b). O código-fonte automático da tag é anterior à correção. Para jogar, baixe o [instalador Windows x64](https://github.com/Ensh1ttificati0n/genesis/releases/download/v0.1.0/GENESIS-Setup-0.1.0-x64.exe).
+- [Teste no Windows](https://github.com/Ensh1ttificati0n/genesis/actions/runs/52703889688/job/163110830200) aprovado. O launcher da versão de teste não publicada `0.0.0` detectou e baixou a release privada `v0.1.0`, instalou, reiniciou, confirmou a versão atual e abriu o jogo. A primeira migração entre duas releases publicadas fica para a próxima versão estável.
+- SHA-256 do instalador publicado da v0.1.0 — `9feab2177a164ee3f3dcbfca47347fcff26b21d7fb4e93c32c9b88a3e04a30c9`.
 
 ## Planejamento e retomada do desenvolvimento
 

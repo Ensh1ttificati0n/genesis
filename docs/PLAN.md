@@ -15,7 +15,7 @@ Implementado no protótipo, sem expandir o escopo:
 - Câmera orbital, seleção e zoom profundo; visão geral.
 - Tempo: pausa, 1, 100, 10 mil, 100 mil e 1 milhão de anos/segundo; relógio continua sem final de jogo fixo. Órbitas visuais estilizadas, separadas do relógio de evolução.
 - Faísca de vida na Terra; a água fica progressivamente verde por representação de plânctons em aproximadamente 5 milhões de anos simulados.
-- Testes estruturais e de lógica. Verificação em Chromium real; interface do launcher com IPC simulado. Empacotamento Linux validado; instalador NSIS Windows e atualização entre releases reais ainda não validados localmente.
+- Testes estruturais e de lógica, execução em Chromium, instalação NSIS Windows x64 e abertura do jogo pelo launcher validados. Evidências de atualização em CONTEXT.md.
 - Sem Lua, climática dinâmica, propriedades físicas completas, meteoros, eventos naturais, civilizações, cidades, naves, galáxias extras, salvamentos ou reset de simulação. O botão Visão geral reseta apenas a câmera.
 
 ## 3. Próximo passo — tempo contínuo e reset
