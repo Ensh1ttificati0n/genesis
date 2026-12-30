@@ -465,11 +465,72 @@ for(const [index,body] of planets.entries()){
 }
 const earthBody=planets.find(p=>p.id==='earth');
 select('earth');
+const camera=win.readWorld();
+const cameraStart=[camera.yaw,camera.pitch];
+pointer('pointerdown',640,384);pointer('pointermove',642,387);
+pointer('pointerup',642,387);
+assert.deepEqual([camera.yaw,camera.pitch],cameraStart);
+assert.equal(camera.selected,'earth');
+const assertFixedOrbits=()=>{
+  assert(ids.placement.hidden&&ids.undoOrbit.hidden);
+  assert.deepEqual(planets.map(p=>p.pos),originals);
+  assert(planets.every(p=>p.track.a===p.orbit&&p.track.e===0));
+};
 pointer('pointerdown',640,384);pointer('pointermove',766,412);
+assertFixedOrbits();
+assert.notEqual(camera.yaw,cameraStart[0]);
+ids.space.dispatch('pointercancel');
+const cancelledYaw=camera.yaw;
+advance(300);assert.equal(camera.yaw,cancelledYaw);
+assertFixedOrbits();
+for(const body of planets.slice(1)){
+  select(body.id);
+  const start=camera.yaw;
+  for(let j=0;j<4;j++){
+    pointer('pointerdown',640,384);
+    pointer('pointermove',960,384);
+    advance(150);
+    pointer('pointerup',960,384);
+    advance(60);
+    assertFixedOrbits();
+    assert.equal(camera.selected,body.id);
+    assert(Math.abs(camera.yaw-start+(j+1)*Math.PI/2)<1e-8);
+  }
+}
+const flick=()=>{
+  pointer('pointerdown',640,384);jump(16);
+  pointer('pointermove',680,384);jump(16);
+  pointer('pointermove',720,384);pointer('pointerup',720,384);
+  const released=camera.yaw;
+  advance(40);assert(camera.yaw<released);
+  return released;
+};
+flick();
+pointer('pointerdown',640,384);
+const stopped=camera.yaw;
+advance(100);pointer('pointerup',640,384);advance(200);
+assert.equal(camera.yaw,stopped);
+const released=flick();
+advance(450);
+const still=camera.yaw;
+assert(released-still<.4);
+advance(100);assert.equal(still,camera.yaw);
+pointer('pointerdown',640,384);
+pointer('pointermove',640,1200);
+assert(camera.pitch>1.50&&camera.pitch<Math.PI/2);
+pointer('pointermove',640,-200);
+assert(camera.pitch< -1.50&&camera.pitch> -Math.PI/2);
+ids.space.dispatch('pointercancel');
+handlers.keydown({key:'ArrowDown',preventDefault(){}});
+assert(camera.pitch> -Math.PI/2);
+assertFixedOrbits();
+select('earth');
+ids.movePlanet.dispatch('click');
+pointer('pointerdown',766,412);
 assert(!ids.placement.hidden);
 ids.space.dispatch('pointercancel');
-assert(ids.placement.hidden);
-assert.deepEqual(earthBody.pos,originals[3]);
+assertFixedOrbits();
+console.log('OK: câmera sobre oito planetas, volta completa, limiar, polos, inércia, interrupção e órbitas intactas.');
 ids.movePlanet.dispatch('click');
 pointer('pointerdown',0,0,true);pointer('pointerup',0,0,true);
 assert(Math.abs(Math.hypot(earthBody.pos.x,earthBody.pos.z)-650)<1e-8);

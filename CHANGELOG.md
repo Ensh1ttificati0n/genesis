@@ -1,5 +1,8 @@
 # Changelog
 
+## [Desenvolvimento local] — GEN-GFX-001 · etapa 1
+- Arrastar sobre os planetas gira a câmera. O botão **Mover planeta** inicia o posicionamento orbital. Giro com inércia interrompida por clique, elevação limitada a ±88° e indicador de ângulos.
+
 ## [Desenvolvimento local] — GEN-CIV-001
 - Criação de dez adultos na Terra com ou sem faísca. Fichas individuais, movimento em terra, necessidades, morte, trabalho, herança e crescimento.
 - Alimento, madeira e pedra com reservas e transporte. Construção autônoma de fogueira, armazém e casas.

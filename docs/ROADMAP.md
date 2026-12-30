@@ -2,6 +2,12 @@
 
 Status: DONE = implementado/verificado no escopo indicado; TODO = planejado; BLOCKED = impedimento registrado. Versões futuras são candidatas; não prometer prazos nem incrementar versão só por planejar.
 
+## GEN-GFX-001 — revisão por etapas
+
+- [x] 1. Giro sobre qualquer corpo e reposicionamento exclusivo pelo botão **Mover planeta**. Implementação local aguardando teste do proprietário.
+- [ ] 2. Validar órbitas e resolver oclusão, nomes e resolução após aprovação da etapa 1.
+- [ ] 3. Renderizar esferas WebGL2 e manter a alternativa Canvas após aprovação da etapa 2.
+
 ## GEN-CIV-001 — primeira aldeia viva
 
 O proprietário autorizou antecipar a civilização na ordem proposta. Base de `develop/gen-civ-001` por merge de 67c187e em db5bb0f, sem rebase. Entregas locais em etapas verificadas.
@@ -59,9 +65,9 @@ Sem Worker, WebGL, modularização ou efeitos de clima e impactos sobre as pesso
 - [ ] Avaliar o tempo real e o limite sustentável incluindo renderização.
 
 ### Propostas ainda não aprovadas
-- WebGL2, simulação em Web Worker e fontes modulares montadas em `index.html`.
+- Simulação em Web Worker e fontes modulares montadas em `index.html`.
 - Ordem sugerida antes da antecipação da GEN-CIV-001, de GEN-ARCH-001 → GEN-GFX-001 → GEN-CAM-001 → GEN-GFX-002 → GEN-SIM-001 → GEN-CIV.
-- Reutilização das texturas e do arrasto de órbitas da GEN-ORBIT-001 nas etapas gráficas e de câmera.
+- Reutilização das texturas em outras etapas de câmera, preservando a edição de órbita por botão.
 
 ## Expansão ambiental do Sistema Solar (TODO)
 - [ ] **GEN-NAT-003** — Atividade solar, radiação/luminosidade, cometas, dinâmica orbital e evolução de outros planetas.

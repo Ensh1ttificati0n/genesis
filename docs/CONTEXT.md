@@ -2,12 +2,22 @@
 
 Estado em 2026-12-30. Leia também o bloco inicial de index.html, GPT.md e PLAN.md antes de continuar.
 
-## GEN-CIV-001 — implementação local em `develop/gen-civ-001`
+## GEN-GFX-001 — etapa 1 em revisão local
+
+A branch `develop/gen-gfx-001` parte de `origin/develop/gen-civ-001` (ca08fca). O proprietário autorizou dedicar o arrasto orbital à câmera. Nenhuma integração, alteração de versão ou publicação. Parar para teste e aprovação antes da etapa 2.
+
+- Antes das alterações, npm test passou com Node 24.14.1. Reprodução em Chromium 159 com a Terra em foco e tempo pausado. Arrastar de (640,384) até (800,440) alterou o raio orbital de 184 para 175,448 e manteve o azimute em 0,32 rad. A nova asserção de câmera falhou na base porque a prévia abriu indevidamente.
+- Controles atuais. Acima de quatro pixels CSS de deslocamento o arrasto gira a câmera, inclusive sobre um planeta. Um quarto da largura corresponde a 90°. Elevação limitada a ±88°. A velocidade decai por até 320 ms após soltar. Clicar interrompe a inércia. O indicador de ângulos aparece durante o giro. A simulação continua durante o giro se já estiver em execução. Só **Mover planeta** inicia a prévia e suspende o tempo para editar. O arrasto do mapa mantém a navegação terrestre.
+- Pendências reproduzidas na base. A função destination aceitou para a Terra o raio orbital 327 de Júpiter. Com a câmera alinhada ao plano orbital e Júpiter à frente, os dois centros coincidiram na projeção e a Terra foi ocultada. Em 1280 × 800, o Canvas orbital é 640 × 400. A textura terrestre de 160 × 160 permaneceu idêntica após meia volta, exceto pelas atualizações ambientais que dependem da simulação. O vetor de luz em sprite é constante. Sobreposição e nitidez ficam para a etapa 2. Esferas e iluminação solar ficam para a etapa 3.
+- npm test passou após a mudança. tests/runtime.cjs verifica uma volta por planeta e o cancelamento no modo explícito. tests/orbit-visual.cjs mantém os testes de posicionamento circular, elipse, cancelamento e desfazer e verifica giro, zoom, relógio durante o gesto e sensibilidade em 1440 × 900 e 744 × 501. Testes visuais de geografia e aldeia aprovados. Build Windows x64 sem publicação, verify:dist e tests/windows.cjs offline aprovados. Teste adicional no Electron empacotado com um quarto de volta sobre cada um dos oito planetas, sem editar órbitas. Sem assinatura nem teste de atualização.
+- Medição em Chromium 159 sem interface. Executar `node tests/camera-bench.cjs ca08fca` e `node tests/camera-bench.cjs`. Terra em foco, tempo pausado, arrasto simulado, um lote de aquecimento e mediana de nove lotes de 120 chamadas de drawFrame com giro e leitura de um pixel ao fim de cada lote. Em 1280 × 800, 0,3225 → 0,3192 ms/quadro e heap JS 1.183 → 1.195 KiB. Em 1920 × 1080, 0,3350 → 0,3475 ms/quadro e heap JS 1.180 → 1.300 KiB. Armazenamento externo reportado pelo V8 de 3.406 → 3.407 KiB em ambas. Memória medida após coleta de lixo. Os lotes não incluem eventos de entrada, composição, memória total do Electron ou GPU. Valores locais sujeitos a variação.
+
+## GEN-CIV-001 — em `origin/develop/gen-civ-001`
 
 Base por merge de db5bb0f e 67c187e. A antecipação da aldeia foi autorizada. Node 24.14.1. Antes das alterações, npm test passou na cópia limpa de db5bb0f e, depois, na etapa 0 (de08bc9).
 - Etapa 1. Pessoas, navegação por árvore de busca em largura com vizinhança ortogonal, 100 ticks/ano. npm test e tests/civ-visual.cjs aprovados. O teste de zoom passou a aguardar 600 ms porque em 500 ms a transição chegava a 63,9989×. Índices de velocidade deslocados para incluir 0,1 e medição em dez segundos para obter anos inteiros.
 - Etapa 2. Reservas exclusivas por ID, coleta e carga até o depósito. A morte perde a carga. Rebrota após 220 ticks para alimento e 600 para árvores. Pedra finita. Testes de conservação separam extração de entregas.
-- Etapa 3. Obras com entrega de materiais, quatro profissões, moradias e famílias. Aguardando revisão do proprietário. A branch de desenvolvimento é local, sem alteração da versão pública.
+- Etapa 3. Obras com entrega de materiais, quatro profissões, moradias e famílias. Aguardando revisão do proprietário. Os quatro commits estão no GitHub em ca08fca, sem alteração da versão pública.
 
 ### Evidências e limites da GEN-CIV-001
 
@@ -23,7 +33,7 @@ Base por merge de db5bb0f e 67c187e. A antecipação da aldeia foi autorizada. N
 - Jogo implementado: Sol + 8 planetas, câmera orbital/zoom, Terra habitável, faísca, tempo até 1.000.000 anos/s, água ficando verde por plânctons.
 - Reiniciar exige confirmação e restaura todo o Sistema Solar no ano zero a 1 ano/s. Cancelar e Esc preservam a simulação. A idade da vida continua depois do plâncton a 100%.
 - Meteoros, chuvas de meteoros e asteroides atingem os oito planetas. Rochosos acumulam crateras, poeira e resfriamento. Gigantes desenvolvem tempestades com aquecimento. O aviso acompanha o alvo e o histórico exibe 12 eventos.
-- A 0.1.3 inclui a superfície navegável da Terra. O clima dinâmico está em develop/gen-clim-001 no GitHub. A [branch de órbitas no GitHub](https://github.com/Ensh1ttificati0n/genesis/tree/develop/gen-orbit-001) reúne o clima e a GEN-ORBIT-001. A aldeia só está em develop/gen-civ-001 local. Continuam ausentes Lua, outras galáxias e salvamentos. Visão geral só redefine a câmera.
+- A 0.1.3 inclui a superfície navegável da Terra. O clima dinâmico está em develop/gen-clim-001 no GitHub. A [branch de órbitas no GitHub](https://github.com/Ensh1ttificati0n/genesis/tree/develop/gen-orbit-001) reúne o clima e a GEN-ORBIT-001. A aldeia está em develop/gen-civ-001 no GitHub. Continuam ausentes Lua, outras galáxias e salvamentos. Visão geral só redefine a câmera.
 - Alpha 0.1.0 publicada e instalada em Windows x64 no GitHub Actions. O launcher empacotado lê app-update.yml e abre o jogo mesmo sem token. O instalador corrigido vem de 317f655. A tag original permanece em 9274dec. O PR #1 sobre Godot foi fechado sem merge.
 - [Teste de atualização 0.1.0 → 0.1.1](https://github.com/Ensh1ttificati0n/genesis/actions/runs/52705701741/job/163117310516) aprovado. O runner Windows conferiu o SHA-256 da versão publicada 0.1.0 antes de instalá-la. O launcher detectou e baixou a 0.1.1 pelo feed privado, instalou e reiniciou. A versão atualizada abriu o jogo, cancelou por Esc e em pausa, voltou ao ano zero com confirmação e disponibilizou a faísca novamente.
 - O repositório Ensh1ttificati0n/genesis está público. A configuração privada das versões 0.1.1 a 0.1.3 exige credencial de leitura para consultar atualizações. O download manual e o jogo funcionam sem credenciais.
@@ -135,7 +145,7 @@ A forma global é estilizada, com orientação orbital fixa e alongamento perto 
 
 ## Próximo desenvolvimento
 
-Aguardar revisão da GEN-ORBIT-001 pelo proprietário. As [decisões planejadas e propostas](PLAN.md#5-direção-após-a-consolidação-gen-arch-000) continuam sem implementação. O próximo marco ainda depende de confirmação.
+Aguardar teste e aprovação do proprietário para a etapa 1 da GEN-GFX-001. Depois, confirmar o início da etapa 2 conforme o [plano](PLAN.md).
 
 ## Evidências e limites anteriores
 - Teste local Node 24 com DOM/Canvas simulado: 1.100 intervalos de 8.400.000 segundos no máximo, depois 1 segundo a 1 ano/s. Resultado exato de 9.240.000.000.000.001 anos. Uma execução levou 1,70 s e variou o heap em +983.336 bytes. Essas medidas incluem o desenho simulado, dependem da coleta de lixo e não representam o FPS real.

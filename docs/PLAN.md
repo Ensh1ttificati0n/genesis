@@ -2,6 +2,14 @@
 
 > Fonte detalhada das ideias aprovadas e propostas. 2026-12-30. Não é uma lista de recursos já implementados. Começar cada sessão lendo index.html (comentário inicial), GPT.md e este documento, depois CONTEXT.md e o item pertinente do ROADMAP.md.
 
+## GEN-GFX-001 — câmera e apresentação planetária
+
+Base em `origin/develop/gen-civ-001` (ca08fca). O proprietário autorizou mudar o gesto orbital. Arrastar controla a câmera e **Mover planeta** inicia o posicionamento. Entregar uma etapa por vez e aguardar aprovação antes de avançar. Preservar simulação, relógio, sementes e arquivo autocontido. Registrar tempo por quadro e memória antes e depois.
+
+1. Controles. Giro horizontal contínuo, limites verticais próximos dos polos, sensibilidade relativa à janela, inércia curta interrompida pelo clique, zoom suave e Esc.
+2. Sobreposição e nitidez. Validar faixas orbitais com raios e margem, sinalizar a prévia inválida, esmaecer oclusores, proteger nomes e foco e usar a resolução física da tela.
+3. Esferas WebGL2 com shaders próprios entre fundo e efeitos. Manter o Canvas de reserva, usar planetMap para alinhar Terra, gelo, plâncton e crateras. Nos demais planetas, ruído 3D por semente. Verificar polos, emenda, rotação, nuvens, atmosferas, anéis, iluminação solar, leitura noturna e pixel art.
+
 ## GEN-CIV-001 — primeira aldeia viva
 
 O proprietário autorizou antecipar a civilização na ordem proposta. Base de `develop/gen-civ-001` por merge de 67c187e em db5bb0f, sem rebase. Entregas locais em etapas verificadas.
@@ -86,7 +94,7 @@ O Sistema Solar deve apresentar acontecimentos autônomos e consequências obser
 
 ### Propostas ainda sem aprovação
 
-Avaliar WebGL2, simulação em Web Worker e arquivos-fonte modulares montados em `index.html`. A sequência original, antes da antecipação da GEN-CIV-001, era GEN-ARCH-001 → GEN-GFX-001 → GEN-CAM-001 → GEN-GFX-002 → GEN-SIM-001 → GEN-CIV. A proposta para as etapas gráficas e de câmera prevê reaproveitar as texturas e o arrasto de órbitas da GEN-ORBIT-001.
+Avaliar simulação em Web Worker e arquivos-fonte modulares montados em `index.html`. A sequência original, antes da antecipação da GEN-CIV-001, era GEN-ARCH-001 → GEN-GFX-001 → GEN-CAM-001 → GEN-GFX-002 → GEN-SIM-001 → GEN-CIV. A GEN-GFX-001 substituiu o arrasto direto pela edição explícita da órbita. As texturas de Canvas serão a reserva para WebGL2.
 
 ### Histórico e outros marcos por tema
 

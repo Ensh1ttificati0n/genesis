@@ -28,7 +28,7 @@ Selecione **Terra**, aguarde a aproximação e clique em **Ver superfície**. Ar
 
 O mapa começa em 1× com o mundo inteiro. O zoom chega a 64×. O minimapa centraliza a região escolhida e aproxima para pelo menos 2×. A longitude dá a volta no planeta e a latitude para nos polos. Passe o cursor sobre o mapa para ver coordenadas, terreno, ambiente e elevação ou profundidade em unidades relativas. Fora do mapa o painel indica o centro da câmera. A câmera conserva o enquadramento entre visitas na sessão.
 
-- Arraste o espaço vazio para girar a câmera. Use a roda do mouse para aproximar ou afastar.
+- Em `develop/gen-gfx-001`, arraste sobre o espaço ou qualquer planeta para girar a câmera. Um quarto da largura da janela corresponde a 90°. O indicador mostra azimute e elevação durante o giro. Clique para frear, use a roda para ajustar o zoom e Esc para voltar à visão geral. As faces dos planetas ainda são fixas nesta etapa.
 - Clique em um planeta no mapa ou no seletor superior para investigá-lo. Esc ou **Visão geral** volta ao sistema inteiro.
 - Selecione **Terra**, espere a aproximação e lance a faísca de vida.
 - Sem habitantes, aumente a velocidade a 1.000.000 anos/s. Em aproximadamente cinco segundos nessa velocidade, a água muda gradualmente de azul para verde.
@@ -47,7 +47,7 @@ O telhado azul identifica o armazém. Os moradores levam recursos até ele, ergu
 
 ### Mover os planetas
 
-1. Na visão geral, arraste um dos oito planetas. Para posicionar com mais facilidade, selecione o planeta na barra superior, clique em **Mover planeta** e aponte para o destino.
+1. Clique no planeta ou selecione-o na barra superior. Clique em **Mover planeta** e aponte para o destino.
 2. A linha azul indica a trajetória prevista. A distância ao Sol aparece em unidades do jogo. A simulação fica suspensa até você soltar, clicar no destino ou cancelar com **Esc**.
 3. Solte para criar uma órbita circular. Segure **Shift** enquanto solta para criar uma elipse cujo extremo oposto conserva a distância anterior ao Sol.
 4. **Desfazer órbita** recupera a trajetória anterior do último planeta movido, já avançada pelo tempo decorrido. **Visão geral** só altera a câmera. **Reiniciar** volta todos os corpos às posições e trajetórias iniciais após confirmação.
