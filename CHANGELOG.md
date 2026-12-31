@@ -1,5 +1,9 @@
 # Changelog
 
+## [Desenvolvimento] — GEN-SIM-001
+
+- Cada aldeia consulta os próprios moradores para distribuir casas e formar famílias. As rotas usam tabelas locais compactas. As regras, o relógio e o limite de 500 pessoas permanecem iguais.
+
 ## [Desenvolvimento] — GEN-GFX-002
 
 - A aproximação revela relevo, vegetação, rochas, areia, espuma, profundidade e reflexos sobre a água. O gelo marinho exibe placas e fissuras.

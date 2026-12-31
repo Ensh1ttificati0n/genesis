@@ -2,6 +2,10 @@
 
 > Fonte detalhada das ideias aprovadas e propostas. 2026-12-31. Não é uma lista de recursos já implementados. Começar cada sessão lendo index.html (comentário inicial), GPT.md e este documento, depois CONTEXT.md e o item pertinente do ROADMAP.md.
 
+## GEN-SIM-001 — desempenho da simulação
+
+Concluída e aprovada pelo proprietário em `develop/gen-sim-001`, a partir de `56003f7`. A simulação consulta os moradores por aldeia e usa rotas compactas. O desenho reaproveita os marcadores do minimapa e evita projetar pessoas e obras fora do intervalo vertical da câmera. O jogo mantém 500 vagas. As medições com 5.000 e 20.000 pessoas são testes de carga. Worker e aumento do limite dependem de avaliação posterior. Ver [medições e validação](CONTEXT.md#gen-sim-001--desempenho-da-simulação).
+
 ## GEN-GFX-002 — detalhes da superfície terrestre
 
 Concluída e aprovada pelo proprietário em `develop/gen-gfx-002`, a partir da GEN-CAM-001 em `a731e6b`. A aproximação revela detalhes em pixel art, com relevo e solo por ambiente, vegetação nas posições dos recursos, faixas de profundidade, praias, espuma e gelo. A grade, as reservas da aldeia e o relógio foram preservados. Ver [implementação e validação](CONTEXT.md#gen-gfx-002--detalhes-da-superfície).

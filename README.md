@@ -49,6 +49,10 @@ O telhado azul identifica o armazém. Os moradores levam recursos até ele, ergu
 
 `npm test` inclui o modelo da aldeia. Para medir os ticks, use `node tests/civ-bench.cjs`. Para gerar capturas com CHROMIUM_PATH configurado, execute `node tests/civ-visual.cjs`.
 
+### Medir a simulação de aldeias
+
+Na [GEN-SIM-001](https://github.com/Ensh1ttificati0n/genesis/tree/develop/gen-sim-001), o jogo mantém o limite de 500 moradores. Os testes criam mundos temporários com até 20.000 pessoas. Com Node 24, rode `npm test` para verificar as regras e comparar estados com a GEN-GFX-002. O benchmark isolado usa `node --expose-gc tests/sim-bench.cjs`. Para medir a superfície com o relógio ativo, defina `CHROMIUM_PATH` com o caminho do Chromium e rode `node tests/sim-frames.cjs`. Ambos aceitam `56003f7` como argumento para medir a base. Veja os resultados e limites em [CONTEXT.md](docs/CONTEXT.md).
+
 ### Mover os planetas
 
 1. Clique no planeta ou selecione-o na barra superior. Clique em **Mover planeta** e aponte para o destino.

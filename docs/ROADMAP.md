@@ -2,6 +2,12 @@
 
 Status: DONE = implementado/verificado no escopo indicado; TODO = planejado; BLOCKED = impedimento registrado. Versões futuras são candidatas; não prometer prazos nem incrementar versão só por planejar.
 
+## GEN-SIM-001 — desempenho da simulação em `develop/gen-sim-001`
+
+- [x] Indexar os moradores por aldeia e compactar a navegação, preservando a ordem das decisões.
+- [x] Comparar estados com a GEN-GFX-002 e medir o custo de simular 500, 5.000 e 20.000 pessoas em testes.
+- [x] Testada e aprovada pelo proprietário. O limite jogável continua em 500. Uma capacidade maior depende de decisão posterior.
+
 ## GEN-GFX-002 — detalhes da superfície concluídos em `develop/gen-gfx-002`
 
 - [x] Terreno, vegetação e água com detalhe progressivo em `develop/gen-gfx-002`. Ver `tests/surface-detail-visual.cjs`.

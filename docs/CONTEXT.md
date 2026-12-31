@@ -2,6 +2,51 @@
 
 Estado em 2026-12-31. Leia também o bloco inicial de index.html, GPT.md e PLAN.md antes de continuar.
 
+## GEN-SIM-001 — desempenho da simulação
+
+[Branch de desenvolvimento](https://github.com/Ensh1ttificati0n/genesis/tree/develop/gen-sim-001) sobre `develop/gen-gfx-002` em `56003f750a660a6f69d559e83b7b1e090f254c9e`. A Alpha continua em 0.1.3. O proprietário testou e aprovou a GEN-SIM-001.
+
+### Implementação e limites
+
+- Antes, cada aldeia percorria toda a capacidade do mundo para distribuir moradia a cada dez ticks e procurar famílias a cada cem. Agora cada uma mantém uma lista ordenada das vagas dos próprios moradores. Nascimentos e mortes atualizam a lista. A busca de vaga começa no primeiro índice que pode estar livre. A iteração global termina na última vaga ocupada. A ordem continua sendo a das vagas, inclusive depois de reutilizadas.
+- A busca em largura mantém os quatro vizinhos na mesma ordem e os mesmos limites de 18 passos para rotas e 12 para obras. Cada distrito usa uma tabela local de 37 × 37 entradas, predecessores em Uint16Array e profundidades em Uint8Array. A longitude continua circular. A tabela tem custo fixo mesmo em ilhas pequenas.
+- No desenho, pessoas e obras fora do intervalo vertical da câmera são descartadas antes da projeção. A camada de marcadores do minimapa pertence ao mundo atual e recebe apenas novas aldeias. Isso depende da regra atual de que os centros não mudam nem são removidos. O reinício cria um novo mundo.
+- Mantidos 500 moradores jogáveis, 100 ticks/ano, teto de 1 ano/s com população, orçamento de oito ticks por quadro e acúmulo de atraso sem descarte. Sem Worker, novas dependências ou alteração das decisões. Os testes passam capacidades maiores diretamente ao modelo.
+
+### Custo da simulação isolada
+
+Windows x64, Ryzen 5 4600G, Node 24.14.1. Execute `node --expose-gc tests/sim-bench.cjs 56003f7` e depois sem a revisão. Grade sintética terrestre de 1024 × 512, semente 17, aldeias com dez fundadores e capacidade preenchida. Aquecimento de 500 ticks e medição individual de mais 500. Valores antes → depois da rodada com verificação de estado.
+
+| Pessoas | Média em ms/tick | P95 em ms/tick | Média a cada 10º tick em ms | Memória incremental em MiB |
+|---:|---:|---:|---:|---:|
+| 500 | 0,169 → 0,101 | 0,446 → 0,148 | 0,477 → 0,107 | 8,03 → 5,56 |
+| 5.000 | 5,669 → 1,211 | 36,781 → 1,709 | 37,592 → 1,280 | 32,86 → 7,90 |
+| 20.000 | 69,568 → 5,262 | 595,321 → 6,041 | 611,569 → 5,534 | 127,35 → 26,62 |
+
+A memória é uma estimativa da variação de heap usado e ArrayBuffers após coleta de lixo, com o mapa já criado. Exclui a janela, desenho e GPU. As três comparações do estado normalizado após 1.000 ticks coincidiram, incluindo recursos, pessoas, aldeias e árvores de navegação. A capacidade preenchida limita nascimentos. O teste `tests/sim.cjs` incluído em `npm test` cobre famílias e reciclagem de vagas em cinco aldeias nas sementes 17, 41 e 73, com referências de `56003f7` aos 800 e 2.600 ticks e dois modos de avanço. Também verifica o limite de 500 e a recuperação das dez vagas finais. Em verificação auxiliar, oito grades de 1 × 1 até 128 × 64 coincidiram com a base.
+
+### Superfície com tempo ativo
+
+`node tests/sim-frames.cjs`, Chromium 159.0.8154.113 sem interface, 1280 × 800, Terra do jogo, 500 ticks prévios e aproximadamente três segundos a 1 ano/s por amostra. O teste injeta as aldeias, mede intervalos entre callbacks de requestAnimationFrame, verifica a contagem de ticks e contabiliza o atraso restante. Para a base foram usados `56003f7 500 5000` e `56003f7 20000` como argumentos, em processos separados. Valores de uma passagem da base e uma da implementação final.
+
+| População inicial | P95 em ms antes → depois | Ticks antes → depois | Atraso final antes → depois |
+|---:|---:|---:|---:|
+| 500 | 8,4 → 9,2 | 300 → 300 | 0 → 0 ms |
+| 5.000 | 22,9 → 8,9 | 300 → 300 | 0 → 0 ms |
+| 20.000 | 256,0 → 11,5 | 124 → 300 | 1.703 → 0 ms |
+
+Uma repetição local na ordem 20.000, 5.000 e 500 registrou P95 de 11,7, 8,8 e 7,9 ms respectivamente, com 300 ticks e atraso final zero em cada caso. Os intervalos variam com a carga e a câmera. Com 500 pessoas o ganho no modelo não se traduziu em ganho demonstrado de fluidez. Estas amostras curtas não estabelecem um limite seguro para partidas longas ou máquinas diferentes. O teste não mede apresentação física nem tempo isolado da GPU.
+
+### Validação da revisão
+
+Passaram `npm test` na base e na revisão, as oito suítes visuais (aldeia, superfície, câmera, geografia, órbitas, espaçamento, Terra e sistema), `npm run verify:dist` e `tests/windows.cjs offline` no executável Windows x64. As 12 capturas do teste de detalhes de superfície coincidiram com a GEN-GFX-002. O HTML no pacote é idêntico ao da revisão local. Pacote gerado com publicação desativada e sem assinatura. Instalação e atualização online não testadas.
+
+### Revalidação após aprovação da GEN-SIM-001 em 2026-12-31
+
+- Passaram `npm test` com Node 24.14.1, as oito suítes visuais, `npm run verify:dist` e o teste offline do executável Windows x64. As 12 capturas da superfície coincidiram com a revisão aprovada. Entre os pacotes da revisão e da consolidação, apenas o título e a memória do HTML mudaram.
+- Para 500, 5.000 e 20.000 pessoas, o benchmark isolado registrou médias de 0,099, 1,313 e 5,002 ms por tick, respectivamente. Os estados normalizados após 1.000 ticks coincidiram com os registros de `56003f7` e da revisão aprovada nas três cargas. O benchmark inicial `tests/civ-bench.cjs` também foi executado para 10, 100 e 500 pessoas.
+- Na superfície em Chromium, os intervalos P95 foram 8,1, 8,8 e 11,5 ms para 500, 5.000 e 20.000 moradores, respectivamente. Cada amostra completou 300 ticks em cerca de três segundos, com atraso final zero. O limite jogável continua em 500.
+
 ## GEN-GFX-002 — detalhes da superfície
 
 A [branch de desenvolvimento](https://github.com/Ensh1ttificati0n/genesis/tree/develop/gen-gfx-002) parte de `a731e6b60ae6b74d3e81e7e6d1ea4de07c49e1ac` em `develop/gen-cam-001`. O proprietário testou e aprovou a GEN-GFX-002. A versão permanece Alpha 0.1.3, sem integração à main ou nova release.
@@ -262,7 +307,7 @@ A forma global é estilizada, com orientação orbital fixa e alongamento perto 
 
 ## Próximo desenvolvimento
 
-GEN-GFX-002 concluída e aprovada em `develop/gen-gfx-002`. Aguardar a definição do próximo escopo pelo proprietário. Nenhuma integração à main, tag ou release autorizada.
+GEN-SIM-001 concluída e aprovada em `develop/gen-sim-001`. Aguardar a definição do próximo escopo pelo proprietário. Nenhuma integração à main, tag ou release autorizada.
 
 ## Evidências e limites anteriores
 - Teste local Node 24 com DOM/Canvas simulado: 1.100 intervalos de 8.400.000 segundos no máximo, depois 1 segundo a 1 ano/s. Resultado exato de 9.240.000.000.000.001 anos. Uma execução levou 1,70 s e variou o heap em +983.336 bytes. Essas medidas incluem o desenho simulado, dependem da coleta de lixo e não representam o FPS real.

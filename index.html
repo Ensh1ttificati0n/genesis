@@ -1,6 +1,7 @@
 <!--
 # MEMÓRIA VIVA — GENESIS
 Versão: 0.1.3 (Alpha)
+GEN-SIM-001 concluída e aprovada pelo proprietário em develop/gen-sim-001 a partir de 56003f7. Moradores indexados por aldeia e rotas locais em arrays tipados. Limite jogável de 500 e 100 ticks/ano preservados. Cargas maiores só em testes. Ver tests/sim.cjs, tests/sim-bench.cjs, tests/sim-frames.cjs e docs/CONTEXT.md. Sem integração à main ou nova release.
 GEN-GFX-002 concluída e aprovada pelo proprietário em develop/gen-gfx-002 a partir de a731e6b. Sem integração à main ou nova release. Quatro escalas de detalhe sobre a grade existente, vegetação e rochas nas posições dos recursos, costa, profundidade, reflexos e gelo. Os detalhes visuais preservam os dados da simulação. Ver tests/surface-detail-visual.cjs.
 GEN-CAM-001 concluída e aprovada pelo proprietário em develop/gen-cam-001 a partir de 6b8766d. Sem integração à main ou nova release. Uma câmera liga Sistema Solar, globo terrestre e terreno no mesmo canvas. Roda, +/− e atalhos percorrem o mesmo caminho. A curvatura diminui e a grade 1024×512 permanece alinhada. Esc retorna à órbita. Ver tests/camera-visual.cjs.
 GEN-GFX-001 em develop/gen-gfx-001 a partir de ca08fca. Etapa 1 aprovada em 0e30df3. Etapa 2 aprovada em 011314a. A faixa do periélio ao afélio inclui o raio externo, com anéis de Saturno (42 u) e Urano (27,52 u). Exigir margem de 5 unidades entre bordas e indicar todos os conflitos na prévia. Corpos à frente do foco esmaecem. Canvas dimensionado pelo devicePixelRatio. Ver tests/spacing-visual.cjs e tests/electron-frames.cjs. Arrastar gira a câmera inclusive sobre planetas. Uma largura equivale a 360°, elevação limitada a ±88°, inércia de até 320 ms. Clique interrompe o giro. Etapa 3A aprovada em c881184. A Terra usa WebGL2 com planetMap, luz solar, rotação, atmosfera e nuvens. Ver tests/earth-visual.cjs e tests/earth-timing.cjs. Etapa 3B aprovada pelo proprietário. GEN-GFX-001 concluída na branch de desenvolvimento, sem integração à main ou nova release. Sol e oito planetas em WebGL2, texturas 3D por semente, rotação visual, anéis inclinados com sombras, foco com espaço para anéis e reserva Canvas. Ver tests/system-visual.cjs.
@@ -21,7 +22,7 @@ Validação e limitações em docs/CONTEXT.md. Executar npm test e consultar tes
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none';">
-<title>GENESIS — Alpha 0.1.3 · GEN-GFX-002</title>
+<title>GENESIS — Alpha 0.1.3 · GEN-SIM-001</title>
 <style>
 :root{color-scheme:dark;--bg:#080b15;--panel:#0d1421eb;--line:#263649;--ink:#e4edf5;--muted:#92a7ba;--blue:#75d8e8;--green:#9cf0ad;--amber:#f3cc79;font-family:"Segoe UI",system-ui,sans-serif}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--ink)}button,input{font:inherit}button{cursor:pointer;color:var(--ink);border:1px solid var(--line);background:#172232;min-height:34px;border-radius:5px;padding:7px 12px;transition:background .12s,border-color .12s}button:hover{background:#213549;border-color:#55788c}button:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:3px}button:disabled{cursor:default;opacity:.6}button[aria-pressed="true"]{background:#193744;border-color:var(--blue);color:#bdf4ff}button.primary{background:#b2edbc;color:#10261b;border-color:#b2edbc;font-weight:700}button.primary:hover{background:#d2fbd6}button.secondary{background:#0d1c28}
@@ -410,6 +411,9 @@ nav{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;align-items:cente
       people[name]=new Int32Array(capacity);
     }
     const p=people;
+    const residents=[];
+    const fields=Object.values(p);
+    let firstFree=0,limit=0;
     const world={people,villages:[],live:0,next:1,ticks:0,deaths:0,births:0,seed:seed>>>0};
     function random(limit){
       world.seed=(Math.imul(1664525,world.seed)+1013904223)>>>0;
@@ -495,8 +499,10 @@ nav{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;align-items:cente
       v.project=null;
     }
     function allocateHomes(v,group){
-      for(let i=0;i<capacity;i++){
-        if(!p.health[i]||p.village[i]!==group||p.home[i])continue;
+      const slots=residents[group];
+      for(let j=0;j<slots.length;j++){
+        const i=slots[j];
+        if(p.home[i])continue;
         const home=v.buildings.find(b=>b.type===2&&b.beds<4);
         if(!home)return;
         p.home[i]=home.site+1;home.beds++;
@@ -510,8 +516,10 @@ nav{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;align-items:cente
     function families(v,group){
       if(world.live>=capacity||v.stock[1]<5||v.members>=v.houses*4)return;
       let a=-1;
-      for(let i=0;i<capacity;i++){
-        if(!p.health[i]||p.health[i]<80||p.village[i]!==group||!p.home[i]||
+      const slots=residents[group];
+      for(let j=0;j<slots.length;j++){
+        const i=slots[j];
+        if(p.health[i]<80||!p.home[i]||
           p.age[i]<1800||p.age[i]>=4800||p.hunger[i]>42||p.cooldown[i]>world.ticks)continue;
         if(a<0){a=i;continue}
         if(related(a,i)||related(i,a))continue;
@@ -557,39 +565,61 @@ nav{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;align-items:cente
       }
       return false;
     }
+    const radius=18,side=radius*2+1;
+    function local(origin,tile){
+      let dx=tile%width-origin%width;
+      if(dx>width/2)dx-=width;
+      else if(dx<-width/2)dx+=width;
+      return (Math.floor(tile/width)-Math.floor(origin/width)+radius)*side+radius+dx;
+    }
     function district(origin){
-      const cells=[origin],back=new Map([[origin,origin]]),depth=new Map([[origin,0]]);
+      const cells=[origin],index=new Uint16Array(side*side);
+      const back=[0],depth=[0];
+      index[local(origin,origin)]=1;
       for(let j=0;j<cells.length;j++){
-        const tile=cells[j],x=tile%width,d=depth.get(tile)+1;
-        if(d>18)break;
+        const tile=cells[j],x=tile%width,d=depth[j]+1;
+        if(d>radius)break;
         for(const next of [tile-width,tile+(x===width-1?1-width:1),tile+width,tile+(x===0?width-1:-1)]){
-          if(next<0||next>=width*height||map.height[next]<0||back.has(next))continue;
-          back.set(next,tile);depth.set(next,d);cells.push(next);
+          if(next<0||next>=area||map.height[next]<0)continue;
+          const key=local(origin,next);
+          if(index[key])continue;
+          index[key]=cells.length+1;
+          back.push(j);depth.push(d);cells.push(next);
         }
       }
       const sources=[[],[],[],[]];
       for(const tile of cells)if(kind[tile])sources[kind[tile]].push(tile);
       const sites=[];
-      for(const tile of cells){
-        if(kind[tile]||occupied[tile]||depth.get(tile)>12)continue;
+      for(let j=0;j<cells.length&&depth[j]<=12;j++){
+        const tile=cells[j];
+        if(kind[tile]||occupied[tile])continue;
         if(sites.every(t=>{
           const dx=Math.abs(t%width-tile%width);
           return Math.min(dx,width-dx)>=3||Math.abs(Math.floor(t/width)-Math.floor(tile/width))>=3;
         }))sites.push(tile);
       }
-      return {origin,cells:Int32Array.from(cells),back,depth,sources,stock:totals(),members:0,
+      return {origin,cells:Int32Array.from(cells),index,back:Uint16Array.from(back),depth:Uint8Array.from(depth),
+        sources,stock:totals(),members:0,
         store:-1,sites,houses:0,buildings:[],births:0,project:null};
     }
     function stepToward(v,from,to){
       if(from===to)return from;
-      const level=v.depth.get(from);
-      while(v.depth.get(to)>level+1)to=v.back.get(to);
-      return v.back.get(to)===from?to:v.back.get(from);
+      const a=v.index[local(v.origin,from)]-1;
+      let b=v.index[local(v.origin,to)]-1;
+      const level=v.depth[a]+1;
+      while(v.depth[b]>level)b=v.back[b];
+      return v.cells[v.back[b]===a?b:v.back[a]];
     }
     function spawn(group,tile){
-      const i=p.health.indexOf(0);
+      const i=p.health.indexOf(0,firstFree);
       if(i===-1)return -1;
-      for(const values of Object.values(p))values[i]=0;
+      firstFree=i+1;
+      limit=Math.max(limit,firstFree);
+      const slots=residents[group];
+      let j=slots.length;
+      while(j>0&&slots[j-1]>i)j--;
+      slots.splice(j,0,i);
+      for(const values of fields)values[i]=0;
       p.id[i]=world.next++;p.village[i]=group;
       p.pos[i]=p.goal[i]=tile;
       p.age[i]=1800+random(1300);
@@ -604,7 +634,7 @@ nav{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;align-items:cente
     function found(tile){
       if(!(map.height[tile]>=0)||world.live+10>capacity)return false;
       const group=world.villages.length,v=district(tile);
-      world.villages.push(v);
+      world.villages.push(v);residents.push([]);
       for(let j=0;j<10;j++)spawn(group,v.cells[j%v.cells.length]);
       plan(v);
       return true;
@@ -620,7 +650,11 @@ nav{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;align-items:cente
       if(p.home[i])v.buildings.find(b=>b.site===p.home[i]-1).beds--;
       if(p.promise[i])v.project.reserved[p.supply[i]]-=p.promise[i];
       p.promise[i]=p.supply[i]=0;
+      const slots=residents[p.village[i]];
+      slots.splice(slots.indexOf(i),1);
+      firstFree=Math.min(firstFree,i);
       v.members--;p.health[i]=0;world.deaths++;world.live--;
+      while(limit&&!p.health[limit-1])limit--;
     }
     function decide(i,v){
       if(p.hunger[i]>=60){
@@ -699,7 +733,7 @@ nav{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;align-items:cente
     }
     function tick(){
       world.ticks++;replenish();
-      for(let i=0;i<capacity;i++){
+      for(let i=0;i<limit;i++){
         if(!p.health[i])continue;
         p.age[i]++;
         if(!(p.age[i]%2))p.hunger[i]=Math.min(100,p.hunger[i]+1);
@@ -1793,10 +1827,12 @@ nav{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;align-items:cente
     }
     ctx.globalAlpha=1;
   }
+  const villageMarkers=new WeakMap();
   function drawVillage(){
     const world=state.civ?.world;
     if(!world)return;
     const p=world.people,s=surfaceScale();
+    const rows=view.height/(2*s)+2;
     function point(tile){
       const x=wrap(tile%mapWidth+.5-view.x+mapWidth/2,mapWidth)-mapWidth/2;
       return [Math.round(view.width/2+x*s),Math.round(view.height/2+(Math.floor(tile/mapWidth)+.5-view.y)*s)];
@@ -1824,6 +1860,7 @@ nav{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;align-items:cente
     }
     if(s>=7)for(const v of world.villages){
       for(const b of v.project?[...v.buildings,v.project]:v.buildings){
+        if(Math.abs(Math.floor(b.site/mapWidth)+.5-view.y)>rows)continue;
         const [x,y]=point(b.site),u=Math.max(1,Math.round(s/15));
         if(x<-s||y<-s||x>view.width+s||y>view.height+s)continue;
         const rect=(a,d,w,h,c)=>box(x+a*u,y+d*u,w*u,h*u,c);
@@ -1869,6 +1906,7 @@ nav{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;align-items:cente
     for(let i=0;i<p.id.length;i++){
       if(!p.health[i])continue;
       const tile=p.pos[i],id=p.id[i];
+      if(Math.abs(Math.floor(tile/mapWidth)+.5-view.y)>rows)continue;
       let [x,y]=point(tile);
       if(x<-s||y<-s||x>view.width+s||y>view.height+s)continue;
       const u=clamp(Math.round(s/(p.age[i]<1800?21:13)),1,4);
@@ -1896,11 +1934,22 @@ nav{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;align-items:cente
       }
       view.people.push({id,x,y,r:Math.max(8,u*6)});
     }
-    const mini=$('mini'),g=mini.getContext('2d');
-    for(const v of world.villages){
-      const x=(v.origin%mapWidth)*geo.miniWidth/mapWidth,y=Math.floor(v.origin/mapWidth)*(geo.miniWidth/2)/mapHeight;
-      g.fillStyle='#302338';g.fillRect(x-6,y-6,12,12);g.fillStyle='#ffdf87';g.fillRect(x-4,y-4,8,8);
+    let markers=villageMarkers.get(world);
+    if(!markers){
+      const layer=document.createElement('canvas');
+      layer.width=geo.miniWidth;layer.height=geo.miniWidth/2;
+      markers={layer,count:0};
+      villageMarkers.set(world,markers);
     }
+    if(markers.count<world.villages.length){
+      const g=markers.layer.getContext('2d');
+      while(markers.count<world.villages.length){
+        const v=world.villages[markers.count++];
+        const x=(v.origin%mapWidth)*geo.miniWidth/mapWidth,y=Math.floor(v.origin/mapWidth)*(geo.miniWidth/2)/mapHeight;
+        g.fillStyle='#302338';g.fillRect(x-6,y-6,12,12);g.fillStyle='#ffdf87';g.fillRect(x-4,y-4,8,8);
+      }
+    }
+    $('mini').getContext('2d').drawImage(markers.layer,0,0);
   }
   function drawSurface(){
     ctx.setTransform(canvas.width/view.width,0,0,canvas.height/view.height,0,0);
