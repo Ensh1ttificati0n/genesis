@@ -116,10 +116,16 @@ async function run(){
       assert.equal(await test.evaluate(()=>demo.orbit()),184);
       await test.click('[data-body="earth"]');
       await test.click('#surface');
+      await test.locator('#mini').waitFor();
       await check();
       const rect=await test.locator('#space').boundingBox();
       await test.click('#people');
-      await test.mouse.click(rect.x+124*rect.width/360,rect.y+102*rect.height/180);
+      const pos=await test.locator('#mini').evaluate(c=>{
+        const r=c.getBoundingClientRect();
+        return [r.left+c.clientLeft+c.clientWidth*124/360,r.top+c.clientTop+c.clientHeight*102/180];
+      });
+      await test.mouse.click(...pos);
+      await test.mouse.click(rect.x+rect.width/2,rect.y+rect.height/2);
       await test.waitForFunction(()=>document.querySelector('#population').innerText.includes('10 hab.'));
       await test.keyboard.press('Escape');
       await test.waitForFunction(()=>document.querySelector('#mini').hidden);

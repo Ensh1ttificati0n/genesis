@@ -60,8 +60,15 @@ async function run(){
     const click=id=>page.locator('#'+id).click();
     const shot=name=>page.screenshot({path:path.join(output,name+'.png')});
     await click('pause');await page.click('[data-body="earth"]');await click('surface');
-    const rect=await page.locator('#space').boundingBox();
-    const place=(lon,lat)=>page.mouse.click(rect.x+(lon+180)*rect.width/360,rect.y+(90-lat)*rect.height/180);
+    const place=async(lon,lat)=>{
+      await page.locator('#mini').waitFor();
+      const pos=await page.locator('#mini').evaluate((c,[lon,lat])=>{
+        const r=c.getBoundingClientRect();
+        return [r.left+c.clientLeft+c.clientWidth*(lon+180)/360,r.top+c.clientTop+c.clientHeight*(90-lat)/180];
+      },[lon,lat]);
+      await page.mouse.click(...pos);
+      await page.mouse.click(720,450);
+    };
     await click('people');await place(-150,0);
     assert.equal(await page.evaluate(()=>!!world()),false);
     await place(-56,-12);
@@ -112,6 +119,7 @@ async function run(){
     assert.equal(await page.evaluate(()=>!!world()),false);
     assert.equal(await page.locator('#speed').getAttribute('max'),'6');
     await click('pause');await page.click('[data-body="earth"]');await click('surface');
+    await page.locator('#mini').waitFor();
     await click('spark');
     assert(await page.evaluate(()=>review.started()));
     await click('people');await place(-56,-12);

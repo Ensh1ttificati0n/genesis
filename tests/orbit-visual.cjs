@@ -168,6 +168,7 @@ async function run(){
     assert((await read('earth')).track.a!==original.track.a);
     await click('undoOrbit');
     await pick('earth');await click('surface');
+    await page.locator('#mini').waitFor();
     assert(await page.locator('#movePlanet').isHidden());
     assert.deepEqual(errors,[]);
     console.log('OK: giro sobre planetas, sensibilidade em duas janelas, inércia, zoom, posicionamento explícito, pausa, desfazer, elipse, cancelamento, reinício, modo compacto e superfície.',output);

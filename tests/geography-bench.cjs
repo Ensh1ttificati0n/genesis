@@ -11,7 +11,7 @@ const probe=`
   window.probe={
     generate:()=>terrain(terrainSeed),
     paint:data=>buildAtlas(data),
-    enter:()=>{setSurface(true);drawFrame(.016)},
+    enter:()=>{if(typeof flyToGround==='function'){flyToGround();for(let i=0;i<40;i++)drawFrame(.05)}else{setSurface(true);drawFrame(.016)}},
     orbit:()=>drawFrame(.016),
     drag:i=>{moveMap(4*Math.sin(i/8),2*Math.cos(i/8));drawFrame(.016)},
     zoom:i=>{if(!(i%10))zoomBy(i%20?1/1.3:1.3);drawFrame(.016)},

@@ -1,6 +1,29 @@
 # Contexto ativo — GENESIS
 
-Estado em 2026-12-30. Leia também o bloco inicial de index.html, GPT.md e PLAN.md antes de continuar.
+Estado em 2026-12-31. Leia também o bloco inicial de index.html, GPT.md e PLAN.md antes de continuar.
+
+## GEN-CAM-001 — concluída e aprovada
+
+Base `develop/gen-gfx-001` e `origin/develop/gen-gfx-001` em `6b8766d59d2aa53ef1e290bc86688d2a531443c6`. O proprietário testou e aprovou a câmera na [branch de desenvolvimento](https://github.com/Ensh1ttificati0n/genesis/tree/develop/gen-cam-001). A versão permanece Alpha 0.1.3, sem integração à main ou nova release. A próxima etapa aguarda definição do proprietário.
+
+### Percurso e limites
+
+- O mesmo canvas visível ocupa a janela da visão geral ao terreno. A roda sobre a Terra permite iniciar a aproximação. Também é possível selecioná-la, girar o globo e usar a roda ou os botões de zoom. Ver superfície e Voltar à órbita percorrem o mesmo trajeto. Esc fecha primeiro a ferramenta, a seleção ou o diálogo em uso. Afastar pela roda permite retornar até o sistema inteiro.
+- A ampliação usa uma escala global. A câmera acompanha a rotação da Terra durante a descida. A projeção do globo perde curvatura gradualmente e a imagem da grade 1024 × 512 entra no trecho final. Quando a superfície preenche a janela, a interface exibe o minimapa, o inspetor e as ferramentas da aldeia. A escala local de 4× a 64× toma a maior dimensão da janela como referência. O minimapa preserva a visão global e cruza o antimeridiano.
+- Os polos limitam o centro do enquadramento para manter a janela coberta. A região sob o cursor pode se deslocar nesse limite ou ao sair do disco na subida. Só a Terra possui terreno navegável. As células continuam sendo tiles, sem detalhe geográfico adicional além da grade. A reserva Canvas usa uma projeção de 184 × 184 em foco com iluminação simplificada. Os outros corpos preservam seus sprites na reserva.
+- A preparação das camadas de terreno usa lotes de 32 linhas na primeira aproximação. Se o voo alcançar a composição antes do fim, as linhas restantes são concluídas no quadro de entrada. O relógio, os impactos, o clima, a vida, as órbitas e a aldeia conservam suas regras.
+
+### Testes da câmera
+
+- Node 24.14.1. `npm test` passou na base e após a implementação. O teste de runtime compara os pixels da Terra no mesmo instante de rotação, antes e após reiniciar. A máquina virtual usa a referência local ao objeto Math nativo. Os testes aguardam a animação, usam a extensão visível do terreno e escolhem coordenadas pelo minimapa em vez de presumir que a janela contém o mundo inteiro.
+- `tests/camera-visual.cjs` acompanha um ponto fora do centro, incluindo uma inversão de sentido. O ponto chegou à célula 194228 nos dois renderizadores. Verificações em WebGL2 com DPR 1 e em Canvas com DPR 1,25, com o mesmo canvas em 1200 × 760 e depois 744 × 501. Cobertura de polos, longitude circular, limite local de 64×, Esc, pausa, órbitas, redimensionamento durante o voo e reinício.
+- Na verificação de geografia da Terra em WebGL2, 80.210 de 80.217 amostras coincidiram exatamente. Desvio máximo de uma célula, sem divergência em gelo ou crateras. Na aldeia, a câmera móvel preservou o estado da simulação.
+- Teste complementar no Electron com entrada de roda pelo Playwright, 1264 × 761, DPR 1. Com o tempo ativo, o ano avançou de 1 a 6 durante a ida e volta. Na primeira medição, antes de preparar as camadas em lotes, houve 147 intervalos de animação durante a transição, mediana de 5,6 ms, P95 de 5,7 ms e máximo de 44,5 ms. Com os lotes no Electron de desenvolvimento, foram 158 intervalos, mediana de 5,5 ms, P95 de 5,7 ms e máximo de 16,6 ms. Na compilação final do Windows, 168 intervalos durante a transição entre 906 quadros observados, mediana de 5,6 ms, P95 de 5,7 ms e máximo de 10,9 ms. São intervalos de requestAnimationFrame neste computador, sujeitos à carga e à frequência do monitor.
+- As sete suítes visuais de câmera, geografia, aldeia, espaçamento, órbitas, Terra e sistema passaram novamente após o ajuste. O benchmark de geografia executou em 1280 × 800 e 1920 × 1080. Oito capturas de controle do percurso guiado ficaram idênticas antes e depois do ajuste. Windows x64 com publicação desativada, `verify:dist` e teste offline do executável aprovados. Sem assinatura, instalação ou atualização online.
+
+### Revalidação após aprovação da GEN-CAM-001
+
+Em 2026-12-31, passaram `npm test` com Node 24.14.1, as sete suítes visuais, a compilação local do Windows x64 com publicação desativada, `verify:dist` e o teste offline. A comparação do HTML empacotado com o da build aprovada mostrou apenas a atualização da memória e do título da janela. O benchmark de geografia rodou nas duas resoluções. No teste de roda no executável, o canvas permaneceu o mesmo e o relógio avançou do ano 1 ao 6. Em 166 intervalos de transição, a mediana foi de 5,6 ms, o P95 de 5,7 ms e o máximo de 11,2 ms. Sem instalação ou atualização online.
 
 ## GEN-GFX-001 — concluída em `develop/gen-gfx-001`
 
@@ -104,7 +127,7 @@ Base por merge de db5bb0f e 67c187e. A antecipação da aldeia foi autorizada. N
 - Jogo implementado: Sol + 8 planetas, câmera orbital/zoom, Terra habitável, faísca, tempo até 1.000.000 anos/s, água ficando verde por plânctons.
 - Reiniciar exige confirmação e restaura todo o Sistema Solar no ano zero a 1 ano/s. Cancelar e Esc preservam a simulação. A idade da vida continua depois do plâncton a 100%.
 - Meteoros, chuvas de meteoros e asteroides atingem os oito planetas. Rochosos acumulam crateras, poeira e resfriamento. Gigantes desenvolvem tempestades com aquecimento. O aviso acompanha o alvo e o histórico exibe 12 eventos.
-- A 0.1.3 inclui a superfície navegável da Terra. O clima dinâmico está em develop/gen-clim-001 no GitHub. A [branch de órbitas no GitHub](https://github.com/Ensh1ttificati0n/genesis/tree/develop/gen-orbit-001) reúne o clima e a GEN-ORBIT-001. A aldeia está em develop/gen-civ-001 no GitHub. Continuam ausentes Lua, outras galáxias e salvamentos. Visão geral só redefine a câmera.
+- A 0.1.3 inclui a superfície navegável da Terra. O clima dinâmico está em develop/gen-clim-001 no GitHub. A [branch de órbitas no GitHub](https://github.com/Ensh1ttificati0n/genesis/tree/develop/gen-orbit-001) reúne o clima e a GEN-ORBIT-001. A aldeia está em develop/gen-civ-001 no GitHub. A branch develop/gen-cam-001 reúne essa base, a renderização da GEN-GFX-001 e a câmera contínua da Terra. Continuam ausentes Lua, outras galáxias e salvamentos. Visão geral só redefine a câmera.
 - Alpha 0.1.0 publicada e instalada em Windows x64 no GitHub Actions. O launcher empacotado lê app-update.yml e abre o jogo mesmo sem token. O instalador corrigido vem de 317f655. A tag original permanece em 9274dec. O PR #1 sobre Godot foi fechado sem merge.
 - [Teste de atualização 0.1.0 → 0.1.1](https://github.com/Ensh1ttificati0n/genesis/actions/runs/52705701741/job/163117310516) aprovado. O runner Windows conferiu o SHA-256 da versão publicada 0.1.0 antes de instalá-la. O launcher detectou e baixou a 0.1.1 pelo feed privado, instalou e reiniciou. A versão atualizada abriu o jogo, cancelou por Esc e em pausa, voltou ao ano zero com confirmação e disponibilizou a faísca novamente.
 - O repositório Ensh1ttificati0n/genesis está público. A configuração privada das versões 0.1.1 a 0.1.3 exige credencial de leitura para consultar atualizações. O download manual e o jogo funcionam sem credenciais.
@@ -216,7 +239,7 @@ A forma global é estilizada, com orientação orbital fixa e alongamento perto 
 
 ## Próximo desenvolvimento
 
-GEN-GFX-001 concluída e aprovada. Aguardar a definição do próximo escopo pelo proprietário. Nenhuma integração à main, tag ou release autorizada.
+GEN-CAM-001 concluída e aprovada. Aguardar a definição do próximo escopo pelo proprietário. Nenhuma integração à main, tag ou release autorizada.
 
 ## Evidências e limites anteriores
 - Teste local Node 24 com DOM/Canvas simulado: 1.100 intervalos de 8.400.000 segundos no máximo, depois 1 segundo a 1 ano/s. Resultado exato de 9.240.000.000.000.001 anos. Uma execução levou 1,70 s e variou o heap em +983.336 bytes. Essas medidas incluem o desenho simulado, dependem da coleta de lixo e não representam o FPS real.

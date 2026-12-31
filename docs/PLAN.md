@@ -1,6 +1,10 @@
 # GENESIS — Planejamento vivo
 
-> Fonte detalhada das ideias aprovadas e propostas. 2026-12-30. Não é uma lista de recursos já implementados. Começar cada sessão lendo index.html (comentário inicial), GPT.md e este documento, depois CONTEXT.md e o item pertinente do ROADMAP.md.
+> Fonte detalhada das ideias aprovadas e propostas. 2026-12-31. Não é uma lista de recursos já implementados. Começar cada sessão lendo index.html (comentário inicial), GPT.md e este documento, depois CONTEXT.md e o item pertinente do ROADMAP.md.
+
+## GEN-CAM-001 — aproximação contínua da Terra
+
+Concluída e aprovada pelo proprietário em `develop/gen-cam-001`, a partir da GEN-GFX-001 em `6b8766d`. A roda, os controles e os atalhos percorrem uma escala contínua do sistema até os habitantes. A câmera acompanha o ponto sob o cursor dentro dos limites da projeção. Durante a descida, a curvatura diminui e as células da mesma grade aparecem. Afastar inverte o percurso. A seleção de outros corpos, o minimapa, o arrasto, a aldeia, o relógio e a reserva Canvas foram preservados. Ver [validação e limites](CONTEXT.md#testes-da-câmera).
 
 ## GEN-GFX-001 — câmera e apresentação planetária
 

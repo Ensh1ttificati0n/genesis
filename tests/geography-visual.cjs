@@ -13,7 +13,14 @@ async function run(){
     page.setDefaultTimeout(15000);
     page.on('pageerror',error=>errors.push(error.message));
     await page.goto(pathToFileURL(path.join(__dirname,'..','index.html')).href);
-    const click=id=>page.locator('#'+id).click();
+    const still=()=>page.waitForSelector('#hud[data-motion="still"]');
+    const click=async id=>{
+      await page.locator('#'+id).click();
+      if(id==='surface'){
+        await page.waitForFunction(()=>document.querySelector('#hud').dataset.motion==='moving');
+        await still();
+      }
+    };
     const mini=page.locator('#mini'),map=page.locator('#space');
     const shot=async name=>{
       await page.waitForTimeout(300);
@@ -31,7 +38,7 @@ async function run(){
       await page.mouse.click(...pos);
       await zoom(steps);
       await page.mouse.click(...pos);
-      await page.mouse.move(10,10);
+      await page.mouse.move(720,450);
     }
     const frame=()=>map.evaluate(c=>c.toDataURL());
     await click('pause');
@@ -41,7 +48,8 @@ async function run(){
     await shot('orbita');
     await click('surface');
     await mini.waitFor();
-    await shot('global');
+    await visit(0,0,0);
+    await shot('regional');
     const baseline=await frame();
     await visit(-60,-18,2);
     await shot('america-sul');
@@ -50,6 +58,7 @@ async function run(){
     await mini.screenshot({path:path.join(output,'minimapa.png')});
     const before=await frame();
     await page.keyboard.press('Escape');
+    await mini.waitFor({state:'hidden'});await still();
     await click('surface');
     await page.waitForTimeout(100);
     assert.ok(before===await frame(),'A posição mudou na reentrada');
@@ -73,6 +82,7 @@ async function run(){
     await page.waitForTimeout(400);
     await click('reset');await click('confirmReset');await click('pause');
     await page.click('[data-body="earth"]');await click('surface');
+    await visit(0,0,0);
     await page.waitForTimeout(320);
     assert.ok(baseline===await frame(),'Mapa divergente após o reinício');
     await visit(-7,17.5,1);
@@ -104,9 +114,13 @@ async function run(){
     });
     await page.clock.runFor(900);
     await page.evaluate(()=>document.querySelector('#surface').click());
-    await page.clock.runFor(40);
-    const water=await map.boundingBox();
-    await page.mouse.move(water.x+water.width*30/360,water.y+water.height*45/180);
+    await page.clock.runFor(1400);
+    const pacific=await mini.evaluate(c=>{
+      const b=c.getBoundingClientRect();
+      return [b.left+c.clientLeft+c.clientWidth/12,b.top+c.clientTop+c.clientHeight/4];
+    });
+    await page.mouse.click(...pacific);
+    await page.mouse.move(720,450);
     await page.clock.runFor(40);
     const local=page.locator('#localClimate'),global=page.locator('#mapClimate');
     const miniFrame=()=>mini.evaluate(c=>c.toDataURL());
@@ -130,7 +144,7 @@ async function run(){
     assert.ok(original===await frame()&&small===await miniFrame());
     const summary=await global.innerText();
     await page.evaluate(()=>{document.querySelector('#pause').click();document.querySelector('#surface').click()});
-    await page.clock.runFor(40);
+    await page.clock.runFor(1400);
     assert.equal(await page.locator('#orbitClimate').innerText(),summary);
     assert.deepEqual(errors,[]);
     console.log('OK: órbita, mapa, continentes, relevo, minimapa, polos, longitude circular, reset, impacto, recuperação, congelamento e degelo sem erros JS.',output);

@@ -26,11 +26,11 @@ Também pode abrir index.html diretamente no navegador para testar apenas o jogo
 
 Na branch de desenvolvimento, selecione um planeta ou o Sol e aproxime com a roda do mouse. Arraste sobre o globo para ver outra face. Pause para observar uma região sem a rotação própria ou o movimento das nuvens. Em Saturno e Urano, passe de um polo ao outro para acompanhar os anéis e suas sombras. Os nove corpos usam WebGL2. Se ele estiver indisponível, o jogo usa o desenho anterior em Canvas.
 
-Selecione **Terra**, aguarde a aproximação e clique em **Ver superfície**. Arraste ou use as setas, clique no minimapa e use a roda ou **− / +** para ajustar o zoom. **Esc** ou **Voltar à órbita** retorna à Terra. Em uma janela de confirmação ou histórico, Esc fecha primeiro a janela.
+Em `develop/gen-cam-001`, selecione **Terra** e continue aproximando com a roda ou **+**. Aponte para uma região visível para acompanhá-la até o terreno. A curvatura e as nuvens diminuem durante o voo. Para voltar, afaste com a roda ou **−**. É possível inverter a direção em qualquer ponto. Os atalhos **Ver superfície** e **Voltar à órbita** animam a mesma câmera.
 
-O mapa começa em 1× com o mundo inteiro. O zoom chega a 64×. O minimapa centraliza a região escolhida e aproxima para pelo menos 2×. A longitude dá a volta no planeta e a latitude para nos polos. Passe o cursor sobre o mapa para ver coordenadas, terreno, ambiente e elevação ou profundidade em unidades relativas. Fora do mapa o painel indica o centro da câmera. A câmera conserva o enquadramento entre visitas na sessão.
+Na superfície, arraste ou use as setas. O minimapa mostra o planeta inteiro e centraliza a região escolhida. A longitude dá a volta e o enquadramento para nos polos. Passe o cursor para consultar o terreno, o ambiente, a temperatura e a elevação ou profundidade relativa. O número no controle de zoom usa a escala do Sistema Solar durante todo o percurso.
 
-- Em `develop/gen-gfx-001`, arraste sobre o espaço ou qualquer planeta para girar a câmera. Um quarto da largura da janela corresponde a 90°. O indicador mostra azimute e elevação durante o giro. Clique para frear, use a roda para ajustar o zoom e Esc para voltar à visão geral. As faces dos planetas ainda são fixas nesta etapa.
+- Arraste sobre o espaço ou um planeta para girar a câmera. Na órbita, um quarto da largura da janela corresponde a 90°. Clique para frear. **Esc** fecha primeiro uma janela ou seleção local, depois volta da superfície à órbita. Na órbita, **Esc** retorna à visão geral.
 - Clique em um planeta no mapa ou no seletor superior para investigá-lo. Esc ou **Visão geral** volta ao sistema inteiro.
 - Selecione **Terra**, espere a aproximação e lance a faísca de vida.
 - Sem habitantes, aumente a velocidade a 1.000.000 anos/s. Em aproximadamente cinco segundos nessa velocidade, a água muda gradualmente de azul para verde.
@@ -73,7 +73,7 @@ Os intervalos e efeitos são estilizados para o jogo. Todos os planetas evoluem 
 
 ### Validar a superfície em desenvolvimento
 
-Depois de `npm test`, execute `node tests/geography-visual.cjs` para gerar capturas em `dist/surface`. Use `node tests/geography-bench.cjs` para medir a cópia atual e `node tests/geography-bench.cjs b43dc77` para comparar com a base. Esses testes usam Playwright e o executável do Brave no Windows. A variável `CHROMIUM_PATH` permite indicar outro Chromium local.
+Para validar a câmera, defina `CHROMIUM_PATH` e rode `node tests/camera-visual.cjs`. As capturas em WebGL2 e Canvas ficam em `dist/camera` por padrão. Depois de `npm test`, execute `node tests/geography-visual.cjs` para gerar capturas em `dist/surface`. Use `node tests/geography-bench.cjs` para medir a cópia atual e `node tests/geography-bench.cjs b43dc77` para comparar com a base. Esses testes usam Playwright e o executável do Brave no Windows. A variável `CHROMIUM_PATH` permite indicar outro Chromium local.
 
 ## 3. Gerar o instalador
 

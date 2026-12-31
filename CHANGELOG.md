@@ -1,5 +1,11 @@
 # Changelog
 
+## [Desenvolvimento] — GEN-CAM-001
+
+- Zoom contínuo do Sistema Solar à superfície da Terra e de volta com a roda, os controles de zoom ou os atalhos de órbita e superfície.
+- A câmera acompanha a região sob o cursor e reduz a curvatura do globo até revelar as células do terreno. O minimapa mostra o enquadramento atual, inclusive ao cruzar o meridiano de 180°.
+- A Terra em foco também acompanha a orientação da câmera quando o WebGL2 está indisponível.
+
 ## [Desenvolvimento] — GEN-GFX-001 · etapa 3B
 
 - O Sol e os demais planetas ganharam esferas WebGL2 com rotação independente, texturas procedurais e iluminação conforme a posição solar. A reserva Canvas cobre os nove corpos.

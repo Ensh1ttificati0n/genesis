@@ -42,7 +42,7 @@ const mock={
  window:win,HTMLInputElement:Input,HTMLButtonElement:Button,performance:{now:()=>now},
  requestAnimationFrame:fn=>{frame=fn;return 1},cancelAnimationFrame(){},console
 };
-vm.runInNewContext(source.replace('  resize();startSimulation();','  window.readWorld=()=>state;window.map=()=>({view,atlas,terrain,terrainSeed,planetMap,geo,geoIndex,diskIndex,screenIndex,locate,block,indexAt,terrainType,environmentType,moveMap,field,thermal,climateAt,temperature,frozen,sprites,planets,positionAt,project,destination,orbitConflicts});resize();startSimulation();'),mock);
+vm.runInNewContext('const Math=globalThis.Math;'+source.replace('  resize();startSimulation();','  window.readWorld=()=>state;window.map=()=>({view,atlas,drawFrame,surfaceScale,globePoint,landingZoom,terrain,terrainSeed,planetMap,geo,geoIndex,diskIndex,screenIndex,locate,block,indexAt,terrainType,environmentType,moveMap,field,thermal,climateAt,temperature,frozen,sprites,planets,positionAt,project,destination,orbitConflicts});resize();startSimulation();'),mock);
 function positions(){return ids.space.draws.map(({x,y,w,h})=>[x,y,w,h]);}
 const initial=positions();
 function jump(ms){now+=ms;frame(now);}
@@ -52,8 +52,8 @@ function year(){return BigInt(ids.year.textContent.replace(/\D/g,''));}
 function advance(ms){for(let elapsed=0;elapsed<ms;elapsed+=20){now+=20;const f=frame;frame=null;assert(f);f(now);}}
 function select(id){ids.bodies.children.find(b=>b.dataset.body===id).dispatch('click');advance(1400);}
 function counts(){const draw=[...ids.space.draws].sort((a,b)=>b.w-a.w)[0];assert(draw?.img.image,'Sprite não renderizado.');const d=draw.img.image.data;let green=0,blue=0;for(let i=0;i<d.length;i+=4){if(!d[i+3])continue;if(d[i+1]>d[i+2]*1.08&&d[i+1]>65)green++;if(d[i+2]>d[i+1]*1.1&&d[i+2]>65)blue++;}return {green,blue};}
-advance(100);assert.equal(ids.bodies.children.length,9);assert.equal(ids.bodyName.textContent,'Sistema Solar');
-ids.pause.dispatch('click');const y=ids.year.textContent;advance(300);assert.equal(ids.year.textContent,y);
+ids.pause.dispatch('click');advance(100);assert.equal(ids.bodies.children.length,9);assert.equal(ids.bodyName.textContent,'Sistema Solar');
+const y=ids.year.textContent;advance(300);assert.equal(ids.year.textContent,y);
 select('mercury');assert.equal(ids.bodyName.textContent,'Mercúrio');assert.equal(ids.life.hidden,true);
 select('earth');assert.equal(ids.bodyName.textContent,'Terra');assert.equal(ids.spark.hidden,false);
 const before=counts();ids.spark.dispatch('click');advance(200);assert.equal(ids.lifeState.textContent,'Plâncton 0%');
@@ -203,10 +203,13 @@ assert.equal(win.readWorld().sky.recent.length,0);
 for(const world of Object.values(win.readWorld().sky.worlds))assert.equal(world.marks.length,0);
 console.log('OK: oito alvos, três tipos, poeira, tempestades, dano, dormência, recuperação, histórico, replay e avanço de 207 milhões de anos.');
 
+function settleCamera(){
+  for(let i=0;i<42;i++)win.map().drawFrame(.05);
+}
 function switchView(active){
   assert.equal(ids.surface.hidden,false);
   ids.surface.dispatch('click');
-  jump(0);
+  settleCamera();
   assert.equal(win.map().view.active,active);
   assert.equal(ids.mini.hidden,!active);
   assert.equal(ids.mapTools.hidden,!active);
@@ -291,35 +294,45 @@ assert.equal(diskIndex(0,0),geoIndex(geo.meridian,0));
 assert.equal(diskIndex(-.28,-.3),geoIndex(-7.07,17.4576));
 const map=ids.space;
 assert.equal(view.zoom,geo.minZoom);
-assert.equal(screenIndex(0,0),0);
-assert.equal(screenIndex(map.width-1,map.height-1),w*h-1);
+assert.equal(map.width,win.innerWidth);
+assert.equal(map.height,win.innerHeight);
+const center=()=>[map.width/2,map.height/2];
+const tileScale=()=>win.map().surfaceScale();
+const halfY=()=>map.height/(2*tileScale());
+const visibleAt=(x,y)=>indexAt((x+.5-view.bounds.x)/tileScale(),(y+.5-view.bounds.y)/tileScale());
+assert.equal(screenIndex(0,0),visibleAt(0,0));
+assert.equal(screenIndex(map.width-1,map.height-1),visibleAt(map.width-1,map.height-1));
+assert.equal(screenIndex(...center()),geoIndex(orbit[0]*360/(2*Math.PI)+geo.meridian,-orbit[1]*360/(2*Math.PI)));
 assert.equal(view.inspected,screenIndex(map.width/2,map.height/2));
 const mid=view.x;
-moveMap(map.width+1,1e4);
+const full=tileScale()*w;
+moveMap(full+1,1e4);
 assert(view.x<mid&&view.x>mid-3);
-assert.equal(view.y,h/2);
-moveMap(-map.width-1,0);
-assert.equal(view.x,mid);
+assert.equal(view.y,halfY());
+moveMap(-full-1,0);
+assert(Math.abs(view.x-mid)<1e-8);
+moveMap(0,(halfY()-h/2)*tileScale());
 console.log('OK: mapa global, duas sementes, oito terrenos, seis ambientes, limites, endereço e projeção de',w*h,'células. Costa diferente em',different);
 const prior=snapshot();
 ids.space.dispatch('wheel',{clientX:view.left+map.width/2,clientY:view.top+map.height/2,deltaY:-160});
 advance(500);
-assert(view.zoom>1.5);
+assert(view.zoom>geo.minZoom*1.5);
 ids.space.dispatch('pointerdown',{button:0,clientX:500,clientY:400});
 ids.space.dispatch('pointermove',{clientX:410,clientY:300});
 ids.space.dispatch('pointerup',{clientX:410,clientY:300});
 assert(view.x>w/2&&view.y>h/2);
+settleCamera();
 const position=[view.x,view.y,view.zoom];
 for(let i=0;i<5;i++){switchView(false);switchView(true)}
-assert.deepEqual([view.x,view.y,view.zoom],position);
-assert.deepEqual([world.yaw,world.pitch,world.targetZoom],orbit);
+for(const [j,n] of [view.x,view.y,view.zoom].entries())assert(Math.abs(n-position[j])<1e-7,JSON.stringify([position,j,n]));
+assert.equal(screenIndex(...center()),indexAt(...position));
 assert.equal(win.map().atlas,atlas);
 assert.equal(win.readWorld(),world);
 ids.mini.dispatch('pointerdown',{button:0,offsetX:0,offsetY:0});
 jump(0);
-assert.equal(view.x,0);assert.equal(view.y,h/(2*view.zoom));
-moveMap(4,10000);assert(view.x>w-5);assert.equal(view.y,h/(2*view.zoom));
-moveMap(-4,-10000);assert(view.x<1||view.x>w-1);assert.equal(view.y,h-h/(2*view.zoom));
+assert.equal(view.x,0);assert.equal(view.y,halfY());
+moveMap(4,10000);assert(view.x>w-5);assert.equal(view.y,halfY());
+moveMap(-4,-10000);assert(view.x<1||view.x>w-1);assert.equal(view.y,h-halfY());
 const marked=screenIndex(map.width*.3,map.height*.3);
 ids.space.dispatch('wheel',{clientX:view.left+map.width*.3,clientY:view.top+map.height*.3,deltaY:-150});
 advance(500);
@@ -331,9 +344,9 @@ handlers.resize();jump(0);
 assert.equal(screenIndex(map.width/2,map.height/2),address);
 win.innerWidth=1280;win.innerHeight=800;handlers.resize();jump(0);
 for(let i=0;i<15;i++)ids.out.dispatch('click');
-advance(500);assert.equal(view.zoom,1);
-for(let i=0;i<15;i++)ids.in.dispatch('click');
-advance(600);assert.equal(view.zoom,geo.maxZoom);
+settleCamera();assert(!view.active);assert(world.zoom<win.map().landingZoom());
+for(let i=0;i<28;i++)ids.in.dispatch('click');
+settleCamera();assert(view.active);assert.equal(view.zoom,geo.maxZoom);
 jump(100000);assert.equal(snapshot(),prior);
 ids.spark.dispatch('click');
 speed(6);jump(5000);
@@ -352,7 +365,7 @@ ids.showJournal.dispatch('click');jump(90000);
 ids.journal.dispatch('cancel');assert.equal(snapshot(),hitState);
 ids.reset.dispatch('click');jump(90000);ids.cancelReset.dispatch('click');
 assert(view.active);assert.equal(snapshot(),hitState);
-handlers.keydown({key:'Escape',target:ids.surface});
+handlers.keydown({key:'Escape',target:ids.surface});settleCamera();
 assert(!view.active);assert.equal(world.selected,'earth');
 assert.equal(snapshot(),hitState);
 switchView(true);jump(4740);
@@ -368,7 +381,7 @@ assert(ids.mini.hidden&&ids.surface.hidden);
 assert.deepEqual(positions(),initial);
 speed(0);select('earth');switchView(true);
 assert.equal(win.map().view.zoom,geo.minZoom);
-assert.equal(win.map().view.x,w/2);assert.equal(win.map().view.y,h/2);
+assert.equal(win.map().screenIndex(...center()),geoIndex(orbit[0]*360/(2*Math.PI)+geo.meridian,-orbit[1]*360/(2*Math.PI)));
 assert.equal(win.map().planetMap,planetMap);
 assert.deepEqual(planetMap,replay);
 assert.equal(win.map().view.tint,0);

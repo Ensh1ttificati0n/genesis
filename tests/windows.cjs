@@ -93,9 +93,10 @@ async function test() {
     const map=game.locator('#space');
     const frame=()=>map.evaluate(canvas=>canvas.toDataURL());
     const before=await frame();
+    const initialZoom=parseFloat(await game.locator('#zoomLabel').innerText());
     await game.mouse.move(520,320);
     await game.mouse.wheel(0,-160);
-    await game.waitForFunction(()=>parseFloat(document.querySelector('#zoomLabel').innerText)>2);
+    await game.waitForFunction(z=>parseFloat(document.querySelector('#zoomLabel').innerText)>z*2,initialZoom);
     await game.locator('#mini').click({position:{x:78,y:45}});
     await game.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
     const enlarged=await frame();
@@ -109,6 +110,7 @@ async function test() {
     await game.locator('#mini').waitFor({state:'hidden'});
     assert.equal(await game.locator('#bodyName').innerText(),'Terra');
     await surface.click();
+    await game.locator('#mini').waitFor();
     assert.equal(await game.locator('#year').innerText(),year);
     await game.locator('#spark').click();
     await game.locator('#speed').press('End');

@@ -2,6 +2,11 @@
 
 Status: DONE = implementado/verificado no escopo indicado; TODO = planejado; BLOCKED = impedimento registrado. Versões futuras são candidatas; não prometer prazos nem incrementar versão só por planejar.
 
+## GEN-CAM-001 — câmera contínua concluída em `develop/gen-cam-001`
+
+- [x] Zoom do Sistema Solar à superfície da Terra e volta, no mesmo canvas. Implementado em `develop/gen-cam-001` a partir de 6b8766d. Ver `tests/camera-visual.cjs`.
+- [x] Testada e aprovada pelo proprietário.
+
 ## GEN-GFX-001 — concluída e aprovada em `develop/gen-gfx-001`
 
 - [x] 1. Giro sobre qualquer corpo e reposicionamento exclusivo pelo botão **Mover planeta**. Aprovada pelo proprietário, commit 0e30df3.

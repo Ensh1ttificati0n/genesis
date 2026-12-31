@@ -4,7 +4,7 @@
 
 ## Direção planejada e aprovada na GEN-ARCH-000
 
-A GEN-CIV-001 antecipou os agentes individuais, a Terra em miniatura e a criação dos habitantes por poder divino. Cada célula da grade 1024 × 512 é um tile sem escala em quilômetros. A evolução a partir do plâncton, a câmera contínua e o tempo real continuam para depois. As propostas de arquitetura e sequência estão separadas no [plano](PLAN.md#propostas-ainda-sem-aprovação).
+A GEN-CIV-001 antecipou os agentes individuais, a Terra em miniatura e a criação dos habitantes por poder divino. Cada célula da grade 1024 × 512 é um tile sem escala em quilômetros. A câmera contínua da GEN-CAM-001 foi aprovada pelo proprietário. A evolução a partir do plâncton e o tempo real continuam para depois. As propostas de arquitetura e sequência estão separadas no [plano](PLAN.md#propostas-ainda-sem-aprovação).
 
 ## Primeira aldeia viva — parâmetros da GEN-CIV-001
 
