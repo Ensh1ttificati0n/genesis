@@ -1,10 +1,10 @@
-# GENESIS — Alpha 0.1.4
+# GENESIS — Alpha 0.1.5
 
 Explore o Sistema Solar, ajuste as órbitas e aproxime a câmera até a superfície da Terra. Observe as mudanças no clima ou crie uma aldeia e acompanhe a vida de cada morador.
 
-[Baixar o instalador da Alpha 0.1.4 para Windows x64](https://github.com/Ensh1ttificati0n/genesis/releases/download/v0.1.4/GENESIS-Setup-0.1.4-x64.exe) · [Notas da versão](https://github.com/Ensh1ttificati0n/genesis/releases/tag/v0.1.4) · [Histórico de mudanças](CHANGELOG.md)
+[Baixar o instalador da Alpha 0.1.5 para Windows x64](https://github.com/Ensh1ttificati0n/genesis/releases/download/v0.1.5/GENESIS-Setup-0.1.5-x64.exe) · [Notas da versão](https://github.com/Ensh1ttificati0n/genesis/releases/tag/v0.1.5) · [Histórico de mudanças](CHANGELOG.md)
 
-Se o launcher da 0.1.3 tiver acesso de leitura configurado, escolha **Atualizar** e depois **Instalar e reiniciar**. Sem essa credencial, use o instalador acima. A Alpha ainda não salva a partida ao fechar.
+A partir da **Alpha 0.1.5**, o launcher procura novas versões ao abrir, sem login no GitHub nem token. Se você usa a 0.1.4 ou outra versão com canal privado, basta instalar a 0.1.5 pelo link acima uma vez. Feche o jogo antes de instalar. A Alpha ainda não salva partidas.
 
 ## 1. Testar no computador (Windows)
 
@@ -90,7 +90,7 @@ npm run dist
 npm run verify:dist
 ```
 
-O resultado esperado é `dist/GENESIS-Setup-0.1.4-x64.exe` (instalador NSIS); o builder também gera metadata/arquivos auxiliares de update quando aplicável. A execução é local, sem publicação. Não envie node_modules ou dist para o GitHub.
+O resultado esperado é `dist/GENESIS-Setup-0.1.5-x64.exe` (instalador NSIS); o builder também gera metadata/arquivos auxiliares de update quando aplicável. A execução é local, sem publicação. Não envie node_modules ou dist para o GitHub.
 
 O instalador inicial não tem assinatura de código; o Windows pode mostrar um aviso de editor desconhecido. Para distribuir amplamente, planeje assinatura de código e valide o instalador em uma máquina limpa. Não desative a proteção do Windows.
 
@@ -100,18 +100,18 @@ O workflow [release.yml](.github/workflows/release.yml) publica quando a versão
 
 1. O runner Windows executa os testes e gera o instalador com `--publish never`. A verificação confere SHA-512, tamanho, versão, mapa de blocos, notas e configuração do feed.
 2. O runner instala o NSIS e abre o launcher e o jogo sem credenciais. Em seguida, o script de publicação cria um único rascunho para uma versão nova. Ele envia o instalador, o mapa de blocos e por último o `latest.yml`. Confere tamanho e SHA-256 no GitHub antes de publicar o rascunho.
-3. Outro runner Windows, com acesso de leitura, instala a versão anterior, aciona os botões de atualização, confere o reinício e abre o jogo atualizado. Na primeira publicação, usa uma cópia de teste `0.0.0` gerada no runner. Uma falha nesse teste ocorre após a publicação e exige revisão.
+3. Outro runner Windows, com acesso de leitura, instala a versão anterior, aciona os botões de atualização, confere o reinício e abre o jogo atualizado. Uma falha nesse teste ocorre após a publicação e exige revisão.
 4. Uma execução manual preserva os arquivos de uma release completa. Para recuperar uma publicação parcial, confira a versão, a tag, a origem e os anexos antes de marcar **repair**. Essa opção pode substituir anexos incompletos. Ela bloqueia o reparo de uma release publicada no canal estável que já tenha `latest.yml` e de pré-releases. Não mova tags existentes.
 
 Apenas o job de publicação solicita `contents: write`. A etapa de envio usa o token temporário do GitHub Actions. As notas da release indicam o commit exato do instalador.
 
 ### Atualizações pelo launcher
 
-O repositório está público e o instalador pode ser baixado sem login. Os launchers das versões 0.1.1 a 0.1.4 ainda usam `private: true` em `build.publish[0]`. O login do GitHub CLI é independente do launcher. O launcher precisa de acesso de leitura às releases (um token individual de escopo mínimo, fornecido no ambiente do processo como `GH_TOKEN` ou `GITHUB_TOKEN`). Sem token, ele permite **Jogar** normalmente e explica que a verificação privada está indisponível. Não há token embutido, gravado no projeto ou enviado por IPC.
+A Alpha 0.1.5 consulta o canal público de releases estáveis. O jogador não precisa configurar credenciais, ter uma conta no GitHub ou instalar o GitHub CLI. Se a consulta falhar, o jogo continua disponível. Use **↻** quando a conexão voltar.
 
-Para uso pessoal, obtenha um token de leitura de Contents restrito ao seu repositório (por exemplo, fine-grained PAT apropriado) e disponibilize-o **somente no ambiente** da sessão que inicia o aplicativo instalado. Use o gerenciador de credenciais/política de segurança do seu PC. Não coloque tokens em package.json, no código, em commits ou no instalador.
+Os launchers 0.1.1 a 0.1.4 foram distribuídos com o canal privado. Para migrar sem autenticação, baixe o [instalador público](https://github.com/Ensh1ttificati0n/genesis/releases/latest) e instale sobre a versão anterior. Quem já tinha acesso configurado na 0.1.4 também pode atualizar pelo próprio launcher antigo.
 
-Para oferecer atualizações sem credenciais, uma próxima versão precisa usar o feed público e testar o fluxo sem token. A mudança de visibilidade no GitHub não altera os launchers já instalados.
+O fluxo de publicação testa a migração da versão anterior. Para esta transição, outro runner Windows gera uma cópia do launcher público com versão local 0.0.0, instala essa cópia e atualiza para a release oficial sem credenciais. Esse pacote de teste nunca é publicado.
 
 ### Fluxo de atualização
 - O launcher identifica a versão disponível, mostra as notas remotas quando fornecidas pelos metadados da release (senão, novidades instaladas), mas **não baixa automaticamente**.

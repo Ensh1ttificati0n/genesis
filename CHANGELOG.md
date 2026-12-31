@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.1.5] — Atualizações públicas no launcher
+
+- A consulta automática ao abrir o launcher e o download de novas versões usam o GitHub público, sem login nem token.
+- A instalação continua exigindo confirmação. Se a consulta falhar, é possível jogar offline e tentar de novo.
+- A migração sem credenciais de um launcher com canal privado requer o instalador público uma vez.
+
 ## [0.1.4] — Do Sistema Solar à primeira aldeia
 
 A câmera percorre o Sistema Solar até a superfície terrestre. O jogador pode ajustar órbitas, observar o gelo e criar habitantes que constroem aldeias. Esta versão reúne as etapas abaixo.

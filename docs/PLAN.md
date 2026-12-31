@@ -2,6 +2,10 @@
 
 > Fonte detalhada das ideias aprovadas e propostas. 2026-12-31. Não é uma lista de recursos já implementados. Começar cada sessão lendo index.html (comentário inicial), GPT.md e este documento, depois CONTEXT.md e o item pertinente do ROADMAP.md.
 
+## Alpha 0.1.5 — Atualização pública do launcher
+
+Consultar a release pública ao abrir, sem conta ou token do jogador. Manter a confirmação para baixar e reiniciar. Conferir o caminho da 0.1.4 original e o ciclo completo iniciado pelo novo launcher sem credenciais. O jogo continua acessível se o GitHub estiver indisponível.
+
 ## Alpha 0.1.4 — Do Sistema Solar à primeira aldeia
 
 Integração autorizada de `develop/gen-sim-001` em `00d3690` na main sobre `67c187e`. Clima, edição de órbitas, aldeias, planetas em WebGL2, câmera contínua, terreno detalhado e otimizações da simulação compõem a mesma entrega. Ver [histórico](../CHANGELOG.md) e [verificação](CONTEXT.md).

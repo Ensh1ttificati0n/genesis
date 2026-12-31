@@ -1,8 +1,7 @@
-GENESIS — Alpha v0.1.4
+GENESIS — Alpha v0.1.5
 
-• Gire a câmera ao redor do Sol e dos oito planetas. Use Mover planeta para editar uma órbita e Shift para criar uma elipse.
-• Aproxime a Terra com a roda do mouse até ver praias, florestas e montanhas. Acompanhe o congelamento e o degelo dos oceanos.
-• Na superfície, clique em Criar pessoas e escolha terra firme. Dez adultos vão coletar recursos, construir casas e formar famílias.
-• Clique em um morador para ver sua tarefa. Com habitantes, o tempo vai de 0,1 a 1 ano/s. O limite é de 500 pessoas.
+• O launcher agora procura atualizações públicas ao abrir, sem token ou login no GitHub.
+• Quando uma nova versão aparecer, clique em Atualizar e depois em Instalar e reiniciar.
+• Se a conexão falhar, você pode jogar normalmente e tentar a consulta novamente pelo botão ↻.
 
-A simulação ainda não tem salvamento. Reiniciar ou fechar o jogo apaga o mundo atual.
+Quem usa a 0.1.4 ou outra versão com canal privado e não tem credencial pode instalar a 0.1.5 uma vez pelo instalador público. As próximas atualizações já usam o canal público.

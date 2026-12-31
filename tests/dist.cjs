@@ -24,5 +24,6 @@ assert.equal(map.files[0].sizes.reduce((sum, size) => sum + size, 0), exe.length
 assert.equal(map.files[0].sizes.length, map.files[0].checksums.length);
 const config = yaml.load(read('win-unpacked/resources/app-update.yml').toString());
 for (const key of ['provider','owner','repo','private']) assert.equal(config[key], pkg.build.publish[0][key]);
+assert.equal(config.private,false);
 assert.ok(!('token' in config));
 console.log('OK: instalador, SHA-512, tamanho, blockmap, notas e configuração do feed.');

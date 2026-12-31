@@ -7,15 +7,21 @@ const pkg = require('../package.json');
 async function test() {
   const [mode, file, from] = process.argv.slice(2);
   assert.ok(['offline','current','upgrade'].includes(mode));
+  const legacy = mode === 'upgrade' && from === '0.1.4';
   const env = { ...process.env };
-  if (mode === 'offline') {
-    delete env.GH_TOKEN;
-    delete env.GITHUB_TOKEN;
+  if (!legacy) {
+    for (const key of Object.keys(env)) if (/^(GH_TOKEN|GITHUB_TOKEN)$/i.test(key)) delete env[key];
   }
-  const app = await electron.launch({ executablePath: path.resolve(file), env, args: ['--disable-gpu'] });
+  const args = ['--disable-gpu'];
+  if (mode === 'offline') args.push('--host-resolver-rules=MAP * ~NOTFOUND');
+  const app = await electron.launch({ executablePath: path.resolve(file), env, args });
   let exited = false;
   app.once('close', () => { exited = true; });
   try {
+    if (!legacy) {
+      assert(await app.evaluate(() => !process.env.GH_TOKEN && !process.env.GITHUB_TOKEN));
+      console.log('OK: launcher sem GH_TOKEN e GITHUB_TOKEN.');
+    }
     const page = await app.firstWindow();
     const expected = mode === 'upgrade' ? from : pkg.version;
     await page.locator('#play:enabled').waitFor();
@@ -30,14 +36,23 @@ async function test() {
     if (mode === 'upgrade') {
       await phase('available');
       assert.equal(await page.locator('#updateVersion').textContent(), 'Disponível: v' + pkg.version);
+      assert((await page.locator('#news').innerText()).includes('v' + pkg.version));
       await page.locator('#update').click();
       await phase('downloaded', 180000);
+      assert.equal(await page.locator('#update').innerText(), 'Instalar e reiniciar');
       const closed = app.waitForEvent('close', { timeout: 120000 });
       await page.locator('#update').click();
       await closed;
       return;
     }
-    await phase(mode === 'offline' && feed.private ? 'private' : 'current');
+    if (mode === 'offline') {
+      await phase('error');
+      assert.match(await page.locator('#status').innerText(), /jogar offline/);
+      assert(await page.locator('#check').isEnabled());
+    } else {
+      await phase('current');
+    }
+    assert(await page.locator('#update').isHidden());
     const opened = app.waitForEvent('window');
     await page.locator('#play').click();
     const game = await opened;

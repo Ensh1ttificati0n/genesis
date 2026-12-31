@@ -16,7 +16,7 @@ function readFeed() {
     const config = app.isPackaged
       ? yaml.load(readFileSync(path.join(process.resourcesPath, 'app-update.yml'), 'utf8'))
       : pkg.build.publish[0];
-    if (config.provider === 'github' && config.owner && config.repo &&
+    if (config.provider === 'github' && config.owner && config.repo && !config.private && !('token' in config) &&
         pkg.repository.url === 'https://github.com/' + config.owner + '/' + config.repo + '.git') return config;
   } catch {}
   return null;
@@ -72,7 +72,7 @@ function register(name, fn) {
 autoUpdater.autoDownload = false;
 autoUpdater.autoInstallOnAppQuit = false;
 autoUpdater.disableWebInstaller = true;
-autoUpdater.disableDifferentialDownload = feed?.private === true;
+autoUpdater.disableDifferentialDownload = true;
 autoUpdater.allowPrerelease = false;
 autoUpdater.logger = null;
 autoUpdater.on('checking-for-update', () => broadcast({ phase:'checking', message:'Consultando o GitHub…', progress:0,version:null,notes:null }));
@@ -84,7 +84,7 @@ autoUpdater.on('update-not-available', () => broadcast({ phase:'current', messag
 autoUpdater.on('download-progress', info => broadcast({ phase:'downloading', message:'Baixando atualização…', progress:Math.max(0, Math.min(100, info.percent || 0)) }));
 autoUpdater.on('update-downloaded', info => broadcast({ phase:'downloaded', message:'Download concluído. Instale para reiniciar o GENESIS.', version:info.version, progress:100 }));
 function reportError() {
-  broadcast({ phase:'error', message:'Não foi possível acessar ou baixar a release. Confira a internet, as permissões e os arquivos da release.',progress:0 });
+  broadcast({ phase:'error', message:'Não foi possível concluir a atualização. Verifique a conexão e tente novamente. Você pode jogar offline.',progress:0 });
 }
 autoUpdater.on('error', reportError);
 async function check() {
@@ -95,10 +95,6 @@ async function check() {
   }
   if (!feed) {
     broadcast({phase:'error',message:'Configuração de atualização ausente ou inválida. Reinstale o GENESIS.'});
-    return updateState;
-  }
-  if (feed.private && !process.env.GH_TOKEN && !process.env.GITHUB_TOKEN) {
-    broadcast({phase:'private',message:'Repositório privado: forneça GH_TOKEN de leitura no ambiente do seu PC para consultar releases, ou configure um feed público.',version:null,progress:0});
     return updateState;
   }
   checking = true;

@@ -2,6 +2,12 @@
 
 Status: DONE = implementado/verificado no escopo indicado; TODO = planejado; BLOCKED = impedimento registrado. Versões futuras são candidatas; não prometer prazos nem incrementar versão só por planejar.
 
+## v0.1.5 — Atualizações públicas
+
+- [x] Remover a necessidade de login e token na consulta e no download pelo launcher.
+- [x] Manter a confirmação de instalação, a opção de jogar offline e os testes do pacote.
+- [x] Separar no GitHub Actions a migração da 0.1.4 e o teste de atualização iniciado pelo launcher público.
+
 ## v0.1.4 — Do Sistema Solar à primeira aldeia
 
 - [x] Integrar a linha de `00d3690` com clima, órbitas, aldeias, planetas em 3D, câmera contínua, terreno detalhado e otimizações da simulação.

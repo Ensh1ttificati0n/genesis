@@ -111,7 +111,9 @@ jobs:
           RUNNER_ENVIRONMENT: ${{ runner.environment }}
           VERSION: ${{ needs.detect.outputs.version }}
         run: .github/scripts/install.ps1 -Setup "dist/GENESIS-Setup-$env:VERSION-x64.exe" -Version $env:VERSION
-      - name: Abrir launcher e jogo sem credenciais
+      - name: Consultar atualizações públicas e testar o jogo sem credenciais
+        run: node tests/windows.cjs current "$env:INSTALLED_EXE"
+      - name: Conferir abertura do jogo sem conexão
         run: node tests/windows.cjs offline "$env:INSTALLED_EXE"
       - name: Publicar uma única release e validar os três arquivos
         id: publish
@@ -135,9 +137,30 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci
-      - name: Verificar download privado, instalação, reinício e jogo
+      - name: Verificar migração da versão anterior e reabrir sem credenciais
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           RUNNER_ENVIRONMENT: ${{ runner.environment }}
           PREVIOUS: ${{ needs.release.outputs.previous }}
         run: .github/scripts/update.ps1 -Previous "$env:PREVIOUS"
+
+  public-update:
+    needs: release
+    if: needs.release.outputs.previous == 'v0.1.4'
+    runs-on: windows-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Atualizar pelo novo launcher sem autenticação do início ao fim
+        env:
+          RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: .github/scripts/update.ps1 -PublicProbe

@@ -1,7 +1,7 @@
 {
   "name": "genesis",
   "productName": "GENESIS",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "GENESIS — sandbox espacial em pixel art",
   "author": "GENESIS",
   "private": true,
@@ -70,7 +70,7 @@
         "provider": "github",
         "owner": "Ensh1ttificati0n",
         "repo": "genesis",
-        "private": true,
+        "private": false,
         "releaseType": "release"
       }
     ],

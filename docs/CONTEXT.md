@@ -2,11 +2,19 @@
 
 Estado em 2026-12-31. Leia também o bloco inicial de index.html, GPT.md e PLAN.md antes de continuar.
 
+## Alpha 0.1.5 — Atualizações públicas
+
+Base `v0.1.4` em `3b2d413`. A versão 0.1.5 usa o provedor GitHub público do electron-updater. O launcher consulta ao abrir e mantém os botões para baixar e instalar. Falhas de rede permitem jogar offline e repetir a consulta. Sem alterações no jogo ou nas dependências.
+
+Para migrar sem credenciais da 0.1.4, instalar manualmente a versão pública uma vez. A configuração privada faz parte dos launchers antigos. O [fluxo de publicação](../.github/workflows/release.yml) separa a migração da versão original, com acesso temporário para a 0.1.4, da atualização pública completa iniciada por um pacote de teste 0.0.0 em outro runner Windows. Nenhum pacote 0.0.0 vai para a release.
+
+Antes do envio, passaram `npm test` com Node 24.14.1, a compilação Windows x64 e `npm run verify:dist`. O executável sem GH_TOKEN ou GITHUB_TOKEN consultou o canal público. Com resolução de nomes bloqueada, exibiu o aviso de conexão e permitiu jogar e retornar ao launcher. O teste do pacote verifica que o canal é público e não contém token.
+
 ## Alpha 0.1.4 — Do Sistema Solar à primeira aldeia
 
 A main integra a linha aprovada de `develop/gen-sim-001` (`00d3690`) à Alpha 0.1.3 (`67c187e`). A versão inclui clima, movimentação orbital, aldeias, WebGL2, câmera contínua, superfície detalhada e otimização da simulação. O limite de 500 pessoas continua valendo para o mundo inteiro. Sem salvamento de partidas.
 
-O fluxo [release.yml](../.github/workflows/release.yml) testa o instalador Windows x64 e a atualização a partir de v0.1.3. Consulte a [release](https://github.com/Ensh1ttificati0n/genesis/releases/tag/v0.1.4) e o [histórico de execuções](https://github.com/Ensh1ttificati0n/genesis/actions/workflows/release.yml). O launcher usa o feed com credencial de leitura. O instalador é público.
+O fluxo [release.yml](../.github/workflows/release.yml) testa o instalador Windows x64 e a atualização a partir de v0.1.3. Consulte a [release](https://github.com/Ensh1ttificati0n/genesis/releases/tag/v0.1.4) e o [histórico de execuções](https://github.com/Ensh1ttificati0n/genesis/actions/workflows/release.yml). Nessa versão, o launcher usava o feed com credencial de leitura. A [atualização de 0.1.3 para 0.1.4](https://github.com/Ensh1ttificati0n/genesis/actions/runs/52898827034/job/163769402046) passou no Windows.
 
 Antes do envio, passaram localmente `npm test` com Node 24.14.1, `npm run verify:dist` e o teste offline de `GENESIS.exe` no Windows x64. O HTML conserva o código de `00d3690` com mudanças apenas na memória, no título e no banner.
 
@@ -317,7 +325,7 @@ A forma global é estilizada, com orientação orbital fixa e alongamento perto 
 
 ## Próximo desenvolvimento
 
-Partir da main com a Alpha 0.1.4 após conferir a tag e o teste de atualização. Aguardar a definição do próximo escopo pelo proprietário.
+Partir da main com a Alpha 0.1.5 após conferir a tag e os testes de atualização. Aguardar a definição do próximo escopo pelo proprietário.
 
 ## Evidências e limites anteriores
 - Teste local Node 24 com DOM/Canvas simulado: 1.100 intervalos de 8.400.000 segundos no máximo, depois 1 segundo a 1 ano/s. Resultado exato de 9.240.000.000.000.001 anos. Uma execução levou 1,70 s e variou o heap em +983.336 bytes. Essas medidas incluem o desenho simulado, dependem da coleta de lixo e não representam o FPS real.
