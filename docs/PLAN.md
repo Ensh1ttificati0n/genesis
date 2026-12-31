@@ -2,6 +2,10 @@
 
 > Fonte detalhada das ideias aprovadas e propostas. 2026-12-31. Não é uma lista de recursos já implementados. Começar cada sessão lendo index.html (comentário inicial), GPT.md e este documento, depois CONTEXT.md e o item pertinente do ROADMAP.md.
 
+## GEN-GFX-002 — detalhes da superfície terrestre
+
+Concluída e aprovada pelo proprietário em `develop/gen-gfx-002`, a partir da GEN-CAM-001 em `a731e6b`. A aproximação revela detalhes em pixel art, com relevo e solo por ambiente, vegetação nas posições dos recursos, faixas de profundidade, praias, espuma e gelo. A grade, as reservas da aldeia e o relógio foram preservados. Ver [implementação e validação](CONTEXT.md#gen-gfx-002--detalhes-da-superfície).
+
 ## GEN-CAM-001 — aproximação contínua da Terra
 
 Concluída e aprovada pelo proprietário em `develop/gen-cam-001`, a partir da GEN-GFX-001 em `6b8766d`. A roda, os controles e os atalhos percorrem uma escala contínua do sistema até os habitantes. A câmera acompanha o ponto sob o cursor dentro dos limites da projeção. Durante a descida, a curvatura diminui e as células da mesma grade aparecem. Afastar inverte o percurso. A seleção de outros corpos, o minimapa, o arrasto, a aldeia, o relógio e a reserva Canvas foram preservados. Ver [validação e limites](CONTEXT.md#testes-da-câmera).

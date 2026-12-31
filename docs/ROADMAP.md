@@ -2,6 +2,11 @@
 
 Status: DONE = implementado/verificado no escopo indicado; TODO = planejado; BLOCKED = impedimento registrado. Versões futuras são candidatas; não prometer prazos nem incrementar versão só por planejar.
 
+## GEN-GFX-002 — detalhes da superfície concluídos em `develop/gen-gfx-002`
+
+- [x] Terreno, vegetação e água com detalhe progressivo em `develop/gen-gfx-002`. Ver `tests/surface-detail-visual.cjs`.
+- [x] Testada e aprovada pelo proprietário.
+
 ## GEN-CAM-001 — câmera contínua concluída em `develop/gen-cam-001`
 
 - [x] Zoom do Sistema Solar à superfície da Terra e volta, no mesmo canvas. Implementado em `develop/gen-cam-001` a partir de 6b8766d. Ver `tests/camera-visual.cjs`.

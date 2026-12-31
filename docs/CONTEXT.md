@@ -2,9 +2,32 @@
 
 Estado em 2026-12-31. Leia também o bloco inicial de index.html, GPT.md e PLAN.md antes de continuar.
 
+## GEN-GFX-002 — detalhes da superfície
+
+A [branch de desenvolvimento](https://github.com/Ensh1ttificati0n/genesis/tree/develop/gen-gfx-002) parte de `a731e6b60ae6b74d3e81e7e6d1ea4de07c49e1ac` em `develop/gen-cam-001`. O proprietário testou e aprovou a GEN-GFX-002. A versão permanece Alpha 0.1.3, sem integração à main ou nova release.
+
+### Implementação
+
+- A superfície usa quatro texturas progressivas com 2, 4, 8 e 16 amostras por eixo de cada célula. As cores e o relevo seguem a altura, a declividade e o ambiente. Os blocos de 128 × 128 pixels são gerados sob demanda. O cache retém até 192 blocos com uma camada de solo e outra opcional de plâncton. A preparação antecipada distribui parte do trabalho por vários quadros.
+- O oceano varia com a profundidade. Faixas de areia, espuma e reflexos acompanham a costa. A animação dos reflexos usa o tempo visual ativo e para na pausa. O gelo marinho segue o estado térmico de cada célula. A vegetação e os elementos de relevo usam variações estáveis em pixel art. Caminhos conectam células vizinhas com quatro ou mais passagens.
+- A função pura `resourceKind` preserva a regra de distribuição da GEN-CIV-001. Antes da primeira aldeia, ela permite mostrar os recursos sem instanciar uma sociedade. Depois, os desenhos usam a quantidade disponível no mundo. O grupo de árvores de uma célula representa um único depósito. Grama, flores, pequenas pedras e cristas de rocha são decorativas.
+- Limitações. A grade continua em 1024 × 512. O desenho mais fino da praia pode divergir da célula de água ou solo junto à borda. A inspeção, a criação de habitantes e a navegação usam a grade. Os reflexos são visuais e a costa não se desloca. Alguns padrões se repetem. Saltos para regiões fora do cache podem custar mais que o arrasto local.
+
+### Verificação
+
+- Node 24.14.1. `npm test` passou antes e depois. O teste `tests/surface-detail-visual.cjs` mantém a célula 299414 nas quatro escalas, compara sete paisagens, acompanha a árvore 297316 durante esgotamento e rebrota e verifica pausa, gelo, degelo, plâncton, longitude circular e reinício.
+- Em uma comparação auxiliar com a base, os recursos iniciais e os estados das aldeias após 1.500 ticks coincidiram nas sementes 17, 41 e 73 em uma grade sintética 1024 × 512.
+- As oito suítes visuais de superfície, geografia, câmera, aldeia, espaçamento, órbitas, Terra e sistema passaram. O instalador Windows x64 foi gerado com publicação desativada e passou em `verify:dist`. Um teste offline da primeira compilação falhou na visibilidade do minimapa após o impacto. A repetição instrumentada manteve o minimapa visível até o comando de saída. A causa da primeira falha não foi confirmada. O teste original passou duas vezes na compilação final. Nenhuma alteração em testes anteriores.
+- No executável com tempo ativo, 1264 × 761 e DPR 1, um percurso de roda até o terreno e de volta avançou do ano 1 ao 7. Nos intervalos de requestAnimationFrame durante voo e superfície, a base GEN-CAM-001 registrou 479 amostras, mediana 5,6 ms, P95 5,7 ms e máximo 11,3 ms. A GEN-GFX-002 registrou 373 amostras, mediana 5,6 ms, P95 16,6 ms e máximo 22,2 ms. Uma passagem por versão nesta máquina. Essas medições incluem os custos da apresentação e não isolam a GPU.
+
+### Revalidação após aprovação em 2026-12-31
+
+- Passaram `npm test`, as oito suítes visuais e `npm run verify:dist`. O benchmark de geografia completou as duas resoluções. As 12 capturas de superfície coincidiram byte a byte com as da revisão aprovada. O HTML dos pacotes difere apenas na memória e no título. A comparação das aldeias com `a731e6b` voltou a coincidir após 1.500 ticks nas três sementes.
+- Na primeira execução offline do pacote x64 durante os testes visuais, `tests/windows.cjs` leu “Terra · Circular · 599 u” ao esperar uma elipse na linha 82. O mesmo teste passou duas vezes seguidas em isolamento no mesmo executável, inclusive nas verificações de órbita e minimapa. A causa da falha intermitente segue em aberto. O instalador foi gerado localmente sem assinatura e sem publicação. Instalação e atualização online não foram testadas nesta etapa.
+
 ## GEN-CAM-001 — concluída e aprovada
 
-Base `develop/gen-gfx-001` e `origin/develop/gen-gfx-001` em `6b8766d59d2aa53ef1e290bc86688d2a531443c6`. O proprietário testou e aprovou a câmera na [branch de desenvolvimento](https://github.com/Ensh1ttificati0n/genesis/tree/develop/gen-cam-001). A versão permanece Alpha 0.1.3, sem integração à main ou nova release. A próxima etapa aguarda definição do proprietário.
+Base `develop/gen-gfx-001` e `origin/develop/gen-gfx-001` em `6b8766d59d2aa53ef1e290bc86688d2a531443c6`. O proprietário testou e aprovou a câmera na [branch de desenvolvimento](https://github.com/Ensh1ttificati0n/genesis/tree/develop/gen-cam-001). A versão permanece Alpha 0.1.3, sem integração à main ou nova release.
 
 ### Percurso e limites
 
@@ -239,7 +262,7 @@ A forma global é estilizada, com orientação orbital fixa e alongamento perto 
 
 ## Próximo desenvolvimento
 
-GEN-CAM-001 concluída e aprovada. Aguardar a definição do próximo escopo pelo proprietário. Nenhuma integração à main, tag ou release autorizada.
+GEN-GFX-002 concluída e aprovada em `develop/gen-gfx-002`. Aguardar a definição do próximo escopo pelo proprietário. Nenhuma integração à main, tag ou release autorizada.
 
 ## Evidências e limites anteriores
 - Teste local Node 24 com DOM/Canvas simulado: 1.100 intervalos de 8.400.000 segundos no máximo, depois 1 segundo a 1 ano/s. Resultado exato de 9.240.000.000.000.001 anos. Uma execução levou 1,70 s e variou o heap em +983.336 bytes. Essas medidas incluem o desenho simulado, dependem da coleta de lixo e não representam o FPS real.

@@ -28,6 +28,8 @@ Na branch de desenvolvimento, selecione um planeta ou o Sol e aproxime com a rod
 
 Em `develop/gen-cam-001`, selecione **Terra** e continue aproximando com a roda ou **+**. Aponte para uma região visível para acompanhá-la até o terreno. A curvatura e as nuvens diminuem durante o voo. Para voltar, afaste com a roda ou **−**. É possível inverter a direção em qualquer ponto. Os atalhos **Ver superfície** e **Voltar à órbita** animam a mesma câmera.
 
+Em [`develop/gen-gfx-002`](https://github.com/Ensh1ttificati0n/genesis/tree/develop/gen-gfx-002), aproxime a câmera do litoral brasileiro perto de 13° S e 37° O para ver a passagem da praia à vegetação. Com o tempo rodando, observe os reflexos na água. Use a pausa para comparar as regiões. Árvores, arbustos de alimento e rochas seguem a distribuição dos recursos mesmo antes de criar pessoas. O contorno visual da praia é mais fino que a grade. O inspetor mostra qual célula recebe o clique.
+
 Na superfície, arraste ou use as setas. O minimapa mostra o planeta inteiro e centraliza a região escolhida. A longitude dá a volta e o enquadramento para nos polos. Passe o cursor para consultar o terreno, o ambiente, a temperatura e a elevação ou profundidade relativa. O número no controle de zoom usa a escala do Sistema Solar durante todo o percurso.
 
 - Arraste sobre o espaço ou um planeta para girar a câmera. Na órbita, um quarto da largura da janela corresponde a 90°. Clique para frear. **Esc** fecha primeiro uma janela ou seleção local, depois volta da superfície à órbita. Na órbita, **Esc** retorna à visão geral.
@@ -73,7 +75,7 @@ Os intervalos e efeitos são estilizados para o jogo. Todos os planetas evoluem 
 
 ### Validar a superfície em desenvolvimento
 
-Para validar a câmera, defina `CHROMIUM_PATH` e rode `node tests/camera-visual.cjs`. As capturas em WebGL2 e Canvas ficam em `dist/camera` por padrão. Depois de `npm test`, execute `node tests/geography-visual.cjs` para gerar capturas em `dist/surface`. Use `node tests/geography-bench.cjs` para medir a cópia atual e `node tests/geography-bench.cjs b43dc77` para comparar com a base. Esses testes usam Playwright e o executável do Brave no Windows. A variável `CHROMIUM_PATH` permite indicar outro Chromium local.
+O teste de detalhe da superfície é `node tests/surface-detail-visual.cjs` com `CHROMIUM_PATH` configurado. Para validar a câmera, defina `CHROMIUM_PATH` e rode `node tests/camera-visual.cjs`. As capturas em WebGL2 e Canvas ficam em `dist/camera` por padrão. Depois de `npm test`, execute `node tests/geography-visual.cjs` para gerar capturas em `dist/surface`. Use `node tests/geography-bench.cjs` para medir a cópia atual e `node tests/geography-bench.cjs b43dc77` para comparar com a base. Esses testes usam Playwright e o executável do Brave no Windows. A variável `CHROMIUM_PATH` permite indicar outro Chromium local.
 
 ## 3. Gerar o instalador
 

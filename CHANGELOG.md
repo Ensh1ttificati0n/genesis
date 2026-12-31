@@ -1,5 +1,10 @@
 # Changelog
 
+## [Desenvolvimento] — GEN-GFX-002
+
+- A aproximação revela relevo, vegetação, rochas, areia, espuma, profundidade e reflexos sobre a água. O gelo marinho exibe placas e fissuras.
+- Árvores, frutos e pedras aparecem antes da fundação da aldeia. O desenho acompanha o esgotamento dos recursos e a rebrota. Caminhos se conectam nas células mais percorridas.
+
 ## [Desenvolvimento] — GEN-CAM-001
 
 - Zoom contínuo do Sistema Solar à superfície da Terra e de volta com a roda, os controles de zoom ou os atalhos de órbita e superfície.
