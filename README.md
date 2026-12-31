@@ -1,8 +1,10 @@
-# GENESIS — Alpha 0.1.3
+# GENESIS — Alpha 0.1.4
 
-Sandbox espacial instalável para desktop, com visual pixel art. O primeiro alvo é **Windows x64**; o HTML também abre diretamente no navegador para prototipagem.
+Explore o Sistema Solar, ajuste as órbitas e aproxime a câmera até a superfície da Terra. Observe as mudanças no clima ou crie uma aldeia e acompanhe a vida de cada morador.
 
-[Instalador Windows x64 da versão mais recente](https://github.com/Ensh1ttificati0n/genesis/releases/latest) · [Histórico de mudanças](CHANGELOG.md)
+[Baixar o instalador da Alpha 0.1.4 para Windows x64](https://github.com/Ensh1ttificati0n/genesis/releases/download/v0.1.4/GENESIS-Setup-0.1.4-x64.exe) · [Notas da versão](https://github.com/Ensh1ttificati0n/genesis/releases/tag/v0.1.4) · [Histórico de mudanças](CHANGELOG.md)
+
+Se o launcher da 0.1.3 tiver acesso de leitura configurado, escolha **Atualizar** e depois **Instalar e reiniciar**. Sem essa credencial, use o instalador acima. A Alpha ainda não salva a partida ao fechar.
 
 ## 1. Testar no computador (Windows)
 
@@ -20,18 +22,49 @@ Também pode abrir index.html diretamente no navegador para testar apenas o jogo
 
 ## 2. Jogar
 
-Selecione **Terra**, aguarde a aproximação e clique em **Ver superfície**. Arraste ou use as setas, clique no minimapa e use a roda ou **− / +** para ajustar o zoom. **Esc** ou **Voltar à órbita** retorna à Terra. Em uma janela de confirmação ou histórico, Esc fecha primeiro a janela.
+Selecione um planeta ou o Sol e aproxime com a roda do mouse. Arraste sobre o globo para ver outra face. Pause para observar uma região sem a rotação própria ou o movimento das nuvens. Em Saturno e Urano, passe de um polo ao outro para acompanhar os anéis e suas sombras. Os nove corpos usam WebGL2. Se ele estiver indisponível, o jogo usa o desenho anterior em Canvas.
 
-O mapa começa em 1× com o mundo inteiro. O zoom chega a 24×. O minimapa centraliza a região escolhida e aproxima para pelo menos 2×. A longitude dá a volta no planeta e a latitude para nos polos. Passe o cursor sobre o mapa para ver coordenadas, terreno, ambiente e elevação ou profundidade em unidades relativas. Fora do mapa o painel indica o centro da câmera. A câmera conserva o enquadramento entre visitas na sessão.
+Selecione **Terra** e continue aproximando com a roda ou **+**. Aponte para uma região visível para acompanhá-la até o terreno. A curvatura e as nuvens diminuem durante o voo. Para voltar, afaste com a roda ou **−**. É possível inverter a direção em qualquer ponto. Os atalhos **Ver superfície** e **Voltar à órbita** animam a mesma câmera.
 
-- Arraste no espaço para orbitar a câmera; a roda do mouse altera o zoom.
+Aproxime a câmera do litoral brasileiro perto de 13° S e 37° O para ver a passagem da praia à vegetação. Com o tempo rodando, observe os reflexos na água. Use a pausa para comparar as regiões. Árvores, arbustos de alimento e rochas seguem a distribuição dos recursos mesmo antes de criar pessoas. O contorno visual da praia é mais fino que a grade. O inspetor mostra qual célula recebe o clique.
+
+Na superfície, arraste ou use as setas. O minimapa mostra o planeta inteiro e centraliza a região escolhida. A longitude dá a volta e o enquadramento para nos polos. Passe o cursor para consultar o terreno, o ambiente, a temperatura e a elevação ou profundidade relativa. O número no controle de zoom usa a escala do Sistema Solar durante todo o percurso.
+
+- Arraste sobre o espaço ou um planeta para girar a câmera. Na órbita, um quarto da largura da janela corresponde a 90°. Clique para frear. **Esc** fecha primeiro uma janela ou seleção local, depois volta da superfície à órbita. Na órbita, **Esc** retorna à visão geral.
 - Clique em um planeta no mapa ou no seletor superior para investigá-lo. Esc ou **Visão geral** volta ao sistema inteiro.
 - Selecione **Terra**, espere a aproximação e lance a faísca de vida.
-- Aumente a velocidade a 1.000.000 anos/s. Em aproximadamente cinco segundos nessa velocidade, a água muda gradualmente de azul para verde.
+- Sem habitantes, aumente a velocidade a 1.000.000 anos/s. Em aproximadamente cinco segundos nessa velocidade, a água muda gradualmente de azul para verde.
 - O relógio e a escala orbital visual são separados: as órbitas são estilizadas para permanecerem legíveis, não uma simulação física em escala real.
 - O ano e a idade da vida continuam avançando após a colonização dos oceanos. A simulação pausa com a janela oculta.
 - **Reiniciar** abre uma confirmação e suspende o tempo. **Cancelar** ou Esc mantém o estado anterior. **Reiniciar do zero** restaura o ano zero a 1 ano/s, as órbitas, a câmera e a Terra sem vida.
-- A Alpha ainda não tem salvamentos, civilizações ou outras galáxias.
+- A Alpha ainda não tem salvamentos ou outras galáxias.
+
+### Primeira aldeia viva
+
+Clique em **Criar pessoas** na superfície. Escolha terra firme, por exemplo o interior do Brasil. A faísca é opcional. Dez adultos aparecem e o jogo seleciona 0,1 ano/s. Acelere para 1 ano/s para acompanhar alguns anos em segundos. Abra a ficha de um morador clicando nele. **Aldeia** centraliza a câmera e alterna entre povoados.
+
+O telhado azul identifica o armazém. Os moradores levam recursos até ele, erguem casas de telhado laranja e formam famílias. O estoque mostrado é o da aldeia selecionada. Os totais de habitantes e nascimentos são globais. Ilhas pequenas podem não sustentar o grupo. O reinício confirmado apaga todas as aldeias. Consulte os [parâmetros](docs/PLANETA_VIVO.md#primeira-aldeia-viva--parâmetros-da-gen-civ-001).
+
+`npm test` inclui o modelo da aldeia. Para medir os ticks, use `node tests/civ-bench.cjs`. Para gerar capturas com CHROMIUM_PATH configurado, execute `node tests/civ-visual.cjs`.
+
+### Medir a simulação de aldeias
+
+O jogo mantém o limite de 500 moradores. Os testes criam mundos temporários com até 20.000 pessoas. Com Node 24, rode `npm test` para verificar as regras e comparar estados com a GEN-GFX-002. O benchmark isolado usa `node --expose-gc tests/sim-bench.cjs`. Para medir a superfície com o relógio ativo, defina `CHROMIUM_PATH` com o caminho do Chromium e rode `node tests/sim-frames.cjs`. Ambos aceitam `56003f7` como argumento para medir a base. Veja os resultados e limites em [CONTEXT.md](docs/CONTEXT.md).
+
+### Mover os planetas
+
+1. Clique no planeta ou selecione-o na barra superior. Clique em **Mover planeta** e aponte para o destino.
+2. A linha azul indica uma trajetória permitida. A linha vermelha indica bloqueio. A prévia identifica os planetas em conflito e os destaca em âmbar. Se a órbita for bloqueada, mova o ponteiro para outra distância ou cancele com **Esc**. A distância ao Sol aparece em unidades do jogo. A simulação fica suspensa até você soltar, clicar no destino ou cancelar com **Esc**.
+3. Solte para criar uma órbita circular. Segure **Shift** enquanto solta para criar uma elipse cujo extremo oposto conserva a distância anterior ao Sol.
+4. **Desfazer órbita** recupera a trajetória anterior do último planeta movido, já avançada pelo tempo decorrido. **Visão geral** só altera a câmera. **Reiniciar** volta todos os corpos às posições e trajetórias iniciais após confirmação.
+
+O Sol é fixo. Os planetas se movem no plano orbital. A distância ao Sol tem limites e o período é estilizado. A faixa entre periélio e afélio inclui o raio de cada corpo até a borda externa dos anéis de Saturno e Urano. A margem mínima entre as bordas de duas faixas é de 5 unidades. Um corpo que encobre o planeta selecionado na projeção fica translúcido. Mudar a órbita da Terra mantém o clima e a biologia existentes. As alterações duram apenas nesta sessão.
+
+### Observar o clima local
+
+Abra a superfície e deixe o cursor no Pacífico, perto de 45° N e 150° O. A 1 milhão de anos/s, acompanhe a água congelar perto do ano 1.500.000 e voltar à fase líquida até o ano 4.500.000. A pausa permite comparar uma célula com a média global. Volte à órbita para conferir a mesma cobertura de gelo.
+
+As porcentagens dividem a área oceânica entre água líquida e gelo. A poeira dos impactos terrestres soma um resfriamento temporário ao ciclo natural. O ambiente indicado junto da profundidade ou altitude continua sendo a classificação geográfica original. O plâncton mantém as regras da Alpha.
 
 ### Observar um impacto
 
@@ -42,13 +75,13 @@ O mapa começa em 1× com o mundo inteiro. O zoom chega a 24×. O minimapa centr
 
 Os intervalos e efeitos são estilizados para o jogo. Todos os planetas evoluem fora da câmera. Reiniciar repete a mesma sequência e limpa os contadores, as marcas e o histórico.
 
-### Validar a superfície em desenvolvimento
+### Validar a superfície
 
-Depois de `npm test`, execute `node tests/geography-visual.cjs` para gerar capturas em `dist/surface`. Use `node tests/geography-bench.cjs` para medir a cópia atual e `node tests/geography-bench.cjs b43dc77` para comparar com a base. Esses testes usam Playwright e o executável do Brave no Windows. A variável `CHROMIUM_PATH` permite indicar outro Chromium local.
+O teste de detalhe da superfície é `node tests/surface-detail-visual.cjs` com `CHROMIUM_PATH` configurado. Para validar a câmera, defina `CHROMIUM_PATH` e rode `node tests/camera-visual.cjs`. As capturas em WebGL2 e Canvas ficam em `dist/camera` por padrão. Depois de `npm test`, execute `node tests/geography-visual.cjs` para gerar capturas em `dist/surface`. Use `node tests/geography-bench.cjs` para medir a cópia atual e `node tests/geography-bench.cjs b43dc77` para comparar com a base. Esses testes usam Playwright e o executável do Brave no Windows. A variável `CHROMIUM_PATH` permite indicar outro Chromium local.
 
 ## 3. Gerar o instalador
 
-**Limitação do empacotamento simplificado.** No Windows x64, `npm run pack` gerou o executável sem `resources/app-update.yml`. O launcher exibiu apenas GENESIS e a verificação do repositório falhou. Para validar o launcher junto com o jogo, use o pacote completo gerado pelos comandos abaixo. O protótipo mantém o número 0.1.2 e deve ser testado separadamente da instalação oficial.
+**Limitação do empacotamento simplificado.** No Windows x64, `npm run pack` gerou o executável sem `resources/app-update.yml`. O launcher exibiu apenas GENESIS e a verificação do repositório falhou. Para validar o launcher junto com o jogo, use o pacote completo gerado pelos comandos abaixo. O pacote de desenvolvimento tem o mesmo número da versão oficial. Teste-o separadamente.
 
 No Windows, após npm ci:
 
@@ -57,7 +90,7 @@ npm run dist
 npm run verify:dist
 ```
 
-O resultado esperado é `dist/GENESIS-Setup-0.1.3-x64.exe` (instalador NSIS); o builder também gera metadata/arquivos auxiliares de update quando aplicável. A execução é local, sem publicação. Não envie node_modules ou dist para o GitHub.
+O resultado esperado é `dist/GENESIS-Setup-0.1.4-x64.exe` (instalador NSIS); o builder também gera metadata/arquivos auxiliares de update quando aplicável. A execução é local, sem publicação. Não envie node_modules ou dist para o GitHub.
 
 O instalador inicial não tem assinatura de código; o Windows pode mostrar um aviso de editor desconhecido. Para distribuir amplamente, planeje assinatura de código e valide o instalador em uma máquina limpa. Não desative a proteção do Windows.
 
@@ -74,7 +107,7 @@ Apenas o job de publicação solicita `contents: write`. A etapa de envio usa o 
 
 ### Atualizações pelo launcher
 
-O repositório está público e o instalador pode ser baixado sem login. Os launchers das versões 0.1.1 a 0.1.3 ainda usam `private: true` em `build.publish[0]`. O login do GitHub CLI é independente do launcher. O launcher precisa de acesso de leitura às releases (um token individual de escopo mínimo, fornecido no ambiente do processo como `GH_TOKEN` ou `GITHUB_TOKEN`). Sem token, ele permite **Jogar** normalmente e explica que a verificação privada está indisponível. Não há token embutido, gravado no projeto ou enviado por IPC.
+O repositório está público e o instalador pode ser baixado sem login. Os launchers das versões 0.1.1 a 0.1.4 ainda usam `private: true` em `build.publish[0]`. O login do GitHub CLI é independente do launcher. O launcher precisa de acesso de leitura às releases (um token individual de escopo mínimo, fornecido no ambiente do processo como `GH_TOKEN` ou `GITHUB_TOKEN`). Sem token, ele permite **Jogar** normalmente e explica que a verificação privada está indisponível. Não há token embutido, gravado no projeto ou enviado por IPC.
 
 Para uso pessoal, obtenha um token de leitura de Contents restrito ao seu repositório (por exemplo, fine-grained PAT apropriado) e disponibilize-o **somente no ambiente** da sessão que inicia o aplicativo instalado. Use o gerenciador de credenciais/política de segurança do seu PC. Não coloque tokens em package.json, no código, em commits ou no instalador.
 
@@ -87,10 +120,10 @@ Para oferecer atualizações sem credenciais, uma próxima versão precisa usar 
 
 ## 5. Próximas versões
 
-Leia primeiro o bloco de memória no início do index.html e GPT.md. Atualize ambos mantendo-os idênticos, modifique somente o que foi solicitado, atualize novidades.txt e a versão visível no HTML. Para incrementar pacote e lockfile de forma consistente:
+Leia primeiro o bloco de memória no início do index.html e GPT.md. Atualize ambos mantendo-os idênticos, modifique somente o que foi solicitado, atualize novidades.txt e a versão visível no HTML. Somente para uma futura release autorizada, defina `$versaoAprovada` com a versão escolhida antes de atualizar o pacote e o lockfile.
 
 ```powershell
-npm version 0.1.3 --no-git-tag-version
+npm version $versaoAprovada --no-git-tag-version
 npm test
 ```
 
@@ -140,4 +173,4 @@ Faça upload apenas dos arquivos alterados, incluindo package-lock.json quando a
 
 ## Planejamento e retomada do desenvolvimento
 
-Antes de continuar uma nova sessão, leia [AGENTS.md](AGENTS.md), o comentário de memória no topo de index.html e [GPT.md](GPT.md), depois [docs/PLAN.md](docs/PLAN.md) e [docs/CONTEXT.md](docs/CONTEXT.md). Consulte [docs/ROADMAP.md](docs/ROADMAP.md) para escolher a tarefa. O reinício completo chegou na Alpha 0.1.1. A Alpha 0.1.2 introduziu os impactos. GEN-SURF-002 está em revisão local sobre GEN-SURF-001. A próxima proposta é GEN-CLIM-001. Clima global, congelamento e degelo seguem no planejamento. A expansão procedural além do Sistema Solar fica para o futuro. Leia [docs/PLANETA_VIVO.md](docs/PLANETA_VIVO.md) para a direção criativa/técnica detalhada. A implementação não deve começar sem confirmação do escopo.
+Antes de continuar uma nova sessão, leia [AGENTS.md](AGENTS.md), o comentário de memória no topo de index.html e [GPT.md](GPT.md), depois [docs/PLAN.md](docs/PLAN.md) e [docs/CONTEXT.md](docs/CONTEXT.md). Consulte [docs/ROADMAP.md](docs/ROADMAP.md) para escolher a tarefa. O reinício completo chegou na Alpha 0.1.1. A Alpha 0.1.2 introduziu os impactos. A Alpha 0.1.3 integrou a GEN-SURF-002. O desenvolvimento de clima e órbitas está registrado em [CONTEXT.md](docs/CONTEXT.md). A expansão procedural além do Sistema Solar fica para o futuro. Leia [docs/PLANETA_VIVO.md](docs/PLANETA_VIVO.md) para a direção criativa/técnica detalhada. A implementação não deve começar sem confirmação do escopo.

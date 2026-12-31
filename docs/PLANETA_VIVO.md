@@ -1,6 +1,20 @@
 # GENESIS — Terra viva e universo procedural
 
-> Direção de design revisada em 2026-12-30 pelo responsável. Detalhamento de [PLAN.md](PLAN.md). Este documento é planejamento, não descrição da Alpha 0.1.2. Nenhuma mecânica aqui deve ser implementada sem autorização do marco correspondente.
+> Direção de design revisada em 2026-12-30 pelo responsável. Detalhamento de [PLAN.md](PLAN.md). Este documento distingue o planejamento das implementações registradas em [CONTEXT.md](CONTEXT.md). Nenhuma mecânica aqui deve ser implementada sem autorização do marco correspondente.
+
+## Direção planejada e aprovada na GEN-ARCH-000
+
+A GEN-CIV-001 antecipou os agentes individuais, a Terra em miniatura e a criação dos habitantes por poder divino. Cada célula da grade 1024 × 512 é um tile sem escala em quilômetros. A câmera contínua da GEN-CAM-001 foi aprovada pelo proprietário. A evolução a partir do plâncton e o tempo real continuam para depois. As propostas de arquitetura e sequência estão separadas no [plano](PLAN.md#propostas-ainda-sem-aprovação).
+
+## Primeira aldeia viva — parâmetros da GEN-CIV-001
+
+- O relógio usa milionésimos de ano em BigInt. Cada fronteira de 10.000 unidades dispara um tick, totalizando 100 por ano. Com pessoas vivas, há pausa, 0,1 e 1 ano/s. Cada quadro processa até oito ticks e guarda o atraso. O modelo usa estado inteiro e gerador congruente com semente da Terra. A câmera só lê a simulação.
+- Cada clique em terra no modo de criação gera dez adultos de 18 a 30 anos. Há 500 vagas compartilhadas, reutilizáveis com IDs crescentes. A velocidade de 8 a 13 pontos por tick paga 20 por passo. Força de 3 a 6 afeta carga, tempo de coleta e trabalho. A longevidade inicial varia de 62 a 86 anos. Aos 60 de fome o agente procura uma refeição, aos 100 perde saúde. Abaixo de 30 de energia tenta dormir. Um adulto termina o transporte antes de reavaliar suas necessidades.
+- A busca em largura alcança 18 passos ortogonais a partir da fundação, com longitude circular e mar bloqueado. Os trajetos seguem a árvore da busca. Canteiros ocupam terrenos livres de recursos num raio de 12 passos, espaçados dentro da aldeia. Pessoas podem compartilhar o mesmo tile.
+- A primeira fundação gera depósitos por semente, ambiente e altura. Cada arbusto fornece 8 alimentos, árvore 10 madeiras e rocha 14 pedras. O recurso é reservado pelo ID. Alimento e árvore esgotados voltam após 220 e 600 ticks. A pedra é finita. A morte libera reservas e perde a carga em trânsito.
+- A fogueira e o armazém recebem materiais diretamente. As casas recebem do armazém. Custos em madeira, pedra e pontos de trabalho são 5/3/70, 10/5/135 e 12/4/160, respectivamente. A profissão muda com a demanda. Depois de três casas, a aldeia amplia a moradia quando resta até uma vaga. Cada casa abriga quatro pessoas.
+- A cada ano, pode nascer uma criança por aldeia. Dois moradores de 18 a 47 anos, com casa, saúde ≥ 80, fome ≤ 42 e intervalo de quatro anos desde o último filho precisam de vaga e pelo menos cinco alimentos em estoque. O nascimento consome dois. Excluem-se pais com filhos e irmãos. Cada característica vem de um dos pais. Os filhos passam a trabalhar aos 18 anos.
+- Contabilidade por recurso em duas etapas para evitar dupla contagem. Depósitos iniciais + rebrota = depósitos restantes + extração. Estoque inicial zero + extração = materiais nos canteiros + estoque + carga + alimentação + materiais incorporados + perdas. Retiradas e entregas internas transferem bens entre contas.
 
 ## 1. Dois pilares, uma única simulação
 - **Prioridade atual: Sistema Solar, especialmente a Terra.** O jogo espacial já existente será a porta de entrada para uma simulação de superfície em pixel art 2D, vista de cima, navegável e modificável. A referência de WorldBox é o gênero sandbox divino e a vida emergente — não copiar seus assets, mapas, interface, conteúdo, fórmulas específicas ou jogo.
@@ -10,7 +24,7 @@
 
 ## 2. Vertical slice da superfície (GEN-SURF-001/002)
 1. Selecionar a Terra na órbita, aproximar ou acionar uma entrada clara para a superfície. Retornar à órbita sem perder tempo, vida, eventos, seleção ou mudanças da superfície. Não confundir entrar/sair com reiniciar o mundo.
-2. Mapa pixelado original com oceanos, terra, relevo/altitude, água e biomas básicos identificáveis. Começar por uma grade limitada determinística; evoluir para regiões contíguas. O tamanho exato, projeção, topologia global e grau de fidelidade aos continentes reais ficam para o protótipo autorizado; não prometer escala 1:1 da Terra. A apresentação deve privilegiar legibilidade, pixels nítidos e zoom/pan fluentes.
+2. Mapa pixelado original com oceanos, terra, relevo/altitude, água e biomas básicos identificáveis. Começar por uma grade limitada determinística; evoluir para regiões contíguas. A GEN-SURF-002 definiu a grade e a projeção descritas abaixo. A apresentação deve privilegiar legibilidade, pixels nítidos e zoom/pan fluentes.
 3. Identidade espacial estável: bodyId, regionId/chunk e coordenada local; um tile representa uma unidade de solo/água e dados ambientais, não só sua cor. Definir limites, vizinhança, unidades e escala de amostragem. Geração independente da ordem em que as regiões são visitadas.
 4. Reutilizar o relógio global, a faísca e a cobertura de plâncton existentes. Inicialmente refletir a cobertura planetária no mapa por uma regra documentada; depois migrar para um modelo espacial conservando o estado e sem criar um segundo relógio/vida duplicada. Impactos continuam ocorrendo fora da câmera.
 5. Evoluir o clima global já planejado (GEN-CLIM-001/002) e propagá-lo em regiões: insolação, temperatura, altitude, umidade, água líquida, gelo, biomas, flora, recursos, crateras e recuperação. Congelamento/degelo, aquecimento, desastres e, mais tarde, geologia/vulcanismo têm efeitos reais na habitabilidade. A Terra do espaço deve refletir agregados do mapa quando este for autoritativo.
@@ -20,16 +34,16 @@ Primeiro aceite: mesma seed e mesmos comandos geram o mesmo mapa; zoom/pan, entr
 
 ### Protótipo GEN-SURF-001
 
-Protótipo em revisão na branch `develop/gen-surf-001`, separado da versão publicada 0.1.2.
+Protótipo histórico de `develop/gen-surf-001`, anterior à Alpha 0.1.3.
 
 - A grade plana cobre o hemisfério visível estilizado. O centro de cada célula amostra longitude e latitude normalizadas em unidades de π entre −0,5 e 0,5. A função de costa da órbita usa a semente 17. Um ruído mais fino detalha as margens no mapa. O gelo decorativo da esfera fica fora desse modelo. Sem escala em quilômetros nem reprodução dos continentes reais.
 - A grade de 320 × 192 cabe em 61.440 bytes de dados de terreno. No corpo `earth`, o índice é `y * 320 + x`, com origem no canto superior esquerdo, x para a direita e y para baixo. Em `Uint8Array`, 0 é água e 1 é terra. Os limites são fechados. O sombreamento das costas usa os oito vizinhos disponíveis. As cores de praia e profundidade são visuais.
 - A primeira entrada gera a grade e dois mapas de cores em memória. O mapa estático pode ser reutilizado no reinício com a mesma semente. A câmera local conserva o enquadramento ao sair e volta ao centro no reinício. O mapa redesenha quando a câmera, janela, porcentagem de plâncton, poeira ou última colisão mudam.
 - A mistura entre as paletas de água usa a cobertura global truncada em pontos percentuais, igual à indicação no painel. A terra conserva a cor. A poeira afeta toda a vista. As três marcas recentes vêm de `state.sky.worlds.earth.marks` e usam a projeção inversa das coordenadas do disco. Há uma marca visual distinta para água e solo. A apresentação não altera o terreno nem cria vida, eventos ou tempo locais.
 
-### GEN-SURF-002 — Terra global em revisão
+### GEN-SURF-002 — Terra global
 
-O responsável aprovou a direção híbrida. A implementação na branch local `develop/gen-surf-002` substitui a grade experimental anterior. O desenho global é original, com contornos simplificados escritos diretamente em pares de longitude e latitude e linhas de referência para cordilheiras. Não usamos mapas, serviços ou dados externos.
+O responsável aprovou a direção híbrida. A implementação de `develop/gen-surf-002`, integrada na Alpha 0.1.3, substituiu a grade experimental anterior. O desenho global é original, com contornos simplificados escritos diretamente em pares de longitude e latitude e linhas de referência para cordilheiras. Não usamos mapas, serviços ou dados externos.
 
 #### Geografia e geração
 
@@ -53,7 +67,7 @@ O responsável aprovou a direção híbrida. A implementação na branch local `
 | 6 | Planalto | 245 a 419 |
 | 7 | Montanha | 420 a 1000 |
 
-Os ambientes potenciais são tropical (0), temperado (1), árido (2), frio (3), polar (4) e alpino (5). A regra usa latitude absoluta perturbada, elevação e ruído regional. Prioriza polos e grandes elevações. A aridez só é atribuída em terra. Tons claros nas regiões polares e cumeadas representam classificação estática. Não existe vegetação simulada, gelo dinâmico ou mudança do clima.
+Os ambientes potenciais são tropical (0), temperado (1), árido (2), frio (3), polar (4) e alpino (5). A regra usa latitude absoluta perturbada, elevação e ruído regional. Prioriza polos e grandes elevações. A aridez só é atribuída em terra. Tons claros nas regiões polares e cumeadas representam classificação estática. Na GEN-SURF-002 ainda não havia clima dinâmico.
 
 #### Endereços e visualizações
 
@@ -62,7 +76,14 @@ Os ambientes potenciais são tropical (0), temperado (1), árido (2), frio (3), 
 - 32 regiões de 128 × 128, cada uma com 4 × 4 chunks de 32 × 32, totalizando 512 chunks. Cada chunk abrange 4 KiB de dados úteis. A granularidade de 32 permite consultar uma área quatro vezes menor que um chunk de 64 sem criar objetos ou atualizar blocos por quadro. O armazenamento é global e os blocos são calculados sob demanda.
 - Para o disco orbital, X aponta para a direita e Y para baixo. Em coordenadas de raio unitário, z = √max(0, 1 − x² − y²). A longitude é 10° + atan2(x,z) e a latitude é −asin(y), com ângulos convertidos em graus. `diskIndex` amostra a mesma célula para o sprite e para as posições normalizadas das marcas de impacto, inclusive chuvas. A esfera tem orientação fixa. A retenção permanece em três impactos por planeta, sem deformação dos dados.
 - Na primeira entrada, `buildAtlas` produz duas texturas RGBA com o mesmo relevo. A cobertura global do plâncton interpola as cores da água, preservando profundidade e terra. O minimapa e a superfície desenham essas texturas em escalas diferentes. O retângulo da câmera se divide ao cruzar o antimeridiano. `screenIndex` usa o enquadramento arredondado do Canvas para inspecionar a célula sob o cursor.
-- A separação entre o desenho e a simulação preserva o relógio, a faísca, o histórico e as regras de poeira e recuperação. A próxima proposta é GEN-CLIM-001. Ecologia regional, deformação permanente e salvamentos dependem de marcos posteriores.
+- A separação entre o desenho e a simulação preserva o relógio, a faísca, o histórico e as regras de poeira e recuperação. A GEN-CLIM-001 mantém essas regras. Ecologia regional, deformação permanente e salvamentos dependem de marcos posteriores.
+
+### GEN-CLIM-001 — clima em revisão
+
+- A cada célula corresponde uma temperatura de referência em meios graus Celsius. A base de 28 °C no equador diminui em 43 vezes o quadrado do seno da latitude. Somam-se uma variação regional de até ±4 °C com semente geográfica + 516 e uma correção de −0,024 °C por unidade de altitude ou +0,003 °C por unidade de profundidade. Esses valores são escolhas de jogo.
+- O relógio inteiro fornece a fase de um ciclo de seis milhões de anos. Para o seno da fase `s`, a anomalia natural é `−12s − 4s²` em °C. A poeira terrestre subtrai mais `P/5` até se dissipar. A soma das anomalias é arredondada ao meio grau antes de ser aplicada à grade. O indicador Δ do painel de impacto continua seguindo a regra original de arredondamento para cima em módulo.
+- Uma célula oceânica congela a 0 °C ou menos e volta ao estado líquido acima disso. A altitude e o ambiente potencial permanecem intactos. O gelo marinho cobre visualmente o plâncton. Continentes não ganham gelo marinho. Sem inércia térmica, espessura, salinidade, circulação, mudança do nível do mar ou efeitos biológicos adicionais.
+- A média global inclui solo e oceanos. Os percentuais de fase usam apenas o oceano. Cada célula pesa pelo cosseno da latitude central. Um histograma cumulativo fornece a área congelada sem percorrer o planeta a cada avanço. A máscara do mapa é recalculada quando muda a anomalia e o mapa está visível. A esfera consulta o mesmo limiar. A câmera não interfere no clima.
 
 ## 3. Vida emergente: de baixo para cima
 O estudo fornecido pelo responsável sugere uma cadeia causal a adaptar, não copiar integralmente:
@@ -132,4 +153,4 @@ Para o dia em que a expansão for autorizada:
 ## 8. Materiais de estudo e decisões abertas
 - Material efetivamente recebido: “Anatomia de WorldBox e Arquitetura de Vida Emergente: Dos Primeiros Humanos ao Futuro Tecnológico”, fornecido pelo responsável em Texto colado.txt. Este plano registra a síntese de ideias arquiteturais e de design para GENESIS, não confirma detalhes internos, versões, métricas ou alegações externas do dossiê.
 - A segunda referência (universo procedural inspirado em No Man's Sky) foi indicada pelo responsável, mas o segundo material de estudo não estava no anexo recebido. Acrescentar sua síntese quando fornecido, mantendo o universo no horizonte futuro.
-- Permanecem em aberto a aprovação visual da geografia, a escala física das células, parâmetros biológicos, intervalos ambientais, estratégia de LOD e critérios de desempenho. Nenhuma alteração de motor, gameplay, versão ou release é autorizada por este planejamento.
+- Permanecem em aberto a aprovação visual da geografia, parâmetros biológicos, intervalos ambientais, estratégia de LOD e critérios de desempenho. Nenhuma alteração de motor, gameplay, versão ou release é autorizada por este planejamento.

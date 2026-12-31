@@ -1,7 +1,7 @@
 {
   "name": "genesis",
   "productName": "GENESIS",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "GENESIS — sandbox espacial em pixel art",
   "author": "GENESIS",
   "private": true,
@@ -12,7 +12,7 @@
   },
   "scripts": {
     "start": "electron .",
-    "test": "node tests/verify.cjs && node tests/runtime.cjs",
+    "test": "node tests/verify.cjs && node tests/runtime.cjs && node tests/civ.cjs && node tests/sim.cjs",
     "pack": "electron-builder --dir --publish never",
     "dist": "electron-builder --win nsis --x64 --publish never",
     "verify:dist": "node tests/dist.cjs"

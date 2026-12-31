@@ -1,6 +1,8 @@
-GENESIS — Alpha v0.1.3
+GENESIS — Alpha v0.1.4
 
-• Selecione a Terra e clique em Ver superfície para explorar o planeta sem interromper a simulação.
-• Descubra continentes reconhecíveis, ilhas e costas procedurais, oito tipos de terreno e seis ambientes.
-• Use o minimapa, arraste e aproxime até 24× para inspecionar coordenadas, altitude e profundidade.
-• Acompanhe o plâncton, a poeira e os impactos da órbita ao solo. Pressione Esc para voltar à órbita.
+• Gire a câmera ao redor do Sol e dos oito planetas. Use Mover planeta para editar uma órbita e Shift para criar uma elipse.
+• Aproxime a Terra com a roda do mouse até ver praias, florestas e montanhas. Acompanhe o congelamento e o degelo dos oceanos.
+• Na superfície, clique em Criar pessoas e escolha terra firme. Dez adultos vão coletar recursos, construir casas e formar famílias.
+• Clique em um morador para ver sua tarefa. Com habitantes, o tempo vai de 0,1 a 1 ano/s. O limite é de 500 pessoas.
+
+A simulação ainda não tem salvamento. Reiniciar ou fechar o jogo apaga o mundo atual.
